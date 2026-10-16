@@ -8,62 +8,69 @@ import {
   Image,
 } from 'react-native';
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Divider } from '../../../components/utils/Divider';
+
+import { capWords, getCastImageUrl } from '../../../lib/utils';
 
 const DATA = [1,2,3,4];
 
 export function CastCol() {
   const navigation = useNavigation<HomeNavigationProp>();
+  const route = useRoute();
+  const { casts } = route.params;
 
   return (
-    <FlatList
-      vertical
-      data={DATA}
-      keyExtractor={item =>
-        item.toString()
-      }
-      renderItem={() => (
-        <CastCard />
-      )}
-      showsHorizontalScrollIndicator={
-        false
-      }
-      contentContainerStyle={{
-        paddingHorizontal: 16,
-        paddingTop: 15,
-        paddingBottom: 50,
-      }}
-      scrollEnabled={false}
-    />
+    <View>
+        <Text className="text-white text-2xl font-bold mx-8">Casts</Text>
+        <FlatList
+          vertical
+          data={casts}
+          keyExtractor={item =>
+            item.id
+          }
+          renderItem={({item}) => (
+            <CastCard cast={item} />
+          )}
+          showsHorizontalScrollIndicator={
+            false
+          }
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 15,
+            paddingBottom: 50,
+          }}
+          scrollEnabled={false}
+        />
+    </View>
   );
 }
 
-function CastCard() {
+function CastCard({ cast }) {
   return (
       <>
         <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center justify-between gap-3">
-                <View className="h-24 w-24">
+                <View className="h-20 w-20">
                     <Image
                       source={{
-                        uri:'https://picsum.photos/200/200',
+                        uri: getCastImageUrl(cast.id) || 'https://picsum.photos/300/450',
                       }}
                       className="h-full w-full rounded-full"
                     />
                 </View>
                 <View>
                     <Text className="text-lg font-bold text-white">
-                     Jason Momoa
+                     {cast.value}
                     </Text>
-                    <Text className="text-[11px] font-bold text-white">
-                      Kalama
+                    <Text className="text-[12px] font-bold text-white">
+                      {cast.role_name}
                     </Text>
                 </View>
             </View>
             <View>
-                  <Text className="text-white">Actor</Text>
+                  <Text className="text-white">{capWords(cast.key)}</Text>
             </View>
         </View>
         <Divider />

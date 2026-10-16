@@ -1,61 +1,72 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { HomeScreen } from '../modules/home/screens/HomeScreen';
-import { SideSettingScreen } from '../modules/auth/screens/SideSettingScreen';
 import { MovieScreen } from '../modules/movie/screens/MovieScreen';
 import { CastScreen } from '../modules/movie/screens/CastScreen';
 import { MovieStreamScreen } from '../modules/movie/screens/MovieStreamScreen';
-import type { UserStackParamList } from "./types";
+import { MovieLibraryScreen } from '../modules/movie/screens/MovieLibraryScreen';
+import { SharedScreens } from './SharedScreens';
+
+import type { UserStackParamList } from './type';
+import { WalletScreen } from '../modules/user/screens/WalletScreen';
+import { TopupScreen } from '../modules/user/screens/TopupScreen';
 
 const Stack = createNativeStackNavigator<UserStackParamList>();
 
 export function MainNavigator() {
   return (
     <Stack.Navigator
-       screenOptions={{
-            headerStyle: {
-              backgroundColor: '#000000',
-            },
-            headerTintColor: '#fff',
-            headerTitleAlign: 'center',
-            headerTitleStyle: {
-              fontWeight: 'bold',
-            },
-       }}
+      screenOptions={{
+        headerStyle: { backgroundColor: '#000' },
+        headerTintColor: '#fff',
+        headerTitleAlign: 'center',
+        headerTitleStyle: { fontWeight: 'bold' },
+      }}
     >
-      <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-            options={{
-                headerShown: false,
-            }}
-      />
-      <Stack.Screen
-           name="Settings"
-           component={SideSettingScreen}
+      {SharedScreens.map(screen => (
+        <Stack.Screen
+          key={screen.name}
+          name={screen.name}
+          component={screen.component}
+          options={screen.options}
         />
+      ))}
+
       <Stack.Screen
         name="Movie"
         component={MovieScreen}
-            options={{
-                headerShown: false,
-            }}
-        />
+        options={{ headerShown: false }}
+      />
+
       <Stack.Screen
         name="Cast"
         component={CastScreen}
-            options={{
-                headerShown: false,
-            }}
-        />
-        <Stack.Screen
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
         name="MovieStream"
         component={MovieStreamScreen}
-            options={{
-                headerShown: false,
-            }}
-        />
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Wallet"
+        component={WalletScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Topup"
+        component={TopupScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Library"
+        component={MovieLibraryScreen}
+        options={{ headerShown: false }}
+      />
     </Stack.Navigator>
   );
 }

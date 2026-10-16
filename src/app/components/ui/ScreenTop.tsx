@@ -10,12 +10,20 @@ import {
 
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type {
+  AuthStackParamList,
+  UserStackParamList,
+} from '../../navigation/type';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons";
 
-import Logo from "../../../../assets/logos/green-white.png";
+import Logo from "../../../../assets/logos/red-white.png";
 import { useAuthStore } from '../../modules/auth/store/auth.store';
 import { getInitials } from '../../lib/utils';
+
+
+type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
 export default function ScreenTop() {
     const authenticated = useAuthStore(state => state.authenticated);
@@ -59,7 +67,7 @@ export default function ScreenTop() {
              onPress={() => navigation.navigate("Settings")}
           >
           {authenticated ?
-                <Text className="text-white text-xl font-bold">{getInitials(user.name)}</Text>
+                <Text className="text-white text-xl font-bold">{user && getInitials(user.name)}</Text>
               :
             <Ionicons
               name="person"

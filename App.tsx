@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { StatusBar } from 'react-native';
 
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+
 import './styles/global.css';
+import './src/app/api/interceptors';
 import { AppProvider } from './src/app/providers/AppProvider';
 import { ToastProvider } from "./src/app/components/ui/ToastProvider";
 import { RootNavigator } from './src/app/navigation/RootNavigator';
@@ -20,25 +24,26 @@ export default function App() {
           setAuth(session.accessToken, session.refreshToken, session.user);
         }
       })
-      .catch(() => {
-        // Keychain read failed or the session is corrupted, fall through
-        // to the logged-out state rather than hanging on the splash forever
+      .catch(error => {
+        console.error('Failed to restore auth session', error);
       })
       .finally(() => setInitializing(false));
-  }, []);
+  }, [setAuth]);
 
 
 
   return (
-    <AppProvider>
-        <StatusBar
-          translucent
-           backgroundColor="transparent"
-           barStyle="light-content"
-        />
-        <ToastProvider>
-        <RootNavigator />
-        </ToastProvider>
-    </AppProvider>
+    <SafeAreaProvider>
+      <BottomSheetModalProvider>
+        <AppProvider>
+            <StatusBar
+               barStyle="light-content"
+            />
+            <ToastProvider>
+            {!initializing && <RootNavigator />}
+            </ToastProvider>
+        </AppProvider>
+      </BottomSheetModalProvider>
+    </SafeAreaProvider>
   );
 }

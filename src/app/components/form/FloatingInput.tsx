@@ -6,6 +6,8 @@ interface FloatingInputProps {
   value: string;
   onChangeText: (text: string) => void;
   secureTextEntry?: boolean;
+  containerClassName?: string;
+  inputClassName?: string;
 }
 
 export default function FloatingInput({

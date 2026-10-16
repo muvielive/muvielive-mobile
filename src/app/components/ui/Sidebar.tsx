@@ -1,9 +1,15 @@
 import React from 'react';
 
-import { View, Text, Pressable, Dimensions, Image } from 'react-native';
-
+import { View, Text, Pressable, Dimensions, Image, TouchableOpacity } from 'react-native';
+import { useNavigation } from "@react-navigation/native";
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import Logo from "../../../../assets/logos/green-white.png";
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type {
+  AuthStackParamList,
+  UserStackParamList,
+} from '../../navigation/type';
+import Logo from "../../../../assets/logos/red-white.png";
 import Library from "../../../../assets/icons/library.png";
 import Friends from "../../../../assets/icons/friends.png";
 import Group from "../../../../assets/icons/group.png";
@@ -11,6 +17,7 @@ import Music from "../../../../assets/icons/music.png";
 import Chart from "../../../../assets/icons/chart.png";
 import Market from "../../../../assets/icons/cart.png";
 import { useSidebarStore } from '../../stores/sidebar.store';
+import { useLogout } from '../../modules/auth/hooks';
 
 const WIDTH =
   Math.min(
@@ -18,9 +25,16 @@ const WIDTH =
     350,
   );
 
+type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
+
 export function Sidebar() {
   const isOpen = useSidebarStore(state => state.isOpen);
   const close = useSidebarStore(state => state.close);
+  const navigation = useNavigation<HomeNavigationProp>();
+  const logout = useLogout();
+  const handleLogout = () => {
+    logout.mutate();
+  };
 
   const sidebarStyle =
     useAnimatedStyle(() => ({
@@ -74,78 +88,98 @@ export function Sidebar() {
           gap-5
         "
       >
-        <View className="mb-8">
-         <Image
-           source={Logo}
-           className="h-16 w-30"
-           resizeMode="contain"
-         />
-        </View>
+        <TouchableOpacity className="mb-8"
+          onPress={() => {
+            close();
+            navigation.navigate('Home');
+          }}
+        >
+          <Image
+            source={Logo}
+            className="h-16 w-30"
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+        <TouchableOpacity className="items-center gap-1"
+          onPress={() => {
+            close();
+            navigation.navigate('Library');
+          }}
+        >
+          <Image
+            source={Library}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Library
+          </Text>
+        </TouchableOpacity>
+
         <View className="items-center gap-1">
-            <Image
-               source={Library}
-               className="h-8 w-8"
-               resizeMode="contain"
-            />
-        <Text className="mb-6 text-white">
-          Library
-        </Text>
+          <Image
+            source={Friends}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Friends
+          </Text>
         </View>
 
         <View className="items-center gap-1">
-            <Image
-               source={Friends}
-               className="h-8 w-8"
-               resizeMode="contain"
-            />
-        <Text className="mb-6 text-white">
-          Friends
-        </Text>
+          <Image
+            source={Group}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Join Group
+          </Text>
         </View>
 
         <View className="items-center gap-1">
-           <Image
-              source={Group}
-              className="h-8 w-8"
-              resizeMode="contain"
-           />
-           <Text className="mb-6 text-white">
-               Join Group
-           </Text>
+          <Image
+            source={Music}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Music Player
+          </Text>
         </View>
 
         <View className="items-center gap-1">
-           <Image
-              source={Music}
-              className="h-8 w-8"
-              resizeMode="contain"
-           />
-           <Text className="mb-6 text-white">
-               Music Player
-           </Text>
+          <Image
+            source={Chart}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Chart
+          </Text>
         </View>
 
         <View className="items-center gap-1">
-           <Image
-              source={Chart}
-              className="h-8 w-8"
-              resizeMode="contain"
-           />
-           <Text className="mb-6 text-white">
-               Chart
-           </Text>
+          <Image
+            source={Market}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Market Place
+          </Text>
         </View>
 
-        <View className="items-center gap-1">
-           <Image
-              source={Market}
-              className="h-8 w-8"
-              resizeMode="contain"
-           />
-           <Text className="mb-6 text-white">
-               Market Place
-           </Text>
-        </View>
+        <TouchableOpacity
+          className="items-center gap-1"
+          onPress={handleLogout}
+        >
+          <Ionicons name="log-out-outline" size={28} color="#dd171e" />
+          <Text className="mb-6 text-primary">
+            Sign Out
+          </Text>
+        </TouchableOpacity>
       </Animated.View>
     </>
   );

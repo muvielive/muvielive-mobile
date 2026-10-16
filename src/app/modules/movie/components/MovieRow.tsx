@@ -7,19 +7,17 @@ import {
 } from 'react-native';
 
 import { MovieCard } from './MovieCard';
+import { getMediaUrl } from '../../../lib/utils';
+import { Movie } from '../api/movie.types';
 
 interface Props {
   title: string;
+  movies?: Movie[];
+  isLoading?: boolean;
 }
 
-const defaultMovies = [
-  { id: '1' },
-  { id: '2' },
-  { id: '3' },
-  { id: '4' },
-];
 
-export function MovieRow({ movies = defaultMovies, title='' }: Props) {
+export function MovieRow({ movies = [], title='', isLoading=true }: Props) {
   return (
     <View className="mt-8">
       {title &&
@@ -57,8 +55,8 @@ export function MovieRow({ movies = defaultMovies, title='' }: Props) {
         data={movies}
         keyExtractor={item => item.id}
         showsHorizontalScrollIndicator={false}
-        renderItem={() => (
-          <MovieCard />
+        renderItem={({ item }) => (
+          <MovieCard movieId={item.id} mediaUrl={getMediaUrl(item.id, "thumbnail")} />
         )}
       />
     </View>

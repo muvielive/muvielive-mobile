@@ -11,28 +11,33 @@ import { useNavigation } from "@react-navigation/native";
 
 import { CastCard } from './CastCard';
 
-const DATA = [1,2,3,4];
+interface Props {
+  casts?: MovieCast[];
+  isLoading?: boolean;
+}
 
-export function CastRow() {
+export function CastRow({ casts = [], isLoading=true }: Props) {
   const navigation = useNavigation<HomeNavigationProp>();
 
   return (
-      <View>
+      <View className="mt-2">
       <TouchableOpacity
-        className="mx-4 mt-2 flex-row items-center gap-2"
-        onPress={() => navigation.navigate('Cast')}
+        className="flex-row items-center gap-2"
+        onPress={() => navigation.navigate('Cast', {
+            casts: casts,
+        })}
       >
         <Text className="text-white text-3xl font-bold">Cast & Crew</Text>
         <Ionicons name="chevron-forward" size={28} color="#fff" />
       </TouchableOpacity>
     <FlatList
       horizontal
-      data={DATA}
+      data={casts.slice(0, 4)}
       keyExtractor={item =>
-        item.toString()
+        item.id
       }
-      renderItem={() => (
-        <CastCard />
+      renderItem={({item}) => (
+        <CastCard cast={item}/>
       )}
       showsHorizontalScrollIndicator={
         false

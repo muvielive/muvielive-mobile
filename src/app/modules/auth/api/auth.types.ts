@@ -26,3 +26,13 @@ export interface RegisterResponse {
   refresh_token: string;
   user: User;
 }
+
+export interface RefreshRequest {
+  refresh_token: string;
+}
+
+export interface RefreshResponse {
+  access_token: string;
+  refresh_token: string;
+  user: User;
+}

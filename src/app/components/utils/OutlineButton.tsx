@@ -13,6 +13,8 @@ interface ButtonProps extends PressableProps {
   variant?: ButtonVariant;
   loading?: boolean;
   disabled?: boolean;
+  btnClassName?: string;
+  labelClassName?: string;
 }
 
 const variants: Record<

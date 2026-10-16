@@ -3,19 +3,24 @@ import React from 'react';
 import {
   View,
   Image,
-  TouchableOpacity
+  TouchableOpacity,
+  Alert
 } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 
 import { useAuthStore } from '../../auth/store/auth.store';
 
-export function MovieCard() {
+interface Props {
+  movieId: string;
+  mediaUrl?: string | null;
+}
+
+export function MovieCard({ movieId, mediaUrl } : Props) {
     const authenticated = useAuthStore(state => state.authenticated);
     const navigation = useNavigation<HomeNavigationProp>();
-
     function handleMovieNav() {
         if(authenticated) {
-            navigation.navigate("Movie");
+            navigation.navigate("Movie", {movieId});
         } else {
             navigation.navigate('Login')
         }
@@ -23,7 +28,7 @@ export function MovieCard() {
   return (
     <TouchableOpacity
       className="
-        ml-2
+        mx-2
         h-56
         w-36
         overflow-hidden
@@ -33,7 +38,7 @@ export function MovieCard() {
     >
       <Image
         source={{
-          uri: 'https://picsum.photos/300/450',
+          uri: mediaUrl || 'https://picsum.photos/300/450',
         }}
         className="h-full w-full"
       />

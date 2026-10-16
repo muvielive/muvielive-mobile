@@ -16,12 +16,16 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "react-native-vector-icons/Ionicons";
 
 import { MovieRow } from '../../movie/components/MovieRow';
 import BottomTab from '../../../components/ui/BottomTab';
 import IconInput from '../../../components/form/IconInput';
+import type { AuthStackParamList } from '../../../navigation/type';
+
+type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
 export function SearchScreen() {
   const { width, height } = useWindowDimensions();
@@ -60,14 +64,13 @@ export function SearchScreen() {
         <IconInput
           icon="mail-outline"
           placeholder="Muvie Live"
-          keyboardType="search"
           autoCapitalize="none"
         />
           <View className="gap-1 pt-3 mb-20">
-              <MovieRow movies={movies} />
-              <MovieRow movies={movies} />
-              <MovieRow movies={movies} />
-              <MovieRow movies={movies} />
+              <MovieRow title='' movies={movies} />
+              <MovieRow title='' movies={movies} />
+              <MovieRow title='' movies={movies} />
+              <MovieRow title='' movies={movies} />
           </View>
           </View>
         </ScrollView>

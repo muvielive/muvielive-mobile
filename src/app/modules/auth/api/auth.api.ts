@@ -6,6 +6,8 @@ import type {
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  RefreshRequest,
+  RefreshResponse,
 } from './auth.types';
 
 export const AuthApi = {
@@ -14,6 +16,9 @@ export const AuthApi = {
 
   register: (payload: RegisterRequest) =>
     apiClient.post<RegisterResponse>(ENDPOINTS.AUTH.REGISTER, payload),
+
+  refresh: (payload: RefreshRequest) =>
+    apiClient.post<RefreshResponse>(ENDPOINTS.AUTH.REFRESH, payload),
 
 //   logout: () =>
 };

@@ -6,13 +6,14 @@ import {
   type PressableProps,
 } from "react-native";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "danger";
+type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "white" | "black";
 
 interface ButtonProps extends PressableProps {
   title: string;
   variant?: ButtonVariant;
   loading?: boolean;
   disabled?: boolean;
+  btnClassName?: string;
 }
 
 const variants: Record<

@@ -9,13 +9,12 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Ionicons from "react-native-vector-icons/Ionicons";
 
-import Logo from "../../../../../assets/logos/green-white.png";
 import IconTextButton from "../../../components/utils/IconTextButton";
-import type { AuthStackParamList } from "../../navigation/types";
+import type { AuthStackParamList } from "../../../navigation/type";
 import { useAuthStore } from '../../auth/store/auth.store';
 import ScreenTop from '../../../components/ui/ScreenTop';
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 

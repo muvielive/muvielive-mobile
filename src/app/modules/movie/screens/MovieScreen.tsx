@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   TouchableOpacity,
 } from 'react-native';
-import { useNavigation } from "@react-navigation/native";
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets }
 from 'react-native-safe-area-context';
 import Ionicons from "react-native-vector-icons/Ionicons";
@@ -16,58 +16,59 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { VideoPlayer } from '../components/VideoPlayer';
 import { MovieMeta } from '../components/MovieMeta';
 import { ActionButtons } from '../components/ActionButtons';
-import { EpisodeTabs } from '../components/EpisodeTabs';
 import { CastRow } from '../components/CastRow';
 import { MovieInfo } from '../components/MovieInfo';
+import { useMovie } from '../../movie/hooks';
+import type { UserStackParamList } from '../../../navigation/type';
 
-export function MovieScreen() {
-  const { width, height } = useWindowDimensions();
+export function MovieScreen({
+  route,
+}: NativeStackScreenProps<UserStackParamList, 'Movie'>) {
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<HomeNavigationProp>();
+  const { movieId } = route.params;
 
-  const movie = {
-    title: "Chief of War",
-    trailerUrl:
-      "../../../../assets/videos/video1.mp4",
-    year: "2026",
-    duration: "2h 10m",
-    genre: "Action • Drama",
-    ageRating: "18+",
-    description:
-      "A warrior returns home and finds himself caught between loyalty, family, and war.",
-  };
+  const {
+    data: movie,
+    isLoading,
+    isError,
+  } = useMovie(movieId);
+
+  if (isLoading) {
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-black">
+        <Text className="text-white">Loading...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (isError || !movie) {
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-black">
+        <Text className="text-white">Movie not found.</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
-    <SafeAreaView className="flex-1 bg-black pt-8">
-
+    <SafeAreaView className="flex-1 bg-black">
       <ScrollView showsVerticalScrollIndicator={false}>
-      <View className="mb-20">
-        <View
-          className="flex-row items-center justify-between mb-4"
+        <View className="mb-20"
           style={{
-            paddingTop: insets.top + 5,
+            paddingTop: insets.top + 50,
           }}
         >
-          <TouchableOpacity
-            className="h-12 w-12 items-center justify-center mr-2"
-            onPress={() => navigation.goBack()}
-          >
-            <Ionicons
-              name="chevron-back"
-              size={26}
-              color="#fff"
-            />
-          </TouchableOpacity>
-          <Text className="text-white text-3xl font-bold"></Text>
-        </View>
-        <VideoPlayer />
-        <MovieMeta movie={movie} />
-        <ActionButtons />
-        <CastRow />
-        <MovieInfo />
+          <VideoPlayer movie={movie} />
+
+          <MovieMeta movie={movie} />
+
+          <ActionButtons movie={movie} />
+          {movie.casts.length > 0 &&
+          <CastRow casts={movie.casts} />
+          }
+
+          <MovieInfo movie={movie} />
         </View>
       </ScrollView>
-
     </SafeAreaView>
   );
 }

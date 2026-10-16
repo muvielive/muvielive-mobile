@@ -4,7 +4,6 @@ import { AuthApi } from '../api/auth.api';
 import { AuthStorage } from '../../../storage/async-storage';
 import { useAuthStore } from '../store/auth.store';
 
-import { Alert } from 'react-native'
 
 export const useLogin = () => {
   const setAuth = useAuthStore(state => state.setAuth);

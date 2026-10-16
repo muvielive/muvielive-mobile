@@ -1,13 +1,16 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./App.tsx", "./src/**/**/**/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
+  content: ["./App.tsx",
+        "./src/**/**/**/**/*.{js,jsx,ts,tsx}",
+        "./components/**/*.{js,jsx,ts,tsx}"
+        ],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
-        primary: "#2A945B",
-        secondary: "#000000",
-        tertiary: "#DD171E",
+        primary: "#DD171E",
+        secondary: "#2A945B",
+        tertiary: "#FF323E",
         accent: "#053154",
         gray: "#1C1C1E",
         success: "rgb(var(--color-success) / <alpha-value>)",

@@ -8,7 +8,9 @@ import {
   useWindowDimensions,
   TouchableOpacity,
 } from 'react-native';
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import type { RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets }
 from 'react-native-safe-area-context';
 import Ionicons from "react-native-vector-icons/Ionicons";
@@ -19,23 +21,26 @@ import { ActionButtons } from '../components/ActionButtons';
 import { EpisodeTabs } from '../components/EpisodeTabs';
 import { CastRow } from '../components/CastRow';
 import { MovieInfo } from '../components/MovieInfo';
+import { useMovie } from '../hooks';
+import type { UserStackParamList } from '../../../navigation/type';
+
+type HomeNavigationProp = NativeStackNavigationProp<
+  UserStackParamList,
+  'MovieStream'
+>;
 
 export function MovieStreamScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<HomeNavigationProp>();
+  const route = useRoute<RouteProp<UserStackParamList, 'MovieStream'>>();
+  const { movieId } = route.params;
 
-  const movie = {
-    title: "Chief of War",
-    trailerUrl:
-      "../../../../assets/videos/video1.mp4",
-    year: "2026",
-    duration: "2h 10m",
-    genre: "Action • Drama",
-    ageRating: "18+",
-    description:
-      "A warrior returns home and finds himself caught between loyalty, family, and war.",
-  };
+  const {
+      data: movie,
+      isLoading,
+      isError,
+  } = useMovie(movieId);
 
   return (
     <SafeAreaView className="flex-1 bg-black">
@@ -67,7 +72,7 @@ export function MovieStreamScreen() {
           </View>
 
           {/* Centered 16:9 video */}
-          <StreamPlayer />
+          <StreamPlayer movie={movie} />
 
         </View>
       </ScrollView>
