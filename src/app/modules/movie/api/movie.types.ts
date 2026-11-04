@@ -89,6 +89,7 @@ export interface Movie {
 
 export interface MoviesData {
   items: Movie[];
+  identifier: string | null | undefined;
   total: number;
   page: number;
   size: number;
@@ -127,6 +128,7 @@ export interface MovieVideoResponse {
 export interface MovieRental {
   id: string;
   movie_id: string;
+  status: string;
   starts_at: string;
   expires_at: string;
   extension_expires_at: string;
@@ -137,6 +139,22 @@ export interface MovieRentalResponse {
   success: boolean,
   message: string,
   data: MovieRental;
+}
+
+export interface MovieRentalAccess {
+  id: string;
+  movie_id: string;
+  status: string;
+  starts_at: string;
+  expires_at: string;
+  extension_expires_at: string;
+  message: string | null | undefined;
+}
+
+export interface MovieRentalAccessResponse {
+  success: boolean,
+  message: string,
+  data: MovieRentalAccess;
 }
 
 export interface MovieRentalsResponse {
@@ -175,4 +193,28 @@ export interface MovieCartsResponse {
   success: boolean;
   message: string;
   data: MovieCart[];
+}
+
+
+export interface MovieWatchProgressUpdate {
+  movie_id: string;
+  movie_episode_id?: string;
+  progress_seconds?: number;
+  is_completed?: boolean;
+}
+
+export interface MovieWatchProgress {
+  id?: string;
+  movie_id: string;
+  movie_episode_id?: string | null;
+  progress_seconds: number;
+  is_completed: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MovieWatchProgressResponse {
+  success: boolean;
+  message: string;
+  data: MovieWatchProgress;
 }

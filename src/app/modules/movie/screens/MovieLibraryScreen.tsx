@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
     SafeAreaView,
@@ -6,51 +6,86 @@ import {
     View,
     Text,
     TouchableOpacity,
-    ActivityIndicator,
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-import { MovieLibraryCard } from '../components/MovieLibraryCard';
+import {
+    MovieLibraryCard,
+    type LibraryMovie,
+    type LibraryTab,
+} from '../components/MovieLibraryCard';
+import type { Movie } from '../api/movie.types';
+import {
+    useCarts,
+    useDeleteCart,
+    useDeleteFavorite,
+    useExtendMovie,
+    useFavorites,
+    useRentals,
+    useRentMovie,
+} from '../hooks';
+import type { MovieRental } from '../api/movie.types';
+import type { UserStackParamList } from '../../../navigation/type';
 import { ScreenTopCenter } from '../../../components/ui/ScreenTopCenter';
+import { useToast } from '../../../components/ui/ToastProvider';
+import { getApiErrorMessage, getMediaUrl } from '../../../lib/utils';
+import AppActivityIndicator from '../../../components/ui/AppActivityIndicator';
 
-
-type LibraryTab = 'Rented' | 'Cart' | 'Favorite';
-
-export interface LibraryMovie {
-    id: string;
-    title: string;
-    poster: string;
-    expiresAt?: string | null;
-    isRented?: boolean;
+function toLibraryMovie(movie: Movie): LibraryMovie {
+    return {
+        id: movie.id,
+        title: movie.title,
+        poster: getMediaUrl(movie.id, 'thumbnail') ?? '',
+        rental_hours: movie.rental_hours,
+        rental_price: movie.price,
+    };
 }
 
-interface LibraryScreenProps {
-    rentedMovies?: LibraryMovie[];
-    cartMovies?: LibraryMovie[];
-    favoriteMovies?: LibraryMovie[];
-    loading?: boolean;
-    onExtend?: (movie: LibraryMovie) => void;
-    onRent?: (movie: LibraryMovie) => void;
-    onRemove?: (movie: LibraryMovie, tab: LibraryTab) => void;
-    onMoviePress?: (movie: LibraryMovie) => void;
+function getRentalExpiry(rental: MovieRental): string | null {
+    const expirations = [rental.expires_at, rental.extension_expires_at]
+        .filter((expiration): expiration is string => Boolean(expiration))
+        .map((expiration) => ({
+            value: expiration,
+            timestamp: Date.parse(expiration),
+        }))
+        .filter(({ timestamp }) => Number.isFinite(timestamp))
+        .sort((a, b) => b.timestamp - a.timestamp);
+
+    return expirations[0]?.value ?? null;
 }
 
-export function MovieLibraryScreen({
-    rentedMovies = [],
-    cartMovies = [],
-    favoriteMovies = [],
-    loading = false,
-    onExtend,
-    onRent,
-    onRemove,
-    onMoviePress,
-}: LibraryScreenProps) {
+export function MovieLibraryScreen() {
     const insets = useSafeAreaInsets();
-    const navigation = useNavigation();
+    const navigation = useNavigation<
+        NativeStackNavigationProp<UserStackParamList, 'Library'>
+    >();
+    const toast = useToast();
     const [activeTab, setActiveTab] = useState<LibraryTab>('Rented');
+
+    const rentalsQuery = useRentals();
+    const cartsQuery = useCarts();
+    const favoritesQuery = useFavorites();
+    const rentMovie = useRentMovie(null);
+    const extendMovie = useExtendMovie(null);
+    const removeCart = useDeleteCart(null);
+    const removeFavorite = useDeleteFavorite(null);
+
+    const rentedMovies = rentalsQuery.rentals.map((rental) => ({
+        ...toLibraryMovie(rental.movie),
+        rentalId: rental.id,
+        rentalStatus: rental.status,
+        expiresAt: getRentalExpiry(rental),
+    }));
+    const cartMovies = cartsQuery.carts.map((cart) =>
+        toLibraryMovie(cart.movie),
+    );
+    const favoriteMovies = favoritesQuery.favorites.map((favorite) =>
+        toLibraryMovie(favorite.movie),
+    );
 
     const moviesByTab: Record<LibraryTab, LibraryMovie[]> = {
         Rented: rentedMovies,
@@ -59,17 +94,82 @@ export function MovieLibraryScreen({
     };
 
     const movies = moviesByTab[activeTab];
+    const loadingByTab: Record<LibraryTab, boolean> = {
+        Rented: rentalsQuery.isLoading,
+        Cart: cartsQuery.isLoading,
+        Favorite: favoritesQuery.isLoading,
+    };
+    const errorByTab: Record<LibraryTab, Error | null> = {
+        Rented: rentalsQuery.error,
+        Cart: cartsQuery.error,
+        Favorite: favoritesQuery.error,
+    };
+    const loading = loadingByTab[activeTab];
+    const activeError = errorByTab[activeTab];
+    const queryError =
+        rentalsQuery.error ?? cartsQuery.error ?? favoritesQuery.error;
+
+    useEffect(() => {
+        if (queryError) {
+            toast.error(getApiErrorMessage(queryError, 'Could not load library'));
+        }
+    }, [queryError, toast]);
+
+    const handleRent = async (movie: LibraryMovie) => {
+        try {
+            await rentMovie.mutateAsync(movie.id);
+            toast.success('Movie rented');
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Could not rent movie'));
+        }
+    };
+
+    const handleExtend = async (movie: LibraryMovie) => {
+        if (!movie.rentalId) {
+            toast.error('Could not find the rental to extend');
+            return;
+        }
+
+        try {
+            await extendMovie.mutateAsync(movie.rentalId);
+            toast.success('Rental extended');
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Could not extend rental'));
+        }
+    };
+
+    const handleRemove = async (movie: LibraryMovie, tab: LibraryTab) => {
+        try {
+            if (tab === 'Cart') {
+                await removeCart.mutateAsync(movie.id);
+                toast.success('Removed from cart');
+            } else if (tab === 'Favorite') {
+                await removeFavorite.mutateAsync(movie.id);
+                toast.success('Removed from favorites');
+            }
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Could not remove movie'));
+        }
+    };
+
+    const handleMoviePress = (movie: LibraryMovie) => {
+        navigation.navigate('Movie', { movieId: movie.id });
+    };
 
     return (
         <SafeAreaView
-            className="flex-1 bg-black"
-            style={{ paddingTop: insets.top }}
+            className="flex-1 bg-black pt-10"
         >
-            <View className="px-4 pt-4">
+            <ScrollView className="px-4 pt-4"
+                contentContainerStyle={{
+                    paddingBottom: insets.bottom + 16,
+                }}
+                showsVerticalScrollIndicator={false}
+            >
                 <ScreenTopCenter title="Library" />
 
                 {/* Tabs */}
-                <View className="mt-14 flex-row gap-3">
+                <View className="flex-row gap-3">
                     {(['Rented', 'Cart', 'Favorite'] as LibraryTab[]).map(
                         (tab) => {
                             const selected = activeTab === tab;
@@ -92,7 +192,7 @@ export function MovieLibraryScreen({
                         },
                     )}
                 </View>
-            </View>
+            </ScrollView>
 
             <ScrollView
                 className="mt-6"
@@ -110,11 +210,18 @@ export function MovieLibraryScreen({
                 </Text>
 
                 {loading ? (
-                    <ActivityIndicator
+                    <AppActivityIndicator
+                        visible={loading}
                         size="large"
                         color="#EF233C"
-                        className="mt-10"
+                        message="fetching movies..."
                     />
+                ) : activeError ? (
+                    <View className="items-center px-8 py-16">
+                        <Text className="text-center text-lg text-neutral-400">
+                            Could not load this library section. Please try again.
+                        </Text>
+                    </View>
                 ) : movies.length === 0 ? (
                     <View className="items-center px-8 py-16">
                         <Ionicons
@@ -144,10 +251,14 @@ export function MovieLibraryScreen({
                                 key={movie.id}
                                 movie={movie}
                                 tab={activeTab}
-                                onExtend={onExtend}
-                                onRent={onRent}
-                                onRemove={onRemove}
-                                onMoviePress={onMoviePress}
+                                onExtend={handleExtend}
+                                onRent={handleRent}
+                                onRemove={
+                                    activeTab === 'Cart' || activeTab === 'Favorite'
+                                        ? handleRemove
+                                        : undefined
+                                }
+                                onMoviePress={handleMoviePress}
                             />
                         ))}
                     </View>

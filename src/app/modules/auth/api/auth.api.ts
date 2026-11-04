@@ -6,8 +6,12 @@ import type {
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  VerifyRequest,
+  VerifyResponse,
   RefreshRequest,
   RefreshResponse,
+  ResendCodeRequest,
+  ResendCodeResponse,
 } from './auth.types';
 
 export const AuthApi = {
@@ -17,8 +21,14 @@ export const AuthApi = {
   register: (payload: RegisterRequest) =>
     apiClient.post<RegisterResponse>(ENDPOINTS.AUTH.REGISTER, payload),
 
+  verify: (payload: VerifyRequest) =>
+    apiClient.post<VerifyResponse>(ENDPOINTS.AUTH.VERIFY, payload),
+
   refresh: (payload: RefreshRequest) =>
     apiClient.post<RefreshResponse>(ENDPOINTS.AUTH.REFRESH, payload),
 
-//   logout: () =>
+  resendCode: (payload: ResendCodeRequest) =>
+    apiClient.post<ResendCodeResponse>(ENDPOINTS.AUTH.RESEND_CODE, payload),
+
+  //   logout: () =>
 };

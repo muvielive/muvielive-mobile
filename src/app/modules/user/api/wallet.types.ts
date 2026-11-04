@@ -1,8 +1,8 @@
 export interface Wallet {
     id: string,
     user_id: string,
-    balance: number,
-    previous_balance: number,
+    balance: number | string,
+    previous_balance: number | string,
     currency: string
 }
 

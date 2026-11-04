@@ -19,6 +19,7 @@ import GradButton from '../../../components/utils/GradButton';
 import type { UserStackParamList } from '../../../navigation/type';
 import { useWallet } from '../hooks';
 import { formatNumber, toInteger } from '../../../lib/utils';
+import { ScreenTopCenter } from '../../../components/ui/ScreenTopCenter';
 
 type WalletNavigationProp = NativeStackNavigationProp<
   UserStackParamList,
@@ -40,37 +41,7 @@ export function WalletScreen() {
   return (
     <SafeAreaView className="flex-1 bg-black pt-16">
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View
-          className="flex-row items-center justify-between mb-4"
-          style={{
-            paddingTop: insets.top + 16,
-            position: 'relative',
-          }}
-        >
-          <TouchableOpacity
-            className="h-12 w-12 items-center justify-center mr-2"
-            onPress={() => navigation.goBack()}
-            style={{
-              position: 'absolute',
-              left: 0,
-            }}
-          >
-            <Ionicons name="chevron-back" size={30} color="#fff" />
-          </TouchableOpacity>
-
-          <Text
-            className="text-white text-2xl font-semibold"
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              textAlign: 'center',
-              zIndex: -1,
-            }}
-          >
-            My Wallet
-          </Text>
-        </View>
+       <ScreenTopCenter title="My Wallet" />
 
         <View className="flex flex-row items-center justify-center mt-6 gap-6">
           <View className="w-36 h-36 items-center text-center gap-4">

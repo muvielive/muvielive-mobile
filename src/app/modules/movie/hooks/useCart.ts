@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { MovieApi } from '../api/movie.api';
+import type { MovieCart } from '../api/movie.types';
 import { useCartStore } from '../store/cart.store';
 
 export const useCarts = () => {
@@ -58,27 +59,39 @@ export const useCart = (movieId: string | null) => {
 };
 
 export const useAddCart = (movieId: string | null) => {
-  return useMutation({
-    mutationFn: async () => {
-      if (!movieId) {
+  const queryClient = useQueryClient();
+
+  return useMutation<MovieCart, Error, string | void>({
+    mutationFn: async (requestedMovieId) => {
+      const targetMovieId = requestedMovieId || movieId;
+      if (!targetMovieId) {
         throw new Error('A movie ID is required to add a cart.');
       }
 
-      const response = await MovieApi.addCart(movieId);
+      const response = await MovieApi.addCart(targetMovieId);
       return response.data.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['carts'] });
     },
   });
 };
 
 export function useDeleteCart(movieId: string | null) {
-  return useMutation({
-    mutationFn: async () => {
-      if (!movieId) {
+  const queryClient = useQueryClient();
+
+  return useMutation<MovieCart, Error, string | void>({
+    mutationFn: async (requestedMovieId) => {
+      const targetMovieId = requestedMovieId || movieId;
+      if (!targetMovieId) {
         throw new Error('A movie ID is required to remove a cart.');
       }
 
-      const response = await MovieApi.removeCart(movieId);
+      const response = await MovieApi.removeCart(targetMovieId);
       return response.data.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['carts'] });
     },
   });
 }

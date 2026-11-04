@@ -6,13 +6,13 @@ import {
     View,
     Text,
     TouchableOpacity,
+    Image,
 
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import type { UserStackParamList } from '../../../navigation/type';
 import { useCredit, useToken } from '../hooks';
@@ -20,8 +20,11 @@ import { TokenCard } from '../components/TokenCard';
 import type { Credit } from '../api/credit.types';
 import BottomSheetModal from '../../../components/ui/BottomSheetModal';
 import { useToast } from "../../../components/ui/ToastProvider";
-import { getApiErrorMessage } from "../../../lib/utils";
+import { formatNumber, getApiErrorMessage } from "../../../lib/utils";
 import { ScreenTopCenter } from '../../../components/ui/ScreenTopCenter';
+import { useWalletStore } from '../store/wallet.store';
+import TokenIcon from '../../../../../assets/icons/token.png';
+import { useAuthStore } from '../../auth/store/auth.store';
 
 type WalletNavigationProp = NativeStackNavigationProp<
     UserStackParamList,
@@ -37,6 +40,7 @@ export function TopupScreen() {
     const [selectedCredit, setSelectedCredit] =
         useState<Credit | null>(null);
     const toast = useToast();
+    const wallet = useAuthStore(state => state.wallet);
 
     const verifyToken = useToken();
     const handleSelectCredit = (credit: Credit) => {
@@ -88,20 +92,28 @@ export function TopupScreen() {
                 visible={visible}
                 onClose={() => setVisible(false)}
                 title="Top Up Wallet"
-                height="45%"
+                height="40%"
                 backgroundColor="#111827"
             >
                 {selectedCredit && (
                     <View className="flex-1">
                         <TokenCard token={selectedCredit} />
-
+                        <View className="flex-row items-center justify-between my-3">
+                            <Text className="text-white/50">Current Balance: </Text>
+                            <View className="flex-row items-center gap-1">
+                                <Image source={TokenIcon} className="h-4 w-4" />
+                                <Text className="text-white text-xl">
+                                    {formatNumber(wallet?.balance)}
+                                </Text>
+                            </View>
+                        </View>
                         <TouchableOpacity
                             className="mt-6 rounded-xl bg-white p-4"
                             onPress={handleVerify}
                             disabled={verifyToken.isPending}
                         >
                             <Text className="text-center text-xl font-bold text-primary">
-                                {verifyToken.isPending ? 'Verifying...' : 'Continue'}
+                                {verifyToken.isPending ? 'Verifying...' : 'Top Up'}
                             </Text>
                         </TouchableOpacity>
                     </View>

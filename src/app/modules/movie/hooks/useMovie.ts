@@ -35,7 +35,7 @@ export const useVideo = (movieId: string, videoName: string) => {
   });
 };
 
-export const useStream = (movieId: string, resolution: string) => {
+export const useStream = (movieId: string | undefined, resolution: string) => {
   return useQuery({
     queryKey: ['movie', movieId, resolution],
 

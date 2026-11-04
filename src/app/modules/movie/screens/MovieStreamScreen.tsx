@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
   SafeAreaView,
@@ -23,6 +23,7 @@ import { CastRow } from '../components/CastRow';
 import { MovieInfo } from '../components/MovieInfo';
 import { useMovie } from '../hooks';
 import type { UserStackParamList } from '../../../navigation/type';
+import AppActivityIndicator from '../../../components/ui/AppActivityIndicator';
 
 type HomeNavigationProp = NativeStackNavigationProp<
   UserStackParamList,
@@ -30,17 +31,27 @@ type HomeNavigationProp = NativeStackNavigationProp<
 >;
 
 export function MovieStreamScreen() {
-  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<HomeNavigationProp>();
   const route = useRoute<RouteProp<UserStackParamList, 'MovieStream'>>();
   const { movieId } = route.params;
+  const [showHeader, setShowHeader] = useState(true);
 
+  // Callback function that accepts data from the child
+  const handleShowHeader = (headerVisible: boolean) => {
+    setShowHeader(headerVisible);
+  };
   const {
       data: movie,
       isLoading,
       isError,
   } = useMovie(movieId);
+
+  if(isLoading){
+    return (
+      <AppActivityIndicator />
+    )
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-black">
@@ -51,7 +62,7 @@ export function MovieStreamScreen() {
         }}
       >
         <View>
-          {/* Header */}
+          {showHeader && 
           <View
             className="flex-row items-center mb-4"
             style={{
@@ -68,11 +79,12 @@ export function MovieStreamScreen() {
                 color="#fff"
               />
             </TouchableOpacity>
-            <Text className="text-white text-3xl font-monsura-black font-bold left-1/4">Chief of War</Text>
+            <Text className="text-white text-3xl font-monsura-black font-bold left-1/4">{movie?.title}</Text>
           </View>
+          }
 
           {/* Centered 16:9 video */}
-          <StreamPlayer movie={movie} />
+          <StreamPlayer movie={movie} onShowHeader={handleShowHeader} />
 
         </View>
       </ScrollView>

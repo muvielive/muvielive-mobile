@@ -25,7 +25,7 @@ const WIDTH =
     350,
   );
 
-type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
+type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList & UserStackParamList, 'Home'>;
 
 export function Sidebar() {
   const isOpen = useSidebarStore(state => state.isOpen);
@@ -160,7 +160,12 @@ export function Sidebar() {
           </Text>
         </View>
 
-        <View className="items-center gap-1">
+        <TouchableOpacity className="items-center gap-1"
+          onPress={() => {
+            close();
+            navigation.navigate('MarketCategories');
+          }}
+        >
           <Image
             source={Market}
             className="h-8 w-8"
@@ -169,7 +174,7 @@ export function Sidebar() {
           <Text className="mb-6 text-white">
             Market Place
           </Text>
-        </View>
+        </TouchableOpacity>
 
         <TouchableOpacity
           className="items-center gap-1"

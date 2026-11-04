@@ -19,9 +19,13 @@ import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "react-native-vector-icons/Ionicons";
 
-import Logo from "../../../../../assets/logos/green-white-icon.png";
+import Logo from "../../../../../assets/logos/red-white-icon.png";
 import BottomTab from '../../../components/ui/BottomTab';
 import Button from '../../../components/utils/Button';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AuthStackParamList } from '../../../navigation/type';
+
+type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
 export function EntryScreen() {
   const { width, height } = useWindowDimensions();
@@ -36,7 +40,7 @@ export function EntryScreen() {
         <View
           className="flex-row items-center justify-between mb-4"
           style={{
-            paddingTop: insets.top + 5,
+            paddingTop: insets.top,
           }}
         >
           <Text className="text-white text-3xl font-bold"></Text>
@@ -52,13 +56,13 @@ export function EntryScreen() {
             />
           </TouchableOpacity>
         </View>
-          <View className="flex-col items-center gap-1 px-6 pt-6">
+          <View className="flex-col items-center gap-1 px-6 pt-2">
               <Image
                 source={Logo}
                 resizeMode="contain"
-                className="h-28 w-28"
+                className="h-24 w-24"
               />
-              <View className="items-center gap-3 mb-4">
+              <View className="items-center gap-3 my-4">
                 <Text className="text-white text-2xl font-bold">
                 Welcome to Muvie Live Marketplace
                 </Text>

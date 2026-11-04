@@ -12,11 +12,12 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useVideo } from '../hooks';
 import { Movie } from '../api/movie.types';
 import type { UserStackParamList } from '../../../navigation/type';
+import { getMediaUrl } from '../../../lib/utils';
 
 type VideoPlayerNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 
 interface Props {
-    movie: Movie
+  movie: Movie
 }
 
 export function VideoPlayer({ movie }: Props) {
@@ -28,6 +29,9 @@ export function VideoPlayer({ movie }: Props) {
     isError,
   } = useVideo(movie.id, 'trailer');
 
+  const posterUri = getMediaUrl(movie?.id, "poster") ||
+    getMediaUrl(movie?.id, "thumbnail");
+
   return (
     <View className="relative h-80 w-full bg-gray-900">
       <Video
@@ -36,9 +40,14 @@ export function VideoPlayer({ movie }: Props) {
           width: '100%',
           height: '100%',
         }}
+        // controls={true}
         resizeMode="cover"
-        repeat={true}
+        repeat={false}
         paused={paused}
+        poster={{
+          source: { uri: posterUri ? posterUri : '' },
+          resizeMode: 'cover'
+        }}
       />
 
       <TouchableOpacity

@@ -6,10 +6,14 @@ import type {
   MovieResponse,
   MovieVideoResponse,
   MovieRentalsResponse,
+  MovieRentalResponse,
   MovieFavoritesResponse,
   MovieFavoriteResponse,
   MovieCartResponse,
   MovieCartsResponse,
+  MovieRentalAccessResponse,
+  MovieWatchProgressUpdate,
+  MovieWatchProgressResponse,
 } from './movie.types';
 
 export const MovieApi = {
@@ -26,6 +30,9 @@ export const MovieApi = {
       ENDPOINTS.MOVIES.DETAILS(movieId),
     ),
 
+  filter: (identifier: string, size = 20) =>
+    apiClient.get<MoviesResponse>(ENDPOINTS.MOVIES.FILTER(identifier), { params: { size } }),
+
   loadVideo: (movieId: string, videoName: string) =>
     apiClient.get<MovieVideoResponse>(
       ENDPOINTS.MOVIES.VIDEO(movieId, videoName),
@@ -36,21 +43,37 @@ export const MovieApi = {
       ENDPOINTS.MOVIES.STREAM(movieId),
     ),
 
+  updateWatchProgress: (payload: MovieWatchProgressUpdate) =>
+    apiClient.post<MovieWatchProgressResponse>(
+      ENDPOINTS.MOVIES.SAVE_WATCH_PROGRESS,
+      payload,
+    ),
+
+  getWatchProgress: (movieId: string) =>
+    apiClient.get<MovieWatchProgressResponse>(
+      ENDPOINTS.MOVIES.GET_WATCH_PROGRESS(movieId),
+    ),
+
   getRentals: () =>
     apiClient.get<MovieRentalsResponse>(ENDPOINTS.MOVIES.RENTALS),
 
   getRental: (rentalId: string) =>
-    apiClient.get<MovieResponse>(
+    apiClient.get<MovieRentalResponse>(
       ENDPOINTS.MOVIES.RENTAL(rentalId),
     ),
 
+  confirmRental: (movieId: string) =>
+    apiClient.get<MovieRentalAccessResponse>(
+      ENDPOINTS.MOVIES.CONFIRM_RENTAL(movieId),
+    ),
+
   rentMovie: (movieId: string) =>
-    apiClient.post<MovieFavoriteResponse>(
+    apiClient.post<MovieRentalResponse>(
       ENDPOINTS.MOVIES.RENT_MOVIE(movieId),
     ),
 
   extendMovie: (rentalId: string) =>
-    apiClient.post<MovieFavoriteResponse>(
+    apiClient.post<MovieRentalResponse>(
       ENDPOINTS.MOVIES.EXTEND_MOVIE_RENTAL(rentalId),
     ),
 
@@ -77,7 +100,7 @@ export const MovieApi = {
 
   getCart: (cartId: string) =>
     apiClient.get<MovieCartResponse>(
-      ENDPOINTS.MOVIES.FAVORITE(cartId),
+      ENDPOINTS.MOVIES.CART(cartId),
     ),
 
   addCart: (movieId: string) =>

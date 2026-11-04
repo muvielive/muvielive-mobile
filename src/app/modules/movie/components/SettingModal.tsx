@@ -9,10 +9,9 @@ interface CustomModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
-  children: React.ReactNode;
 }
 
-export function SettingModal({ isOpen, onClose, title, children }: CustomModalProps) {
+export function SettingModal({ isOpen, onClose, title }: CustomModalProps) {
   return (
     <Modal
       animationType="fade"

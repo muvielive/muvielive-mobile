@@ -264,11 +264,10 @@ function UserCard() {
     <View
       className={`flex-col bg-gray rounded-3xl px-5 py-4 shadow-md mx-2 gap-2`}
     >
-      <TouchableOpacity
+      <View
         className="flex-row items-center pl-2 pr-6"
-        onPress={() => navigation.navigate('Settings')}
       >
-        <View className="h-14 w-14 items-center justify-center rounded-full bg-white">
+        <View className="relative h-16 w-16 items-center justify-center rounded-full bg-white">
           {user ? (
             <Text className="text-black text-2xl font-bold">
               {getInitials(user.name)}
@@ -276,6 +275,11 @@ function UserCard() {
           ) : (
             <Ionicons name="person" size={22} color="#fff" />
           )}
+          <TouchableOpacity className="absolute -bottom-1 -right-1 h-8 w-8 items-center justify-center rounded-full bg-black"
+          onPress={() => navigation.navigate('Profile')}
+          >
+            <Ionicons name="camera" size={16} color="#fff" />
+          </TouchableOpacity>
         </View>
 
         <View className="mx-4">
@@ -284,11 +288,11 @@ function UserCard() {
           </Text>
           <Text className="text-white">{user ? user.email : ''}</Text>
         </View>
-      </TouchableOpacity>
+      </View>
       <Divider />
       <TouchableOpacity
         className="flex-row items-center justify-between pl-2 pb-4"
-        onPress={() => navigation.navigate('Settings')}
+        onPress={() => navigation.navigate('Profile')}
       >
         <Text className="text-white text-xl font-semibold">
           Account Settings

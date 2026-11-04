@@ -11,5 +11,5 @@ export const WalletApi = {
   ),
 
   verifyWalletTopup: (payload: WalletVerifyRequest) =>
-      apiClient.post<WalletVerifyResponse>(ENDPOINTS.ACCOUNT.WALLET_TOPUP_VERIFY(payload.refrence, payload.token_id), payload),
+      apiClient.post<WalletVerifyResponse>(ENDPOINTS.ACCOUNT.WALLET_TOPUP_VERIFY(payload.reference, payload.token_id), payload),
 };

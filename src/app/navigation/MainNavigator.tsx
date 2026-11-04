@@ -10,6 +10,9 @@ import { SharedScreens } from './SharedScreens';
 import type { UserStackParamList } from './type';
 import { WalletScreen } from '../modules/user/screens/WalletScreen';
 import { TopupScreen } from '../modules/user/screens/TopupScreen';
+import { ProfileScreen } from '../modules/user/screens/ProfileScreen';
+import { ProfilePictureScreen } from '../modules/user/screens/ProfilePictureScreen';
+import { CategoriesScreen } from '../modules/market/screens/CategoriesScreen';
 
 const Stack = createNativeStackNavigator<UserStackParamList>();
 
@@ -65,6 +68,24 @@ export function MainNavigator() {
       <Stack.Screen
         name="Library"
         component={MovieLibraryScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="ProfilePicture"
+        component={ProfilePictureScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketCategories"
+        component={CategoriesScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

@@ -30,6 +30,7 @@ interface BottomSheetModalProps {
   onClose?: () => void;
   children: React.ReactNode;
   title?: string;
+  subtitle?: string;
   height?: number | `${number}%`;
   backgroundColor?: string;
   backdropOpacity?: number;
@@ -37,6 +38,7 @@ interface BottomSheetModalProps {
   showHandle?: boolean;
   dismissOnBackdropPress?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  spaceDown?: number;
 }
 
 const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalProps>(
@@ -46,13 +48,15 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
       onClose,
       children,
       title,
+      subtitle,
       height = '60%',
-      backgroundColor = '#FFFFFF',
+      backgroundColor = '#282626',
       backdropOpacity = 0.5,
       showCloseButton = true,
       showHandle = true,
       dismissOnBackdropPress = true,
       contentStyle,
+      spaceDown = 0
     },
     ref,
   ) => {
@@ -174,7 +178,10 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
         statusBarTranslucent
         onRequestClose={() => animateClose(true)}
       >
-        <View style={styles.overlay} >
+        <View style={[
+          styles.overlay,
+          { paddingBottom: spaceDown },
+          ]} >
           <Animated.View
             pointerEvents="none"
             style={[
@@ -200,6 +207,8 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
                 height: sheetHeight,
                 backgroundColor,
                 transform: [{ translateY }],
+                borderBottomLeftRadius: spaceDown !== 0 ? 12 : 0,
+                borderBottomRightRadius: spaceDown !== 0 ? 12 : 0,
               },
             ]}
           >
@@ -212,9 +221,16 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
 
               {(title || showCloseButton) && (
                 <View style={styles.header}>
-                  <Text className="text-white font-bold">
+                  <View className="">
+                  <Text className="text-2xl text-white font-bold">
                     {title ?? ''}
                   </Text>
+                  {subtitle &&
+                    <Text className="text-md text-white/50 font-semibold">
+                      {subtitle}
+                    </Text>
+                  }
+                  </View>
 
                   {showCloseButton && (
                     <Pressable
@@ -253,8 +269,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
     overflow: 'hidden',
   },
   handleContainer: {

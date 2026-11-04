@@ -13,9 +13,10 @@ export const useLogin = () => {
 
     onSuccess: async response => {
       const data = response.data.data;
-      await AuthStorage.persist(data.access_token, data.refresh_token, data.user);
+      const wallet = data.user.wallet ?? undefined;
+      await AuthStorage.persist(data.access_token, data.refresh_token, data.user, wallet);
 
-      setAuth(data.access_token, data.refresh_token, data.user);
+      setAuth(data.access_token, data.refresh_token, data.user, wallet);
     },
   });
 };

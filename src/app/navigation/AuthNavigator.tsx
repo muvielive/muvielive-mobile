@@ -7,6 +7,7 @@ import { ForgotPasswordScreen } from '../modules/auth/screens/ForgotPasswordScre
 import { SharedScreens } from './SharedScreens';
 
 import type { AuthStackParamList } from './type';
+import { VerificationScreen } from '../modules/auth/screens/VerificationScreen';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -44,6 +45,12 @@ export function AuthNavigator() {
       <Stack.Screen
         name="ForgotPassword"
         component={ForgotPasswordScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Verify"
+        component={VerificationScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

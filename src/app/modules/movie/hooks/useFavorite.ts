@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { MovieApi } from '../api/movie.api';
+import type { MovieFavorite } from '../api/movie.types';
 import { useFavoriteStore } from '../store/favorite.store';
 
 export const useFavorites = () => {
@@ -58,27 +59,39 @@ export const useFavorite = (movieId: string | null) => {
 };
 
 export const useAddFavorite = (movieId: string | null) => {
-  return useMutation({
-    mutationFn: async () => {
-      if (!movieId) {
+  const queryClient = useQueryClient();
+
+  return useMutation<MovieFavorite, Error, string | void>({
+    mutationFn: async (requestedMovieId) => {
+      const targetMovieId = requestedMovieId || movieId;
+      if (!targetMovieId) {
         throw new Error('A movie ID is required to add a favorite.');
       }
 
-      const response = await MovieApi.addFavorite(movieId);
+      const response = await MovieApi.addFavorite(targetMovieId);
       return response.data.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['favorites'] });
     },
   });
 };
 
 export function useDeleteFavorite(movieId: string | null) {
-  return useMutation({
-    mutationFn: async () => {
-      if (!movieId) {
+  const queryClient = useQueryClient();
+
+  return useMutation<MovieFavorite, Error, string | void>({
+    mutationFn: async (requestedMovieId) => {
+      const targetMovieId = requestedMovieId || movieId;
+      if (!targetMovieId) {
         throw new Error('A movie ID is required to remove a favorite.');
       }
 
-      const response = await MovieApi.removeFavorite(movieId);
+      const response = await MovieApi.removeFavorite(targetMovieId);
       return response.data.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['favorites'] });
     },
   });
 }

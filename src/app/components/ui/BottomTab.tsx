@@ -10,7 +10,7 @@ import type {
   UserStackParamList,
 } from '../../navigation/type';
 import Logo from "../../../../assets/logos/white-icon.png";
-import Favorite from "../../../../assets/icons/favorite.png";
+import Library from "../../../../assets/icons/library.png";
 import Menu from "../../../../assets/icons/menu.png";
 import Market from "../../../../assets/icons/cart.png";
 import TransIconTextBtn from "../utils/TransIconTextBtn";
@@ -108,6 +108,22 @@ export default function BottomTabBar({
           Search
         </Text>
       </TouchableOpacity>
+      {authenticated &&
+        <TouchableOpacity
+          className="items-center"
+          onPress={() => navigation.navigate('Library')}
+        >
+          <View className={`px-4 py-2 ${activeTab === 'library' && 'bg-primary rounded-2xl'}`}>
+            <Image
+              source={Library}
+              className="h-8 w-8"
+            />
+          </View>
+          <Text className="mt-1 text-white">
+            Library
+          </Text>
+        </TouchableOpacity>
+      }
     </View>
   );
 }
