@@ -271,7 +271,7 @@ export function MovieLibraryCard({
                         <View className="flex-row items-center justify-center gap-2 mb-4">
                             <Image
                                 source={{ uri: movie.poster }}
-                                className="rounded-3xl bg-neutral-900 w-36 h-40"
+                                className="rounded-3xl bg-neutral-900 w-36 h-38"
                                 resizeMode="cover"
                             />
                         </View>

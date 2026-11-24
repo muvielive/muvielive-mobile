@@ -10,12 +10,15 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 
 import { CastCard } from './CastCard';
+import { MovieCast } from '../api/movie.types';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { UserStackParamList } from '../../../navigation/type';
 
 interface Props {
-  casts?: MovieCast[];
+  casts?: MovieCast[] | undefined;
   isLoading?: boolean;
 }
-
+type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 export function CastRow({ casts = [], isLoading=true }: Props) {
   const navigation = useNavigation<HomeNavigationProp>();
 

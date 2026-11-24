@@ -12,7 +12,18 @@ import { WalletScreen } from '../modules/user/screens/WalletScreen';
 import { TopupScreen } from '../modules/user/screens/TopupScreen';
 import { ProfileScreen } from '../modules/user/screens/ProfileScreen';
 import { ProfilePictureScreen } from '../modules/user/screens/ProfilePictureScreen';
-import { CategoriesScreen } from '../modules/market/screens/CategoriesScreen';
+import { CategoriesScreen } from '../modules/market/screens/buyer/CategoriesScreen';
+import { SubCategoriesScreen } from '../modules/market/screens/buyer/SubCategoriesScreen';
+import { ListingsScreen } from '../modules/market/screens/buyer/ListingsScreen';
+import { SellerDashboardScreen } from '../modules/market/screens/seller/SellerDashboardScreen';
+import { CreateListingScreen } from '../modules/market/screens/seller/CreateListingScreen';
+import { CreateListingWithCatScreen } from '../modules/market/screens/seller/CreateListingWithCatScreen';
+import { CreateListingWithSubCatScreen } from '../modules/market/screens/seller/CreatelistingWithSubCatScreen';
+import { SellerListingsScreen } from '../modules/market/screens/seller/SellerListingsScreen';
+import { SellerListingScreen } from '../modules/market/screens/seller/SellerListingScreen';
+import { EditListingScreen } from '../modules/market/screens/seller/EditListingScreen';
+import { ListingScreen } from '../modules/market/screens/buyer/ListingScreen';
+import { SellerProfileScreen } from '../modules/market/screens/buyer/SellerProfileScreen';
 
 const Stack = createNativeStackNavigator<UserStackParamList>();
 
@@ -86,6 +97,72 @@ export function MainNavigator() {
       <Stack.Screen
         name="MarketCategories"
         component={CategoriesScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketSubCategories"
+        component={SubCategoriesScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketListings"
+        component={ListingsScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketListing"
+        component={ListingScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="SellerDashboard"
+        component={SellerDashboardScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="CreateMarketListing"
+        component={CreateListingScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="CreateMarketListingWithCat"
+        component={CreateListingWithCatScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="CreateMarketListingWithSubCat"
+        component={CreateListingWithSubCatScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="SellerMarketListings"
+        component={SellerListingsScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="SellerMarketListing"
+        component={SellerListingScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="EditMarketListing"
+        component={EditListingScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketSeller"
+        component={SellerProfileScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

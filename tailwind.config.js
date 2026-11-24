@@ -13,9 +13,10 @@ module.exports = {
         tertiary: "#FF323E",
         accent: "#053154",
         gray: "#1C1C1E",
-        success: "rgb(var(--color-success) / <alpha-value>)",
-        warning: "rgb(var(--color-warning) / <alpha-value>)",
-        danger: "rgb(var(--color-danger) / <alpha-value>)",
+        success: "#198754",
+        warning: "#ffc107",
+        danger: "#dc3545",
+        info: "#0dcaf0",
 
         background: "#000000",
         text: "rgb(var(--color-text) / <alpha-value>)",

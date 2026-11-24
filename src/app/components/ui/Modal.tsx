@@ -18,6 +18,7 @@ import {
   type ViewStyle,
   StatusBar,
 } from 'react-native';
+import { Overlay } from 'react-native-share';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -66,7 +67,7 @@ const Modal = React.forwardRef<ModalRef, ModalProps>(
       position: modalPosition = 'top',
       height = '40%',
       backgroundColor = '#FFFFFF',
-      backdropOpacity = 1,
+      backdropOpacity = 0.8,
       showCloseButton = true,
       showHandle = false,
       dismissOnBackdropPress = true,
@@ -83,6 +84,10 @@ const Modal = React.forwardRef<ModalRef, ModalProps>(
     ).current;
 
     const backdrop = useRef(new Animated.Value(0)).current;
+    const normalizedBackdropOpacity = Number.isFinite(backdropOpacity)
+      ? Math.min(1, Math.max(0, backdropOpacity))
+      : 1;
+    const previousBackdropOpacity = useRef(normalizedBackdropOpacity);
 
     const sheetHeight =
       typeof height === 'number'
@@ -105,13 +110,13 @@ const Modal = React.forwardRef<ModalRef, ModalProps>(
             mass: 0.8,
           }),
           Animated.timing(backdrop, {
-            toValue: backdropOpacity,
+            toValue: normalizedBackdropOpacity,
             duration: 220,
             useNativeDriver: true,
           }),
         ]).start();
       });
-    }, [backdrop, backdropOpacity, translateY]);
+    }, [backdrop, normalizedBackdropOpacity, translateY]);
 
     const animateClose = useCallback(
       (notify = true) => {
@@ -146,6 +151,27 @@ const Modal = React.forwardRef<ModalRef, ModalProps>(
         animateClose(false);
       }
     }, [visible]); // Visibility controls opening and closing.
+
+    useEffect(() => {
+      if (previousBackdropOpacity.current === normalizedBackdropOpacity) {
+        return;
+      }
+
+      previousBackdropOpacity.current = normalizedBackdropOpacity;
+
+      if (!visible || !mounted) {
+        return;
+      }
+
+      const animation = Animated.timing(backdrop, {
+        toValue: normalizedBackdropOpacity,
+        duration: 220,
+        useNativeDriver: true,
+      });
+
+      animation.start();
+      return () => animation.stop();
+    }, [backdrop, mounted, normalizedBackdropOpacity, visible]);
 
     React.useImperativeHandle(ref, () => ({
       open: animateOpen,

@@ -250,7 +250,7 @@ export function HeroBanner() {
     const handleWatch = (movieId: string) => {
         if (!movieId) return;
         if (authenticated) {
-            navigation.navigate("MovieStream", { movieId: movieId });
+            navigation.navigate("Movie", { movieId: movieId });
         } else {
             navigation.navigate("Login");
         }

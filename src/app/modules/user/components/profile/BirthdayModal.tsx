@@ -136,6 +136,7 @@ export function BirthdayModal({ visible, setVisible }: Props) {
                 backgroundColor="#00000000"
                 showCloseButton={false}
                 spaceUp={80}
+                backdropOpacity={1}
             >
                 <View className="flex-1 mt-8 gap-6">
                     <View className="px-5 py-4 bg-[#1C1C1E] rounded-2xl">

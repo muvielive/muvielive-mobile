@@ -4,28 +4,27 @@ import {
     View,
     Text,
   FlatList,
-  TouchableOpacity,
   Image,
 } from 'react-native';
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRoute, type RouteProp } from "@react-navigation/native";
 
 import { Divider } from '../../../components/utils/Divider';
 
 import { capWords, getCastImageUrl } from '../../../lib/utils';
+import type { UserStackParamList } from '../../../navigation/type';
+import type { MovieCast } from '../api/movie.types';
 
 const DATA = [1,2,3,4];
 
 export function CastCol() {
-  const navigation = useNavigation<HomeNavigationProp>();
-  const route = useRoute();
+  const route = useRoute<RouteProp<UserStackParamList, 'Cast'>>();
   const { casts } = route.params;
 
   return (
     <View>
         <Text className="text-white text-2xl font-bold mx-8">Casts</Text>
         <FlatList
-          vertical
           data={casts}
           keyExtractor={item =>
             item.id
@@ -47,7 +46,7 @@ export function CastCol() {
   );
 }
 
-function CastCard({ cast }) {
+function CastCard({ cast }: { cast: MovieCast }) {
   return (
       <>
         <View className="flex-row items-center justify-between mb-3">

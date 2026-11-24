@@ -6,10 +6,14 @@ import {
   View,
   type ViewStyle,
   type TextStyle,
+  ImageResolvedAssetSource,
+  Image,
+  ImageSource,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
 type ButtonSize = 'sm' | 'md' | 'lg';
+type btnPosition = "start" | "center" | "end";
 
 interface GradButtonProps {
   title: string;
@@ -17,6 +21,7 @@ interface GradButtonProps {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  btnPosition?: btnPosition;
   size?: ButtonSize;
   colors?: string[];
   textColor?: string;
@@ -28,6 +33,7 @@ interface GradButtonProps {
   loadingText?: string;
   loaderColor?: string;
   icon?: React.ReactNode;
+  image?: ImageSource;
   iconPosition?: 'left' | 'right';
   start?: { x: number; y: number };
   end?: { x: number; y: number };
@@ -39,7 +45,7 @@ const SIZE_STYLES: Record<
   { height: number; textClass: string }
 > = {
   sm: {
-    height: 40,
+    height: 38,
     textClass: 'text-sm',
   },
   md: {
@@ -60,6 +66,7 @@ const GradientButton: React.FC<GradButtonProps> = ({
   loading = false,
   disabled = false,
   fullWidth = true,
+  btnPosition= "center",
   size = 'md',
   colors = DEFAULT_COLORS,
   textColor = '#FFFFFF',
@@ -72,6 +79,7 @@ const GradientButton: React.FC<GradButtonProps> = ({
   loaderColor = '#FFFFFF',
   icon,
   iconPosition = 'left',
+  image,
   start = { x: 0, y: 0 },
   end = { x: 1, y: 0 },
   testID,
@@ -92,7 +100,7 @@ const GradientButton: React.FC<GradButtonProps> = ({
         disabled: isDisabled,
         busy: loading,
       }}
-      className={`${fullWidth ? 'w-full' : 'self-start'} ${className}`}
+      className={`${fullWidth ? 'w-full' : 'self-' + btnPosition} ${className}`}
       style={[
         {
           height: buttonHeight,
@@ -132,7 +140,16 @@ const GradientButton: React.FC<GradButtonProps> = ({
           ) : (
             <>
               {icon && iconPosition === 'left' ? (
-                <View className="mr-2">{icon}</View>
+                <View className="mr-4">{icon}</View>
+              ) : null}
+              {image && iconPosition === 'left' ? (
+                <View className="mr-4">
+                  <Image
+                    source={image}
+                    className="h-5 w-5"
+                    resizeMode="contain"
+                  />
+                </View>
               ) : null}
 
               <Text
@@ -144,7 +161,16 @@ const GradientButton: React.FC<GradButtonProps> = ({
               </Text>
 
               {icon && iconPosition === 'right' ? (
-                <View className="ml-2">{icon}</View>
+                <View className="ml-4">{icon}</View>
+              ) : null}
+              {image && iconPosition === 'right' ? (
+                <View className="ml-4">
+                  <Image
+                    source={image}
+                    className="h-6 w-6"
+                    resizeMode="contain"
+                  />
+                </View>
               ) : null}
             </>
           )}

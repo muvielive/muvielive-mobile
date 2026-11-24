@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
     FlatList,
     Modal,
@@ -7,6 +7,7 @@ import {
     Text,
     TextInput,
     View,
+    type HostInstance,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -30,12 +31,15 @@ interface SelectDropdownProps<T> {
     searchPlaceholder?: string;
     emptyMessage?: string;
     required?: boolean;
+    showFooter?: boolean;
 
     getKey?: (option: SelectOption<T>) => string;
     modalTitle?: string;
     containerClass?: string;
     labelClass?: string;
     placeholderClass?: string;
+    triggerClass?: string;
+    modalPosition?: 'center' | 'auto' | 'above' | 'below';
 }
 
 export default function SelectDropdown<T>({
@@ -54,11 +58,53 @@ export default function SelectDropdown<T>({
     getKey,
     modalTitle,
     containerClass,
-    labelClass='',
-    placeholderClass=''
+    labelClass = '',
+    placeholderClass = '',
+    triggerClass='',
+    showFooter = true,
+    modalPosition = 'center'
 }: SelectDropdownProps<T>) {
     const [visible, setVisible] = useState(false);
     const [search, setSearch] = useState('');
+    const triggerRef = useRef<HostInstance>(null);
+    const [anchorLayout, setAnchorLayout] = useState<{ y: number; height: number } | null>(null);
+    const [modalLayout, setModalLayout] = useState({ height: 0, contentHeight: 0 });
+
+    const positionedPopup = useMemo(() => {
+        if (
+            modalPosition === 'center' ||
+            !anchorLayout ||
+            modalLayout.height <= 0
+        ) {
+            return null;
+        }
+
+        const margin = 32;
+        const gap = 8;
+        const availableAbove = Math.max(0, anchorLayout.y - margin - gap);
+        const availableBelow = Math.max(
+            0,
+            modalLayout.height - anchorLayout.y - anchorLayout.height - margin - gap,
+        );
+        const desiredHeight = modalLayout.contentHeight || modalLayout.height * 0.75;
+        const placement =
+            modalPosition === 'auto'
+                ? desiredHeight <= availableBelow || availableBelow >= availableAbove
+                    ? 'below'
+                    : 'above'
+                : modalPosition;
+        const availableHeight = placement === 'above' ? availableAbove : availableBelow;
+        const maxHeight = Math.max(1, Math.min(modalLayout.height * 0.75, availableHeight));
+        const popupHeight = Math.min(desiredHeight, maxHeight);
+
+        return {
+            top:
+                placement === 'above'
+                    ? Math.max(margin, anchorLayout.y - gap - popupHeight)
+                    : anchorLayout.y + anchorLayout.height + gap,
+            maxHeight,
+        };
+    }, [anchorLayout, modalLayout, modalPosition]);
 
     const selectedOption = options.find(
         (option) => Object.is(option.value, value),
@@ -79,6 +125,13 @@ export default function SelectDropdown<T>({
         setSearch('');
     };
 
+    const openDropdown = () => {
+        triggerRef.current?.measureInWindow((_x, y, _width, height) => {
+            setAnchorLayout({ y, height });
+            setVisible(true);
+        });
+    };
+
     const selectOption = (option: SelectOption<T>) => {
         if (option.disabled) return;
 
@@ -91,38 +144,43 @@ export default function SelectDropdown<T>({
             {label ? (
                 <Text className={`mb-2 text-sm font-semibold text-slate-700 ${labelClass}`}>
                     {label}
-                    {required ? (
-                        <Text className="text-red-500"> *</Text>
+                    {required && value?.length === 0  ? (
+                        <Text className="text-red-500"> * </Text>
                     ) : null}
                 </Text>
             ) : null}
 
             {/* Select trigger */}
-            <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={label || placeholder}
-                accessibilityState={{ disabled, expanded: visible }}
-                disabled={disabled}
-                onPress={() => setVisible(true)}
-                className={`min-h-12 flex-row items-center justify-between rounded-xl border px-3 py-3 ${error
-                    ? 'border-red-500 bg-red-50'
-                    : visible
-                        ? 'border-white/50 bg-black'
-                        : 'border-white bg-black'
-                    } `}
-            >
-                <Text
-                    numberOfLines={1}
-                    className={`flex-1 pr-3 text-sm ${placeholderClass} ${selectedOption
-                        ? 'font-medium text-white'
-                        : 'text-white'
-                        }`}
+            <View ref={triggerRef} collapsable={false}>
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={label || placeholder}
+                    accessibilityState={{ disabled, expanded: visible }}
+                    disabled={disabled}
+                    onPress={openDropdown}
+                    className={`${triggerClass} flex-row items-center justify-between rounded-xl border ${error
+                        ? 'border-red-500 bg-red-50'
+                        : visible
+                            ? 'border-white/50 bg-black'
+                            : 'border-white bg-black'
+                        } `}
                 >
-                    {selectedOption?.label ?? placeholder}
-                </Text>
+                    <Text
+                        numberOfLines={1}
+                        className={`flex-1 pr-3 text-sm ${placeholderClass} ${selectedOption
+                            ? 'font-medium text-white'
+                            : 'text-white'
+                            }`}
+                    >
+                        {selectedOption?.label ?? placeholder}
+                        {required &&
+                            <Text className="text-red-500"> *</Text>
+                        }
+                    </Text>
 
-                <Ionicons name="chevron-down" size={20} color="#fff" />
-            </Pressable>
+                    <Ionicons name="chevron-down" size={20} color="#fff" />
+                </Pressable>
+            </View>
 
             {error ? (
                 <Text className="mt-1.5 text-xs text-red-500">
@@ -142,7 +200,15 @@ export default function SelectDropdown<T>({
                 statusBarTranslucent
                 onRequestClose={closeDropdown}
             >
-                <View className="flex-1 justify-center px-5 py-8">
+                <View
+                    className={`flex-1 ${positionedPopup ? '' : 'justify-center px-5 py-8'}`}
+                    onLayout={event => {
+                        const height = event.nativeEvent.layout.height;
+                        setModalLayout(current =>
+                            current.height === height ? current : { ...current, height },
+                        );
+                    }}
+                >
                     {/* Backdrop */}
                     <Pressable
                         accessibilityLabel="Close dropdown"
@@ -151,8 +217,24 @@ export default function SelectDropdown<T>({
                     />
 
                     {/* Modal content */}
-                    <View className="max-h-[75%] overflow-hidden rounded-2xl bg-black border border-white/30 shadow-2xl">
-                        <View className="border-b border-white/20 px-5 pb-4 pt-5">
+                    <View
+                        onLayout={event => {
+                            const contentHeight = event.nativeEvent.layout.height;
+                            setModalLayout(current =>
+                                current.contentHeight === contentHeight
+                                    ? current
+                                    : { ...current, contentHeight },
+                            );
+                        }}
+                        style={positionedPopup
+                            ? {
+                                top: positionedPopup.top,
+                                maxHeight: positionedPopup.maxHeight,
+                            }
+                            : undefined}
+                        className={`overflow-hidden rounded-2xl bg-black border border-white/70 shadow-2xl ${positionedPopup ? 'absolute left-5 right-5' : 'max-h-[75%]'}`}
+                    >
+                        <View className="border-b border-white/50 px-5 pt-5">
                             <View className="mb-4 flex-row items-center justify-between">
                                 <Text className="flex-1 text-lg text-white">
                                     {modalTitle || label || 'Select an option'}
@@ -170,7 +252,7 @@ export default function SelectDropdown<T>({
                             </View>
 
                             {searchable ? (
-                                <View className="flex-row items-center rounded-xl border border-white/50 bg-black px-3">
+                                <View className="flex-row items-center rounded-xl border border-white/50 bg-black px-3 pt-4">
 
                                     <Ionicons name="search" size={16} color="#fff" />
 
@@ -233,7 +315,7 @@ export default function SelectDropdown<T>({
                                             } ${item.disabled ? 'opacity-40' : ''}`}
                                     >
                                         <Text
-                                            className={`flex-1 pr-3 text-sm ${isSelected
+                                            className={`flex-1 pr-3 text-md ${isSelected
                                                 ? 'font-bold text-red-700'
                                                 : 'text-white'
                                                 }`}
@@ -252,13 +334,14 @@ export default function SelectDropdown<T>({
                                 );
                             }}
                         />
-
-                        <View className="border-t border-white/20 px-5 py-3">
-                            <Text className="text-center text-sm text-slate-100">
-                                {filteredOptions.length}{' '}
-                                {filteredOptions.length === 1 ? 'option' : 'options'}
-                            </Text>
-                        </View>
+                        {showFooter &&
+                            <View className="border-t border-white/20 px-5 py-3">
+                                <Text className="text-center text-sm text-slate-100">
+                                    {filteredOptions.length}{' '}
+                                    {filteredOptions.length === 1 ? 'option' : 'options'}
+                                </Text>
+                            </View>
+                        }
                     </View>
                 </View>
             </Modal>

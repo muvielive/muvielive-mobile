@@ -1,68 +1,318 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-    Image,
     View,
     Text,
     TouchableOpacity,
-    useWindowDimensions,
-    Alert,
-    ViewStyle
+    Modal,
+    Pressable,
+    StyleSheet,
+    Image,
+    ImageSource,
 } from "react-native";
 
-import { useNavigation } from "@react-navigation/native";
+import { StackActions, useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type {
-    AuthStackParamList
+    AuthStackParamList,
+    UserStackParamList,
 } from '../../navigation/type';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+import Logo from "../../../../assets/logos/red-white-icon.png";
+import Auction from "../../../../assets/icons/auction.png";
+import Refresh from "../../../../assets/icons/refresh.png";
+import Favorite from "../../../../assets/icons/favorite2.png";
+import RefreshBadge from "../../../../assets/icons/refresh-badge.png";
+import EyeDoc from "../../../../assets/icons/eye-doc.png";
+import { getApiErrorMessage2, getInitials } from '../../lib/utils';
+import { useAuthStore } from '../../modules/auth/store/auth.store';
+import { useUserImage } from '../../modules/user/hooks';
+import { MarketApi } from '../../modules/market/api/market.api';
+import { useQueryClient } from '@tanstack/react-query';
+import Alert from './Alert';
 
-type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
+
+type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList & UserStackParamList>;
 
 type TextPosition = "left" | "center" | "right";
+type MenuAction = "Marketplace Profile" | "Live Auctions" | "Saved" | "Refresh" | "Renew All" | "Overview" | "Muvie Live Home";
+type Screens =
+    | "seller-dashboard"
+    | "owned-listings"
+    | "owned-listing"
+    | "listing-categories"
+    | "listing-subcategories"
+    | "all";
+
+const menuItems: { label: MenuAction; icon?: string | any; image?: any; screens: Screens[] }[] = [
+    { label: "Marketplace Profile", icon: "person-circle-outline", screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    { label: "Live Auctions", image: Auction, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    { label: "Saved", image: Favorite, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    { label: "Refresh", image: Refresh, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    { label: "Renew All", image: RefreshBadge, screens: ["owned-listings"] },
+    { label: "Overview", image: EyeDoc, screens: ["owned-listings"] },
+    { label: "Muvie Live Home", image: Logo, screens: ["all"] },
+];
 
 interface Props {
     title?: string;
     textPosition?: TextPosition;
+    onRightButtonPress?: () => void;
+    rightIconName?: string;
+    textLeftSpace?: string;
+    hasAvatar?: boolean;
+    screen?: Screens;
 }
 
-export function ScreenTopCenter({ title, textPosition='center' }: Props) {
+export function ScreenTopCenter({ title, textPosition = 'center', onRightButtonPress, rightIconName, textLeftSpace = 'left-24', hasAvatar = false, screen }: Props) {
     const insets = useSafeAreaInsets();
+    const user = useAuthStore(state => state.user);
     const navigation = useNavigation<HomeNavigationProp>();
+    const queryClient = useQueryClient();
+    const route = useRoute();
+    const [menuVisible, setMenuVisible] = useState(false);
+    const userAvatar = useUserImage('avatar');
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [alert, setAlert] = useState<{ title: string; message: string } | null>(
+        null,
+    );
+    const [alertType, setAlertType] = useState('');
+
+    const handleMenuAction = (action: MenuAction | undefined) => {
+        setMenuVisible(false);
+
+        switch (action) {
+            case "Marketplace Profile":
+                navigation.navigate("Profile");
+                break;
+            case "Live Auctions":
+                navigation.navigate("LiveAuctions");
+                break;
+            case "Saved":
+                navigation.navigate("Library");
+                break;
+            case "Refresh":
+                if (onRightButtonPress) {
+                    onRightButtonPress();
+                } else {
+                    navigation.dispatch(StackActions.replace(route.name, route.params));
+                }
+                break;
+            case "Renew All":
+                renewAllListings();
+                break;
+            case "Overview":
+                navigation.navigate("SellerDashboard");
+                break;
+            case "Muvie Live Home":
+                navigation.navigate("Home");
+                break;
+        }
+    };
+
+    const handleBackBtnAction = (action: Screens | undefined) => {
+
+        // switch (action) {
+        //     case "owned-listing":
+        //         navigation.navigate("SellerMarketListings");
+        //         break;
+        //     default:
+                navigation.goBack();
+        // }
+    };
+
+    const avatarUri = userAvatar.uri;
+    const home = menuItems.at(-1)
+
+    const renewAllListings = async () => {
+
+        setIsUpdating(true);
+
+        try {
+            const resp = await MarketApi.renewAllListings();
+            await queryClient.invalidateQueries({
+                queryKey: ['market-owned-listings'],
+            });
+
+            setAlert({
+                title: "Renew All Listings",
+                message: resp.data.message,
+            });
+            setAlertType("success");
+
+        } catch (error) {
+            setAlert({
+                title: 'Listing Renewal failed',
+                message: getApiErrorMessage2(error, 'Please try again in a moment.'),
+            });
+            setAlertType("error");
+        } finally {
+            setIsUpdating(false);
+        }
+    };
 
     return (
-        <View
-            className="flex-row items-center justify-between mb-4"
-            style={{
-                paddingTop: insets.top + 16,
-                position: 'relative',
-            }}
-        >
-            <TouchableOpacity
-                className="absolute left-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900"
-                activeOpacity={0.8}
-                onPress={() => navigation.goBack()}
+        <>
+            <View
+                className="flex-row flex-nowrap items-center justify-between"
                 style={{
-                    position: 'absolute',
-                    left: 0,
+                    paddingTop: insets.top + 16,
+                    position: 'relative',
                 }}
             >
-                <Ionicons name="chevron-back" size={30} color="#fff" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                    className="absolute left-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900"
+                    activeOpacity={0.8}
+                    onPress={() => handleBackBtnAction(screen)}
+                    style={{
+                        position: 'absolute',
+                        left: 0,
+                    }}
+                >
+                    <Ionicons name="chevron-back" size={30} color="#fff" />
+                </TouchableOpacity>
+                <View className={`absolute ${textPosition === 'left' ? textLeftSpace : 'left-0 right-0 items-center'}`}>
+                    <Text
+                        className="text-white text-2xl font-semibold"
+                    >
+                        {title}
+                    </Text>
 
-            <Text
-                className="text-white text-2xl font-semibold"
-                style={{
-                    position: 'absolute',
-                    left: textPosition !== 'center' ? 50 : 0,
-                    right: textPosition !== 'center' ? 10 : 0,
-                    textAlign: textPosition,
-                    zIndex: -1,
-                }}
-            >
-                {title}
-            </Text>
-        </View>
+                </View>
+
+                {rightIconName && !hasAvatar ? (
+                    <TouchableOpacity
+                        className={`absolute right-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900 ${menuVisible ? 'bg-primary' : ''}`}
+                        activeOpacity={0.8}
+                        onPress={rightIconName === "ellipsis-horizontal" && !onRightButtonPress
+                            ? () => setMenuVisible(true)
+                            : onRightButtonPress}
+                    >
+                        <Ionicons name={rightIconName} size={30} color="#fff" />
+                    </TouchableOpacity>
+                ) : ''}
+                {hasAvatar && (
+                    <TouchableOpacity
+                        className={`absolute right-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900 ${menuVisible ? 'bg-primary' : ''}`}
+                        activeOpacity={0.8}
+                        onPress={rightIconName === "ellipsis-horizontal"
+                            ? () => setMenuVisible(true)
+                            : onRightButtonPress}
+                    >
+                        {userAvatar ? (
+                            <Image
+                                source={{
+                                    uri: avatarUri
+                                }}
+                                resizeMode="cover"
+                                className="h-full w-full justify-center rounded-full"
+                            />
+
+                        ) : user ?
+                            (
+                                <Text className="text-black text-2xl font-bold">
+                                    {getInitials(user.name)}
+                                </Text>
+                            ) : (
+                                <Ionicons name="person" size={22} color="#fff" />
+                            )}
+                    </TouchableOpacity>
+                )}
+
+            </View>
+
+            {rightIconName === "ellipsis-horizontal" && (
+                <Modal
+                    transparent
+                    animationType="fade"
+                    visible={menuVisible}
+                    statusBarTranslucent
+                    onRequestClose={() => setMenuVisible(false)}
+                >
+                    <View style={styles.menuOverlay}>
+                        <Pressable
+                            accessibilityLabel="Close menu"
+                            onPress={() => setMenuVisible(false)}
+                            style={StyleSheet.absoluteFill}
+                        />
+                        <View style={[styles.menu, { top: insets.top + 48 }]}>
+                            {menuItems.map(item => (
+                                screen !== undefined && item.screens.includes(screen) &&
+                                <TouchableOpacity
+                                    key={item.label}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={item.label}
+                                    activeOpacity={0.7}
+                                    onPress={() => handleMenuAction(item.label)}
+                                    style={styles.menuItem}
+                                >
+                                    {item.icon ?
+                                        <Ionicons name={item.icon} size={22} color="#fff" />
+                                        :
+                                        <Image source={item.image} className="h-6 w-6" resizeMode="contain" />
+                                    }
+                                    <Text style={styles.menuItemText}>{item.label}</Text>
+                                </TouchableOpacity>
+                            ))}
+                            <TouchableOpacity
+                                key={home?.label}
+                                accessibilityRole="button"
+                                accessibilityLabel={home?.label}
+                                activeOpacity={0.7}
+                                onPress={() => handleMenuAction(home?.label)}
+                                style={styles.menuItem}
+                            >
+                                {home?.icon ?
+                                    <Ionicons name={home?.icon} size={22} color="#fff" />
+                                    :
+                                    <Image source={home?.image} className="h-6 w-6" resizeMode="contain" />
+                                }
+                                <Text style={styles.menuItemText}>{home?.label}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </Modal>
+            )}
+            <Alert
+                visible={alert !== null}
+                title={alert?.title}
+                message={alert?.message}
+                type={alertType}
+                showConfirm
+                onClose={() => setAlert(null)}
+                onConfirm={() => setAlert(null)}
+            />
+        </>
     )
 }
+
+const styles = StyleSheet.create({
+    menuOverlay: {
+        flex: 1,
+    },
+    menu: {
+        position: "absolute",
+        right: 12,
+        width: 240,
+        paddingVertical: 6,
+        borderRadius: 12,
+        backgroundColor: "#1c1c1e",
+        elevation: 12,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+    },
+    menuItem: {
+        minHeight: 48,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingHorizontal: 16,
+    },
+    menuItemText: {
+        color: "#fff",
+        fontSize: 15,
+    },
+});

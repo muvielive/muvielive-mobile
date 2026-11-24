@@ -1,3 +1,4 @@
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import React, {
   useCallback,
   useEffect,
@@ -37,7 +38,7 @@ interface BottomSheetModalProps {
   showCloseButton?: boolean;
   showHandle?: boolean;
   dismissOnBackdropPress?: boolean;
-  contentStyle?: StyleProp<ViewStyle>;
+  contentClass?: string;
   spaceDown?: number;
 }
 
@@ -55,7 +56,7 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
       showCloseButton = true,
       showHandle = true,
       dismissOnBackdropPress = true,
-      contentStyle,
+      contentClass,
       spaceDown = 0
     },
     ref,
@@ -181,7 +182,7 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
         <View style={[
           styles.overlay,
           { paddingBottom: spaceDown },
-          ]} >
+        ]} >
           <Animated.View
             pointerEvents="none"
             style={[
@@ -214,22 +215,22 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
           >
             <View {...panResponder.panHandlers}>
               {showHandle && (
-                <View style={styles.handleContainer}>
+                <View className="items-center pt-3 pb-1">
                   <View style={styles.handle} />
                 </View>
               )}
 
               {(title || showCloseButton) && (
-                <View style={styles.header}>
+                <View className="flex-row items-center justify-between px-4">
                   <View className="">
-                  <Text className="text-2xl text-white font-bold">
-                    {title ?? ''}
-                  </Text>
-                  {subtitle &&
-                    <Text className="text-md text-white/50 font-semibold">
-                      {subtitle}
+                    <Text className="text-2xl text-white font-bold">
+                      {title ?? ''}
                     </Text>
-                  }
+                    {subtitle &&
+                      <Text className="text-md text-white/50 font-semibold">
+                        {subtitle}
+                      </Text>
+                    }
                   </View>
 
                   {showCloseButton && (
@@ -238,16 +239,16 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
                       hitSlop={12}
                       accessibilityRole="button"
                       accessibilityLabel="Close bottom sheet"
-                      style={styles.closeButton}
+                      className="items-center justify-center"
                     >
-                      <Text style={styles.closeText}>×</Text>
+                      <Ionicons name="close" size={24} color="#fff" />
                     </Pressable>
                   )}
                 </View>
               )}
             </View>
 
-            <View style={[styles.content, contentStyle]}>
+            <View className={`flex-1 pb-4 ${contentClass}`}>
               {children}
             </View>
           </Animated.View>
@@ -273,11 +274,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 12,
     overflow: 'hidden',
   },
-  handleContainer: {
-    alignItems: 'center',
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
   handle: {
     width: 42,
     height: 5,
@@ -296,22 +292,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: '#0F172A',
-  },
-  closeButton: {
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeText: {
-    fontSize: 28,
-    lineHeight: 30,
-    color: '#64748B',
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
   },
 });
 

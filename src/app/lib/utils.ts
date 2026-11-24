@@ -2,7 +2,7 @@ import { SelectOption } from "../components/form/SelectDropdown";
 
 
 import axios from "axios";
-import { API_URL } from "./constants";
+import { API_URL, conditions, currencies } from "./constants";
 
 const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
@@ -146,11 +146,20 @@ export function getCastImageUrl(castId: string): string | null {
   return `${API_URL.replace(/\/$/, "")}/movies/cast/${castId}/image`;
 }
 
-export function capWords(str: string): string {
+export function capWords(str: string | undefined): string {
+  if (str === undefined) {
+    return '';
+  }
   return str.replace(/(^\w|\s\w)/g, (match) => match.toUpperCase());
 }
 
-export const toInteger = (value: number | string | undefined = 0): number => Math.trunc(value);
+export const toInteger = (value: number | string | undefined = 0): number | string => {
+  if (value === undefined) {
+    return '';
+  }
+
+  return Math.trunc(Number(value));
+}
 
 export function formatMoney(
   amount: number,
@@ -350,3 +359,118 @@ export function currentYear() {
   return year;
 }
 
+export function formatFullDate(
+  input: DateInput,
+  locale: string = 'en-US',
+  includeTime: boolean = false
+): string {
+  const date = input instanceof Date ? input : new Date(input);
+
+  // Check if the parsed date is valid
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`Invalid date provided: "${input}"`);
+  }
+
+  const options: Intl.DateTimeFormatOptions = {
+    dateStyle: 'full',
+    ...(includeTime && { timeStyle: 'short' }),
+  };
+
+  return new Intl.DateTimeFormat(locale, options).format(date);
+}
+
+export function getYearFromDate(input: Date | string | number): number {
+  const date = new Date(input);
+
+  // Check if the provided input resulted in a valid date
+  if (isNaN(date.getTime())) {
+    throw new Error("Invalid date provided");
+  }
+
+  return date.getFullYear();
+}
+
+
+export function subString(text: string | undefined, length: number = 10) {
+
+  if (text === undefined) {
+    return '';
+  }
+
+  const shortText = text.length > length
+    ? text.substring(0, text.lastIndexOf(' ', length)) + '...'
+    : text;
+
+  return shortText;
+}
+
+export const getCurrency = (
+  field: keyof typeof currencies[number],
+  value: string,
+) => {
+  return currencies.find(
+    currency => currency[field] === value
+  );
+};
+
+export const getCurrencyField = <
+  K extends keyof typeof currencies[number]
+>(
+  searchField: keyof typeof currencies[number],
+  searchValue: string,
+  returnField: K,
+): typeof currencies[number][K] | undefined => {
+  return currencies.find(
+    currency => currency[searchField] === searchValue
+  )?.[returnField];
+};
+
+export const getCondition = (
+  field: keyof typeof conditions[number],
+  value: string,
+) => {
+  return conditions.find(
+    condition => condition[field] === value
+  );
+};
+
+export const getConditionField = <
+  K extends keyof typeof conditions[number]
+>(
+  searchField: keyof typeof conditions[number],
+  searchValue: string,
+  returnField: K,
+): typeof conditions[number][K] | undefined => {
+  return conditions.find(
+    condition => condition[searchField] === searchValue
+  )?.[returnField];
+};
+
+export function titleToSlug(title: string): string {
+  return title
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s_-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function slugToTitle(slug: string): string {
+  return slug
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, char => char.toUpperCase());
+}
+
+export const getHoursSince = (date: string | Date): number => {
+  const dateAt = new Date(date).getTime();
+
+  if (isNaN(dateAt)) return 0;
+
+  return Math.floor(
+    (Date.now() - dateAt) / (1000 * 60 * 60)
+  );
+};

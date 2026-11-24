@@ -31,6 +31,7 @@ export function EmailModal({ visible, setVisible }: Props) {
             height="38%"
             backgroundColor="#1C1C1E"
             spaceUp={100}
+            backdropOpacity={1}
         >
             <View className="flex-1 px-4">
                 <View className="mt-5 items-start">

@@ -1,6 +1,9 @@
 
+import Ionicons from "react-native-vector-icons/Ionicons";
 import React from "react";
 import {
+  Image,
+  ImageSource,
   Pressable,
   Text,
   View,
@@ -11,6 +14,8 @@ export interface RadioOption<T extends string | number = string> {
   value: T;
   description?: string;
   disabled?: boolean;
+  icon?: string;
+  image?: ImageSource;
 }
 
 interface RadioInputProps<T extends string | number = string> {
@@ -23,6 +28,9 @@ interface RadioInputProps<T extends string | number = string> {
   required?: boolean;
   direction?: "vertical" | "horizontal";
   className?: string;
+  labelClass?: string;
+  descClass?: string;
+  circlePosition?: string;
 }
 
 export default function RadioInput<T extends string | number = string>({
@@ -35,6 +43,9 @@ export default function RadioInput<T extends string | number = string>({
   required = false,
   direction = "vertical",
   className = "",
+  labelClass = "",
+  descClass = "",
+  circlePosition = "left",
 }: RadioInputProps<T>) {
   return (
     <View className={`w-full ${className}`}>
@@ -71,35 +82,78 @@ export default function RadioInput<T extends string | number = string>({
                 checked: selected,
                 disabled: Boolean(isDisabled),
               }}
-              className={`flex-row items-center ${
-                isDisabled ? "opacity-50" : ""
-              }`}
+              className={`flex-row items-center ${isDisabled ? "opacity-50" : ""
+                }`}
             >
               {/* Radio circle */}
-              <View
-                className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${
-                  selected
-                    ? "border-primary"
-                    : "border-white/50"
-                }`}
-              >
-                {selected && (
-                  <View className="h-3 w-3 rounded-full bg-primary" />
-                )}
-              </View>
+              {circlePosition === 'left' &&
+                <>
+                  <View
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected
+                      ? "border-primary"
+                      : "border-white/50"
+                      }`}
+                  >
+                    {selected && (
+                      <View className="h-3 w-3 rounded-full bg-primary" />
+                    )}
+                  </View>
 
-              {/* Option label and description */}
-              <View className="ml-3 flex-1">
-                <Text className="text-md text-white">
-                  {option.label}
-                </Text>
 
-                {option.description && (
-                  <Text className="mt-1 text-sm text-white">
-                    {option.description}
-                  </Text>
-                )}
-              </View>
+                  {/* Option label and description */}
+                  <View className="ml-3 flex-1">
+                    <Text className={`${labelClass ? labelClass : 'text-md text-white'}`}>
+                      {option.label}
+                    </Text>
+
+                    {option.description && (
+                      <Text className={`${descClass ? descClass : 'text-sm text-white'} `}>
+                        {option.description}
+                      </Text>
+                    )}
+                  </View>
+                </>
+              }
+
+              {circlePosition === 'right' &&
+                <View className="flex-row items-center justify-between pr-8">
+                  {/* Option label and description */}
+                  <View className="flex-row items-center justify-start gap-2">
+                    {option.image &&
+                      <Image
+                        source={option.image}
+                        resizeMode="contain"
+                        className="h-10 w-10 justify-center"
+                      />}
+                    {option.icon &&
+                      <Ionicons
+                        name={option.icon} size={20} color="#fff"
+                      />}
+                    <View className="flex-1">
+                      <Text className={`${labelClass ? labelClass : 'text-md text-white'}`}>
+                        {option.label}
+                      </Text>
+
+                      {option.description && (
+                        <Text className={`${descClass ? descClass : 'text-sm text-white'} `}>
+                          {option.description}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+
+                  <View
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected
+                      ? "border-primary"
+                      : "border-white/50"
+                      }`}
+                  >
+                    {selected && (
+                      <View className="h-3 w-3 rounded-full bg-primary" />
+                    )}
+                  </View>
+                </View>
+              }
             </Pressable>
           );
         })}

@@ -122,23 +122,23 @@ export function GenderModal({ visible, setVisible }: Props) {
             >
                 <View className="flex-1 mx-4 mt-8">
                     <View className="bg-[#1C1C1E]">
-                    <RadioInput
-                        label="Gender"
-                        value={gender}
-                        options={genderOptions}
-                        onChange={setGender}
-                    />
+                        <RadioInput
+                            label="Gender"
+                            value={gender}
+                            options={genderOptions}
+                            onChange={setGender}
+                        />
 
-                    <View className="mt-5 items-start py-4 pr-12">
-                        <View className="flex-row gap-4">
-                            <Ionicons name="people-outline" size={28} color="#fff" />
-                            <Text className="text-md leading-5 text-white">
-                                Your gender may be used for personalization 
-                                across <Text className="text-primary">Muvie Live</Text> services, 
-                                including how we refer to you
-                            </Text>
+                        <View className="mt-5 items-start py-4 pr-12">
+                            <View className="flex-row gap-4">
+                                <Ionicons name="people-outline" size={28} color="#fff" />
+                                <Text className="text-md leading-5 text-white">
+                                    Your gender may be used for personalization
+                                    across <Text className="text-primary">Muvie Live</Text> services,
+                                    including how we refer to you
+                                </Text>
+                            </View>
                         </View>
-                    </View>
                     </View>
 
                     <View className="mt-auto flex-row gap-3 pt-4">

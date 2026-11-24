@@ -140,10 +140,11 @@ export function NameModal({ visible, setVisible }: Props) {
         backgroundColor="#00000000"
         showCloseButton={false}
         spaceUp={100}
+        backdropOpacity={1}
       >
-        <View className="flex-1 mx-4 mt-8">
-          <View className="bg-[#1C1C1E]">
-          <View className="flex-row items-center justify-between">
+        <View className="flex-1 mt-8">
+          <View className="px-5 py-6 bg-[#1C1C1E] rounded-2xl">
+          <View className="flex-row items-center justify-between pr-4">
             <BorderlessInput
               label="Name"
               value={name}
@@ -164,7 +165,7 @@ export function NameModal({ visible, setVisible }: Props) {
             <Ionicons name="chevron-forward" size={24} color="#fff" />
           </View>
           <Divider /> 
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center justify-between pr-4">
             <BorderlessInput
               label="Username"
               value={username}

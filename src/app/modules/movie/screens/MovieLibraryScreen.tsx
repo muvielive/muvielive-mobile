@@ -34,6 +34,7 @@ import { ScreenTopCenter } from '../../../components/ui/ScreenTopCenter';
 import { useToast } from '../../../components/ui/ToastProvider';
 import { getApiErrorMessage, getMediaUrl } from '../../../lib/utils';
 import AppActivityIndicator from '../../../components/ui/AppActivityIndicator';
+import BottomTab from '../../../components/ui/BottomTab';
 
 function toLibraryMovie(movie: Movie): LibraryMovie {
     return {
@@ -195,7 +196,7 @@ export function MovieLibraryScreen() {
             </ScrollView>
 
             <ScrollView
-                className="mt-6"
+                className="mt-6 pb-20"
                 contentContainerStyle={{
                     paddingBottom: insets.bottom + 24,
                 }}
@@ -245,7 +246,7 @@ export function MovieLibraryScreen() {
                         </Text>
                     </View>
                 ) : (
-                    <View className="flex-row flex-wrap">
+                    <View className="flex-row flex-wrap py-16">
                         {movies.map((movie) => (
                             <MovieLibraryCard
                                 key={movie.id}
@@ -264,6 +265,7 @@ export function MovieLibraryScreen() {
                     </View>
                 )}
             </ScrollView>
+            <BottomTab activeTab='library' />
         </SafeAreaView>
     );
 }

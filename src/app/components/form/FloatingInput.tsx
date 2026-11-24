@@ -5,6 +5,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 interface FloatingInputProps {
   label: string;
   value: string;
+  required?: boolean,
   onChangeText: (text: string) => void;
   secureTextEntry?: boolean;
   showPasswordToggle?: boolean;
@@ -15,11 +16,12 @@ interface FloatingInputProps {
 export default function FloatingInput({
   label,
   value,
+  required = false,
   onChangeText,
   secureTextEntry = false,
   showPasswordToggle = false,
-  containerClassName='',
-  inputClassName=''
+  containerClassName = '',
+  inputClassName = ''
 }: FloatingInputProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -34,13 +36,15 @@ export default function FloatingInput({
     >
       <Text
         pointerEvents="none"
-        className={`text-white absolute left-3 z-10 native:transition-all duration-200 ${
-          isFloating
-            ? 'top-2.5 left-2 px-1 text-sm text-white/50'
-            : 'top-3.5 text-base text-gray-400'
-        }`}
+        className={`text-white absolute left-3 z-10 native:transition-all duration-200 ${isFloating
+          ? 'top-2.5 left-2 px-1 text-sm text-white/50'
+          : 'top-3.5 text-base text-gray-400'
+          }`}
       >
         {label}
+        {required && value.length === 0 &&
+          <Text className="text-red-500"> *</Text>
+        }
       </Text>
 
       <View className={canTogglePasswordVisibility ? 'flex-row items-center' : undefined}>

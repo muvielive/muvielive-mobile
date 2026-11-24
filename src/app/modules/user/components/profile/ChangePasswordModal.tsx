@@ -232,6 +232,7 @@ export function ChangePasswordModal({ visible, setVisible }: Props) {
                 backgroundColor="#00000000"
                 showCloseButton={false}
                 spaceUp={20}
+                backdropOpacity={1}
             >
                 <View className="flex-1 mt-8 gap-6">
                     <Text className="text-white text-xl mb-1">Change Password</Text>

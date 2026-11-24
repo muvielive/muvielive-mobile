@@ -1,3 +1,6 @@
+import { Listing } from "../modules/market/api/market.types";
+import { MovieCast } from "../modules/movie/api/movie.types";
+
 export type AuthStackParamList = {
   Home: undefined;
   Login: undefined;
@@ -8,8 +11,10 @@ export type AuthStackParamList = {
   Search: undefined;
   MarketEntry: undefined;
   Library: undefined;
-    Movie: {
-     movieId: string;
+  Profile: undefined;
+  LiveAuctions: undefined;
+  Movie: {
+    movieId: string;
   };
   Cast: undefined;
   MovieStream: {
@@ -24,9 +29,11 @@ export type UserStackParamList = {
   Search: undefined;
   MarketEntry: undefined;
   Movie: {
-     movieId: string;
+    movieId: string;
   };
-  Cast: undefined;
+  Cast: {
+    casts: MovieCast[];
+  };
   MovieStream: {
     movieId: string;
   };
@@ -36,4 +43,45 @@ export type UserStackParamList = {
   Profile: undefined;
   ProfilePicture: undefined;
   MarketCategories: undefined;
+  MarketSubCategories: {
+    categoryId: string;
+    categoryName?: string;
+    categoryType?: string;
+    parentId?: string;
+  };
+  MarketListings: {
+    categoryId?: string;
+    categoryName?: string;
+  };
+  MarketListing: {
+    listing: Listing;
+  };
+  CreateMarketListing: {
+    categoryId?: string;
+    categoryName?: string;
+    parentId?: string;
+  };
+  CreateMarketListingWithCat: {
+    categoryId?: string;
+    categoryName?: string;
+    parentId?: string;
+  };
+  CreateMarketListingWithSubCat: {
+    categoryId: string;
+    categoryName?: string;
+    parentId?: string;
+  };
+  EditMarketListing: {
+    listing: Listing;
+  };
+  LiveAuctions: undefined;
+  SellerDashboard: undefined;
+  SellerMarketListings: undefined;
+  SellerMarketListing: {
+    listing: Listing;
+  };
+  MarketSeller: {
+    sellerId: string;
+  };
+
 };

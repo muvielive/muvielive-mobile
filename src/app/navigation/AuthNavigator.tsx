@@ -8,6 +8,8 @@ import { SharedScreens } from './SharedScreens';
 
 import type { AuthStackParamList } from './type';
 import { VerificationScreen } from '../modules/auth/screens/VerificationScreen';
+import { MovieLibraryScreen } from '../modules/movie/screens/MovieLibraryScreen';
+import { ProfileScreen } from '../modules/user/screens/ProfileScreen';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -51,6 +53,18 @@ export function AuthNavigator() {
       <Stack.Screen
         name="Verify"
         component={VerificationScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Library"
+        component={MovieLibraryScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Profile"
+        component={ProfileScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

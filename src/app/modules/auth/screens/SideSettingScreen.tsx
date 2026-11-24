@@ -276,7 +276,7 @@ function UserCard() {
             <Ionicons name="person" size={22} color="#fff" />
           )}
           <TouchableOpacity className="absolute -bottom-1 -right-1 h-8 w-8 items-center justify-center rounded-full bg-black"
-          onPress={() => navigation.navigate('Profile')}
+          onPress={() => navigation.navigate('ProfilePicture')}
           >
             <Ionicons name="camera" size={16} color="#fff" />
           </TouchableOpacity>
