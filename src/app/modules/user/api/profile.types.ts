@@ -32,7 +32,12 @@ export interface Country {
   logitude: string;
   latitude: string;
   timezone: string;
+}
 
+export interface OnlineStatus {
+    status: string
+    is_online: boolean;
+    last_seen: string | null | undefined;
 }
 
 export interface User {
@@ -67,6 +72,7 @@ export interface Wallet {
 
 export interface UserData {
     user: User;
+    online_status: OnlineStatus;
     wallet: Wallet;
 }
 
@@ -109,4 +115,48 @@ export interface UseUploadUserImageReturn {
 
 export interface RemoveImageRequest {
   image_name: string;
+}
+
+export interface ReportUserRequest {
+  user_id?: string;
+  report: string;
+  entity?: string;
+  entity_id?: string;
+}
+
+export interface Report {
+  id: string,
+  reporter_id: string;
+  reportee_id: string;
+  entity_id: string;
+  entity: string;
+  report: string;
+  status: string;
+
+  created_at: string;
+  updated_at: string;
+
+  reportee: User;
+  reporter: User;
+  reporter_avatar_url?: string | undefined;
+}
+
+export interface ReportsData {
+  items: Report[];
+  total: number;
+  page: number;
+  size: number;
+  pages: number;
+}
+
+export interface ReportsResponse {
+  success: boolean;
+  message: string;
+  data: ReportsData;
+}
+
+export interface ReportResponse {
+  success: boolean;
+  message: string;
+  data: Report;
 }

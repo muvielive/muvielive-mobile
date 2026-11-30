@@ -32,7 +32,7 @@ import AppActivityIndicator from '../../../../components/ui/AppActivityIndicator
 import { UserStackParamList } from '../../../../navigation/type';
 
 import ListingGrid from '../../components/ListingGrid';
-import { useListings } from '../../hooks';
+import { useListings, useSimilarListings } from '../../hooks';
 import Pagination from '../../../../components/ui/Pagination';
 import GradientButton from '../../../../components/ui/GradientButton';
 
@@ -46,7 +46,7 @@ export function ListingsScreen({
   route,
 }: NativeStackScreenProps<UserStackParamList, 'MarketListings'>) {
 
-  const { categoryId, categoryName } = route.params;
+  const { categoryId, similarListingId } = route.params;
 
   const navigation = useNavigation<HomeNavigationProp>();
 
@@ -57,7 +57,7 @@ export function ListingsScreen({
 
   const [listingType, setListingType] = useState('');
   const [draftListingType, setDraftListingType] = useState('');
-
+  const [listingId, setListingId] = useState(similarListingId);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -87,6 +87,7 @@ export function ListingsScreen({
     category_id: categoryId || undefined,
     listing_type: listingType || undefined,
     search: debouncedSearch || undefined,
+    listing_id: listingId || undefined
   });
 
   const handleSearch = () => {
@@ -110,6 +111,7 @@ export function ListingsScreen({
     setListingType('');
     setPage(1);
     setShowFilters(false);
+    setListingId('');
   };
 
   const handleNextPage = () => {
@@ -134,6 +136,7 @@ export function ListingsScreen({
       <ScreenTopCenter
         title="Muvie Live Marketplace"
         rightIconName="ellipsis-horizontal"
+        screen="market-listings"
       />
 
       {/* Search and Location */}
@@ -184,8 +187,12 @@ export function ListingsScreen({
           <View className="flex-row items-center justify-between mb-4 gap-2">
             <View className="w-1/2 flex self-center items-center justify-center">
               <GradientButton
-                title="Trending"
-                onPress={() => { }}
+                title={isRefetching ? 'Refreshing...' : 'Trending'}
+                onPress={() => {
+                  setListingId('');
+                  refetch();
+                }}
+                disabled={isFetching}
                 image={Box}
                 iconPosition="right"
                 className="w-full rounded-lg"
@@ -318,7 +325,7 @@ export function ListingsScreen({
               size="large"
               color="#EF233C"
               message="Loading listings..."
-              fullScreen={false}
+              fullScreen={true}
             />
 
           ) : isError ? (
@@ -380,7 +387,8 @@ export function ListingsScreen({
                   setDebouncedSearch('');
                   handleClearFilters();
                 }}
-                className="mt-5"
+                className={`mt-5 ${isRefetching ? 'opacity-0.5' : ''}`}
+                disabled={isRefetching}
               >
                 <Text className="text-red-500 font-semibold">
                   Clear Search and Filters
@@ -398,6 +406,8 @@ export function ListingsScreen({
                 listings={listings}
                 columns={2}
                 imageAspectRatio={0.86}
+                showLocation={true}
+                locationClass="text-white/70"
               />
 
               {/* Pagination Loading */}

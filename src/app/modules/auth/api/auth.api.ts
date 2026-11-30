@@ -30,5 +30,6 @@ export const AuthApi = {
   resendCode: (payload: ResendCodeRequest) =>
     apiClient.post<ResendCodeResponse>(ENDPOINTS.AUTH.RESEND_CODE, payload),
 
-  //   logout: () =>
+    logout: () =>
+      apiClient.post<LoginResponse>(ENDPOINTS.ACCOUNT.LOGOUT),
 };

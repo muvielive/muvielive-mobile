@@ -37,9 +37,12 @@ interface BottomSheetModalProps {
   backdropOpacity?: number;
   showCloseButton?: boolean;
   showHandle?: boolean;
+  handleClass?: string;
   dismissOnBackdropPress?: boolean;
   contentClass?: string;
   spaceDown?: number;
+  headerClass?: string;
+  topRadius?: number;
 }
 
 const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalProps>(
@@ -55,9 +58,12 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
       backdropOpacity = 0.5,
       showCloseButton = true,
       showHandle = true,
+      handleClass= 'items-center mt-2',
       dismissOnBackdropPress = true,
       contentClass,
-      spaceDown = 0
+      spaceDown = 0,
+      headerClass = '',
+      topRadius = 12,
     },
     ref,
   ) => {
@@ -210,20 +216,22 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
                 transform: [{ translateY }],
                 borderBottomLeftRadius: spaceDown !== 0 ? 12 : 0,
                 borderBottomRightRadius: spaceDown !== 0 ? 12 : 0,
+                borderTopLeftRadius: topRadius,
+                borderTopRightRadius: topRadius,
               },
             ]}
           >
-            <View {...panResponder.panHandlers}>
+            <View {...panResponder.panHandlers} className={headerClass}>
               {showHandle && (
-                <View className="items-center pt-3 pb-1">
+                <View className={handleClass}>
                   <View style={styles.handle} />
                 </View>
               )}
 
               {(title || showCloseButton) && (
-                <View className="flex-row items-center justify-between px-4">
+                <View className="flex-row items-center justify-between mt-2">
                   <View className="">
-                    <Text className="text-2xl text-white font-bold">
+                    <Text className="text-xl text-white font-bold">
                       {title ?? ''}
                     </Text>
                     {subtitle &&
@@ -270,8 +278,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    // borderTopLeftRadius: 24,
+    // borderTopRightRadius: 24,
     overflow: 'hidden',
   },
   handle: {

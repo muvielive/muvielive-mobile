@@ -3,6 +3,7 @@ import { AuthStorage } from '../../../storage/async-storage';
 import { useAuthStore } from '../../auth/store/auth.store';
 import { ProfileApi } from '../api/profile.api';
 import type {
+  ReportUserRequest,
   UserData,
   UserImageResponse,
   UseUploadUserImageReturn,
@@ -38,13 +39,14 @@ export const useProfile = () => {
       const { accessToken, refreshToken, setAuth } = useAuthStore.getState();
 
       if (accessToken && refreshToken) {
+        const user = { ...data.user, wallet: data.wallet };
         await AuthStorage.persist(
           accessToken,
           refreshToken,
-          data.user,
+          user,
           data.wallet,
         );
-        setAuth(accessToken, refreshToken, data.user, data.wallet);
+        setAuth(accessToken, refreshToken, user, data.online_status, data.wallet);
       }
     },
   });
@@ -117,4 +119,18 @@ export const useRemoveImage = () => {
       return response.data.data;
     },
   });
+};
+
+export const useCreateReport = () => {
+    return useMutation({
+        mutationFn: async (payload: ReportUserRequest) => {
+            const response = await ProfileApi.createReport(payload);
+
+            if (!response.data.success || !response.data.data?.id) {
+                throw new Error(response.data.message || 'Report creation failed.');
+            }
+
+            return response.data.data;
+        },
+    });
 };

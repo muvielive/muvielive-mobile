@@ -1,3 +1,4 @@
+
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
@@ -33,6 +34,7 @@ interface SearchableGroupedSelectProps<T = string> {
     selected: SelectChild<T> | SelectGroup<T> | null,
     type: 'parent' | 'child' | null,
   ) => void;
+
   label?: string;
   required?: boolean;
   placeholder?: string;
@@ -40,13 +42,19 @@ interface SearchableGroupedSelectProps<T = string> {
   emptyMessage?: string;
   helperText?: string;
   error?: string;
+
   disabled?: boolean;
   loading?: boolean;
   clearable?: boolean;
   searchable?: boolean;
+
+  // NEW: Controls whether parent categories can be selected.
+  parentClickable?: boolean;
+
   className?: string;
   triggerClassName?: string;
   dropdownClassName?: string;
+
   loadGroupOptions?: (
     group: SelectChild<T> | SelectGroup<T>,
   ) => Promise<SelectChild<T>[]>;
@@ -57,7 +65,7 @@ export function SearchableGroupedSelect<T = string>({
   value,
   onChange,
   label,
-  required=false,
+  required = false,
   placeholder = 'Select an option',
   searchPlaceholder = 'Search...',
   emptyMessage = 'No options found',
@@ -67,6 +75,7 @@ export function SearchableGroupedSelect<T = string>({
   loading = false,
   clearable = true,
   searchable = true,
+  parentClickable = true,
   className = '',
   triggerClassName = '',
   dropdownClassName = '',
@@ -75,18 +84,23 @@ export function SearchableGroupedSelect<T = string>({
   const [visible, setVisible] = useState(false);
   const [search, setSearch] = useState('');
   const [internalValue, setInternalValue] = useState<T | null>(null);
+
   const [loadedOptions, setLoadedOptions] = useState<
     Record<string, SelectChild<T>[]>
   >({});
-  const [expandedOptions, setExpandedOptions] = useState<Record<string, boolean>>(
-    {},
-  );
+
+  const [expandedOptions, setExpandedOptions] = useState<
+    Record<string, boolean>
+  >({});
+
   const [loadingOptionKeys, setLoadingOptionKeys] = useState<
     Record<string, boolean>
   >({});
+
   const [optionLoadErrors, setOptionLoadErrors] = useState<
     Record<string, boolean>
   >({});
+
   const [loadingChildren, setLoadingChildren] = useState(false);
   const [childrenLoadError, setChildrenLoadError] = useState(false);
 
@@ -94,7 +108,8 @@ export function SearchableGroupedSelect<T = string>({
   const selectedValue = isControlled ? value : internalValue;
 
   const getOptionKey = useCallback(
-    (option: SelectChild<T> | SelectGroup<T>) => String(option.value),
+    (option: SelectChild<T> | SelectGroup<T>) =>
+      String(option.value),
     [],
   );
 
@@ -108,18 +123,26 @@ export function SearchableGroupedSelect<T = string>({
     () =>
       groups.map(group => ({
         group,
-        options: loadedOptions[String(group.value)] ?? group.options,
+        options:
+          loadedOptions[String(group.value)] ?? group.options,
       })),
     [groups, loadedOptions],
   );
 
+  // Find selected option at any nesting level.
   const selectedOption = useMemo(() => {
     const findSelectedChild = (
       options: SelectChild<T>[],
     ): SelectChild<T> | null => {
       for (const option of options) {
-        if (Object.is(option.value, selectedValue)) return option;
-        const selectedChild = findSelectedChild(getOptionChildren(option));
+        if (Object.is(option.value, selectedValue)) {
+          return option;
+        }
+
+        const selectedChild = findSelectedChild(
+          getOptionChildren(option),
+        );
+
         if (selectedChild) return selectedChild;
       }
 
@@ -128,27 +151,46 @@ export function SearchableGroupedSelect<T = string>({
 
     for (const { group, options } of groupsWithOptions) {
       if (Object.is(group.value, selectedValue)) {
-        return { option: group, type: 'parent' as const };
+        return {
+          option: group,
+          type: 'parent' as const,
+        };
       }
 
       const child = findSelectedChild(options);
-      if (child) return { option: child, type: 'child' as const };
+
+      if (child) {
+        return {
+          option: child,
+          type: 'child' as const,
+        };
+      }
     }
 
     return null;
   }, [getOptionChildren, groupsWithOptions, selectedValue]);
 
+  // Recursive search through all nested children.
   const filterOptions = useCallback(
-    (options: SelectChild<T>[], query: string): SelectChild<T>[] => {
-      const filter = (items: SelectChild<T>[]): SelectChild<T>[] =>
+    (
+      options: SelectChild<T>[],
+      query: string,
+    ): SelectChild<T>[] => {
+      const filter = (
+        items: SelectChild<T>[],
+      ): SelectChild<T>[] =>
         items.flatMap(option => {
           const children = getOptionChildren(option);
           const matchingChildren = filter(children);
+
           const matches =
             option.label.toLowerCase().includes(query) ||
             option.description?.toLowerCase().includes(query);
 
-          if (matches) return [{ ...option, options: children }];
+          if (matches) {
+            return [{ ...option, options: children }];
+          }
+
           return matchingChildren.length > 0
             ? [{ ...option, options: matchingChildren }]
             : [];
@@ -162,12 +204,13 @@ export function SearchableGroupedSelect<T = string>({
   const filteredGroups = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    if (!query) {
-      return groupsWithOptions;
-    }
+    if (!query) return groupsWithOptions;
 
     return groupsWithOptions.flatMap(({ group, options }) => {
-      const parentMatches = group.label.toLowerCase().includes(query);
+      const parentMatches = group.label
+        .toLowerCase()
+        .includes(query);
+
       const matchingOptions = parentMatches
         ? options
         : filterOptions(options, query);
@@ -183,6 +226,7 @@ export function SearchableGroupedSelect<T = string>({
     setSearch('');
   };
 
+  // Load top-level children.
   const loadMissingChildren = async () => {
     if (!loadGroupOptions || loadingChildren) return;
 
@@ -199,6 +243,7 @@ export function SearchableGroupedSelect<T = string>({
 
     setLoadingChildren(true);
     setChildrenLoadError(false);
+
     try {
       const results = await Promise.all(
         groupsToLoad.map(async group => ({
@@ -206,9 +251,15 @@ export function SearchableGroupedSelect<T = string>({
           options: await loadGroupOptions(group),
         })),
       );
+
       setLoadedOptions(current => ({
         ...current,
-        ...Object.fromEntries(results.map(result => [result.key, result.options])),
+        ...Object.fromEntries(
+          results.map(result => [
+            result.key,
+            result.options,
+          ]),
+        ),
       }));
     } catch {
       setChildrenLoadError(true);
@@ -217,35 +268,69 @@ export function SearchableGroupedSelect<T = string>({
     }
   };
 
-  const loadOptionChildren = async (option: SelectChild<T>) => {
+  // Load children for any nested parent.
+  const loadOptionChildren = async (
+    option: SelectChild<T>,
+  ) => {
     if (!loadGroupOptions) return;
 
     const key = getOptionKey(option);
+
     if (
       (option.options?.length ?? 0) > 0 ||
-      Object.prototype.hasOwnProperty.call(loadedOptions, key) ||
+      Object.prototype.hasOwnProperty.call(
+        loadedOptions,
+        key,
+      ) ||
       loadingOptionKeys[key]
     ) {
       return;
     }
 
-    setLoadingOptionKeys(current => ({ ...current, [key]: true }));
-    setOptionLoadErrors(current => ({ ...current, [key]: false }));
+    setLoadingOptionKeys(current => ({
+      ...current,
+      [key]: true,
+    }));
+
+    setOptionLoadErrors(current => ({
+      ...current,
+      [key]: false,
+    }));
+
     try {
       const children = await loadGroupOptions(option);
-      setLoadedOptions(current => ({ ...current, [key]: children }));
+
+      setLoadedOptions(current => ({
+        ...current,
+        [key]: children,
+      }));
     } catch {
-      setOptionLoadErrors(current => ({ ...current, [key]: true }));
+      setOptionLoadErrors(current => ({
+        ...current,
+        [key]: true,
+      }));
     } finally {
-      setLoadingOptionKeys(current => ({ ...current, [key]: false }));
+      setLoadingOptionKeys(current => ({
+        ...current,
+        [key]: false,
+      }));
     }
   };
 
-  const toggleOptionExpanded = (option: SelectChild<T>) => {
+  const toggleOptionExpanded = (
+    option: SelectChild<T>,
+  ) => {
     const key = getOptionKey(option);
     const isExpanded = expandedOptions[key] ?? false;
-    setExpandedOptions(current => ({ ...current, [key]: !isExpanded }));
-    if (!isExpanded) loadOptionChildren(option);
+
+    setExpandedOptions(current => ({
+      ...current,
+      [key]: !isExpanded,
+    }));
+
+    if (!isExpanded) {
+      loadOptionChildren(option);
+    }
   };
 
   const openDropdown = () => {
@@ -258,6 +343,9 @@ export function SearchableGroupedSelect<T = string>({
     type: 'parent' | 'child',
   ) => {
     if (option.disabled) return;
+
+    // Parent selection can be disabled independently.
+    if (type === 'parent' && !parentClickable) return;
 
     if (!isControlled) {
       setInternalValue(option.value);
@@ -276,22 +364,39 @@ export function SearchableGroupedSelect<T = string>({
     closeDropdown();
   };
 
+  // NEW: Better indentation for deeper nesting.
+  const getIndentation = (depth: number) => {
+    const padding = Math.min(7 + (depth - 1) * 4, 27);
+    return { paddingLeft: padding * 4 };
+  };
+
+  // Recursive rendering supports unlimited nested children.
   const renderChildOption = (
     option: SelectChild<T>,
     depth: number,
   ): React.ReactNode => {
     const key = getOptionKey(option);
     const children = getOptionChildren(option);
-    const isExpanded = search.trim().length > 0 || expandedOptions[key] === true;
+
+    const isExpanded =
+      search.trim().length > 0 ||
+      expandedOptions[key] === true;
+
     const isLoading = loadingOptionKeys[key] === true;
+
     const canExpand =
       children.length > 0 ||
       (!!loadGroupOptions &&
         (option.options?.length ?? 0) === 0 &&
-        !Object.prototype.hasOwnProperty.call(loadedOptions, key));
-    const isSelected = Object.is(selectedValue, option.value);
-    const indentation =
-      depth === 1 ? 'pl-7' : depth === 2 ? 'pl-11' : 'pl-14';
+        !Object.prototype.hasOwnProperty.call(
+          loadedOptions,
+          key,
+        ));
+
+    const isSelected = Object.is(
+      selectedValue,
+      option.value,
+    );
 
     return (
       <View key={key}>
@@ -304,9 +409,12 @@ export function SearchableGroupedSelect<T = string>({
             }}
             disabled={option.disabled}
             onPress={() => handleSelect(option, 'child')}
+            style={getIndentation(depth)}
             className={`min-h-11 flex-1 flex-row items-center justify-between gap-3 rounded-lg py-2.5 pr-3 ${
               isSelected ? 'bg-red-500' : 'bg-black'
-            } ${indentation} ${option.disabled ? 'opacity-40' : ''}`}
+            } ${
+              option.disabled ? 'opacity-70' : ''
+            }`}
           >
             <View className="min-w-0 flex-1">
               <Text
@@ -315,6 +423,7 @@ export function SearchableGroupedSelect<T = string>({
               >
                 {option.label}
               </Text>
+
               {option.description ? (
                 <Text
                   numberOfLines={1}
@@ -324,25 +433,42 @@ export function SearchableGroupedSelect<T = string>({
                 </Text>
               ) : null}
             </View>
+
             {isSelected ? (
-              <Ionicons name="checkmark" size={18} color="#fff" />
+              <Ionicons
+                name="checkmark"
+                size={18}
+                color="#fff"
+              />
             ) : null}
           </Pressable>
 
           {canExpand ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${isExpanded ? 'Collapse' : 'Expand'} ${option.label}`}
-              accessibilityState={{ expanded: isExpanded }}
-              onPress={() => toggleOptionExpanded(option)}
+              accessibilityLabel={`${
+                isExpanded ? 'Collapse' : 'Expand'
+              } ${option.label}`}
+              accessibilityState={{
+                expanded: isExpanded,
+              }}
+              onPress={() =>
+                toggleOptionExpanded(option)
+              }
               hitSlop={8}
               className="h-11 w-10 items-center justify-center"
             >
               {isLoading ? (
-                <Text className="text-xs text-gray-400">...</Text>
+                <Text className="text-xs text-gray-400">
+                  ...
+                </Text>
               ) : (
                 <Ionicons
-                  name={isExpanded ? 'chevron-down' : 'chevron-forward'}
+                  name={
+                    isExpanded
+                      ? 'chevron-down'
+                      : 'chevron-forward'
+                  }
                   size={16}
                   color="#9CA3AF"
                 />
@@ -355,7 +481,8 @@ export function SearchableGroupedSelect<T = string>({
           <Pressable
             accessibilityRole="button"
             onPress={() => loadOptionChildren(option)}
-            className={`${indentation} py-2`}
+            className="py-2"
+            style={getIndentation(depth)}
           >
             <Text className="text-xs text-red-400">
               Could not load subcategories. Tap to retry.
@@ -364,7 +491,9 @@ export function SearchableGroupedSelect<T = string>({
         ) : null}
 
         {isExpanded
-          ? children.map(child => renderChildOption(child, depth + 1))
+          ? children.map(child =>
+              renderChildOption(child, depth + 1),
+            )
           : null}
       </View>
     );
@@ -373,9 +502,12 @@ export function SearchableGroupedSelect<T = string>({
   return (
     <View className={`w-full ${className}`}>
       {label ? (
-        <Text className="mb-2 text-sm font-medium text-white/80">{label}</Text>
+        <Text className="mb-2 text-sm font-medium text-white/80">
+          {label}
+        </Text>
       ) : null}
 
+      {/* Selection trigger */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label || placeholder}
@@ -385,7 +517,7 @@ export function SearchableGroupedSelect<T = string>({
         }}
         disabled={disabled || loading}
         onPress={openDropdown}
-        className={`min-h-12 flex-row items-center justify-between bg-gray gap-3 rounded-lg border bg-black ${
+        className={`min-h-12 flex-row items-center justify-between gap-3 rounded-lg border bg-gray ${
           error ? 'border-red-500' : 'border-white/70'
         } ${visible ? 'border-primary' : ''} ${
           disabled || loading ? 'opacity-60' : ''
@@ -394,15 +526,22 @@ export function SearchableGroupedSelect<T = string>({
         <Text
           numberOfLines={1}
           className={`min-w-0 flex-1 ${
-            selectedOption ? 'text-white text-md' : 'text-white/70 text-sm'
+            selectedOption
+              ? 'text-white text-md'
+              : 'text-white/70 text-sm'
           }`}
         >
           {selectedOption?.option.label ?? placeholder}
-          {required && !value ? <Text className="text-red-500"> *</Text> : null}
+          {required && !selectedValue ? (
+            <Text className="text-red-500"> *</Text>
+          ) : null}
         </Text>
 
         <View className="flex-row items-center gap-2">
-          {clearable && selectedOption && !disabled && !loading ? (
+          {clearable &&
+          selectedOption &&
+          !disabled &&
+          !loading ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Clear selection"
@@ -413,7 +552,11 @@ export function SearchableGroupedSelect<T = string>({
               hitSlop={8}
               className="rounded p-1"
             >
-              <Ionicons name="close" size={16} color="#9CA3AF" />
+              <Ionicons
+                name="close"
+                size={16}
+                color="#9CA3AF"
+              />
             </Pressable>
           ) : null}
 
@@ -422,12 +565,15 @@ export function SearchableGroupedSelect<T = string>({
             size={18}
             color="#9CA3AF"
             style={{
-              transform: [{ rotate: visible ? '180deg' : '0deg' }],
+              transform: [
+                { rotate: visible ? '180deg' : '0deg' },
+              ],
             }}
           />
         </View>
       </Pressable>
 
+      {/* Dropdown modal */}
       <Modal
         visible={visible}
         transparent
@@ -445,11 +591,13 @@ export function SearchableGroupedSelect<T = string>({
           <View
             className={`max-h-[75%] overflow-hidden rounded-2xl border border-white/20 bg-black ${dropdownClassName}`}
           >
+            {/* Modal header */}
             <View className="border-b border-white/20 px-4 py-4">
               <View className="mb-3 flex-row items-center justify-between">
                 <Text className="flex-1 text-lg font-semibold text-white">
                   {label || placeholder}
                 </Text>
+
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Close"
@@ -457,13 +605,22 @@ export function SearchableGroupedSelect<T = string>({
                   hitSlop={10}
                   className="ml-3 h-9 w-9 items-center justify-center rounded-full"
                 >
-                  <Ionicons name="close" size={20} color="#fff" />
+                  <Ionicons
+                    name="close"
+                    size={20}
+                    color="#fff"
+                  />
                 </Pressable>
               </View>
 
               {searchable ? (
                 <View className="flex-row items-center rounded-lg border border-white/70 bg-gray px-3">
-                  <Ionicons name="search" size={16} color="#9CA3AF" />
+                  <Ionicons
+                    name="search"
+                    size={16}
+                    color="#9CA3AF"
+                  />
+
                   <TextInput
                     value={search}
                     onChangeText={setSearch}
@@ -474,6 +631,7 @@ export function SearchableGroupedSelect<T = string>({
                     returnKeyType="search"
                     accessibilityLabel={searchPlaceholder}
                   />
+
                   {search.length > 0 ? (
                     <Pressable
                       accessibilityRole="button"
@@ -481,13 +639,18 @@ export function SearchableGroupedSelect<T = string>({
                       onPress={() => setSearch('')}
                       hitSlop={8}
                     >
-                      <Ionicons name="close" size={15} color="#fff" />
+                      <Ionicons
+                        name="close"
+                        size={15}
+                        color="#fff"
+                      />
                     </Pressable>
                   ) : null}
                 </View>
               ) : null}
             </View>
 
+            {/* Loading and error states */}
             {loading || loadingChildren ? (
               <View className="items-center px-5 py-8">
                 <Text className="text-sm text-gray-400">
@@ -499,12 +662,15 @@ export function SearchableGroupedSelect<T = string>({
                 <Text className="mb-3 text-center text-sm text-red-400">
                   Could not load subcategories.
                 </Text>
+
                 <Pressable
                   accessibilityRole="button"
                   onPress={loadMissingChildren}
                   className="rounded-lg border border-white/30 px-4 py-2"
                 >
-                  <Text className="text-sm text-white">Try again</Text>
+                  <Text className="text-sm text-white">
+                    Try again
+                  </Text>
                 </Pressable>
               </View>
             ) : (
@@ -522,56 +688,87 @@ export function SearchableGroupedSelect<T = string>({
                     </Text>
                   </View>
                 }
-                renderItem={({ item: { group, options }, index }) => (
-                  <View
-                    className={`px-2 pt-2 ${
-                      index === filteredGroups.length - 1 ? 'pb-2' : ''
-                    }`}
-                  >
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{
-                        selected: Object.is(selectedValue, group.value),
-                        disabled: !!group.disabled,
-                      }}
-                      disabled={group.disabled}
-                      onPress={() => handleSelect(group, 'parent')}
-                      className={`min-h-11 flex-row items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${
-                        Object.is(selectedValue, group.value)
-                          ? 'bg-red-500'
-                          : 'bg-gray-850'
-                      } ${group.disabled ? 'opacity-40' : ''}`}
+                renderItem={({ item: { group, options }, index }) => {
+                  const isSelected = Object.is(
+                    selectedValue,
+                    group.value,
+                  );
+
+                  return (
+                    <View
+                      className={`px-2 pt-2 ${
+                        index === filteredGroups.length - 1
+                          ? 'pb-2'
+                          : ''
+                      }`}
                     >
-                      <View className="min-w-0 flex-1">
-                        <Text
-                          numberOfLines={1}
-                          className="text-sm font-semibold text-white"
-                        >
-                          {group.label}
-                        </Text>
-                        {group.description ? (
+                      {/* Parent group */}
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{
+                          selected: isSelected,
+                          disabled:
+                            !!group.disabled ||
+                            !parentClickable,
+                        }}
+                        disabled={
+                          !!group.disabled ||
+                          !parentClickable
+                        }
+                        onPress={() =>
+                          handleSelect(group, 'parent')
+                        }
+                        className={`min-h-11 flex-row items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${
+                          isSelected
+                            ? 'bg-red-500'
+                            : 'bg-gray-850'
+                        } ${
+                          group.disabled || !parentClickable
+                            ? 'opacity-70'
+                            : ''
+                        }`}
+                      >
+                        <View className="min-w-0 flex-1">
                           <Text
                             numberOfLines={1}
-                            className="mt-0.5 text-xs text-gray-400"
+                            className="text-sm font-semibold text-white"
                           >
-                            {group.description}
+                            {group.label}
                           </Text>
-                        ) : null}
-                      </View>
-                      {Object.is(selectedValue, group.value) ? (
-                        <Ionicons name="checkmark" size={18} color="#fff" />
-                      ) : null}
-                    </Pressable>
 
-                    {options.map(option => renderChildOption(option, 1))}
-                  </View>
-                )}
+                          {group.description ? (
+                            <Text
+                              numberOfLines={1}
+                              className="mt-0.5 text-xs text-gray-400"
+                            >
+                              {group.description}
+                            </Text>
+                          ) : null}
+                        </View>
+
+                        {isSelected ? (
+                          <Ionicons
+                            name="checkmark"
+                            size={18}
+                            color="#fff"
+                          />
+                        ) : null}
+                      </Pressable>
+
+                      {/* Nested children */}
+                      {options.map(option =>
+                        renderChildOption(option, 1),
+                      )}
+                    </View>
+                  );
+                }}
               />
             )}
           </View>
         </View>
       </Modal>
 
+      {/* Helper and error messages */}
       {error || helperText ? (
         <Text
           accessibilityRole={error ? 'alert' : undefined}

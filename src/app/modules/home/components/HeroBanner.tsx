@@ -414,7 +414,7 @@ export function HeroBanner() {
                     </View>
 
                     {/* Movie description */}
-                    {details?.tagline  && (
+                    {details?.tagline && (
                         <Text
                             numberOfLines={3}
                             className="mt-4 text-center text-sm leading-6 text-white/90"
@@ -473,52 +473,54 @@ export function HeroBanner() {
                     }
                     onButtonPress={() => handleNotifierAction(item)}
                 />
-                <BottomSheetModal
-                    visible={visible}
-                    onClose={() => {
-                        setVisible(false);
-                        setTitle('');
-                    }}
-                    title={title}
-                    subtitle={subtitle}
-                    height="48%"
-                    backgroundColor="#111827"
-                >
-                    <View className="flex-1">
-                        <View className="items-center">
-                            <Image
-                                source={{ uri: posterUri ?? '' }}
-                                className="rounded-3xl bg-neutral-900 w-36 h-40"
-                                resizeMode="cover"
-                            />
-                            <Text className="text-white text-2xl font-bold">{item.title}</Text>
-                            <View className="flex-row items-center gap-1 mt-1">
-                                <Text className="text-white/50">Rent for </Text>
-                                <Image source={TokenIcon} className="h-4 w-4" />
-                                <Text className="text-white text-2xl font-bold">{formatNumber(item.price)}</Text>
+                {authenticated &&
+                    <BottomSheetModal
+                        visible={visible}
+                        onClose={() => {
+                            setVisible(false);
+                            setTitle('');
+                        }}
+                        title={title}
+                        subtitle={subtitle}
+                        height="48%"
+                        backgroundColor="#111827"
+                    >
+                        <View className="flex-1">
+                            <View className="items-center">
+                                <Image
+                                    source={{ uri: posterUri ?? '' }}
+                                    className="rounded-3xl bg-neutral-900 w-36 h-40"
+                                    resizeMode="cover"
+                                />
+                                <Text className="text-white text-2xl font-bold">{item.title}</Text>
+                                <View className="flex-row items-center gap-1 mt-1">
+                                    <Text className="text-white/50">Rent for </Text>
+                                    <Image source={TokenIcon} className="h-4 w-4" />
+                                    <Text className="text-white text-2xl font-bold">{formatNumber(item.price)}</Text>
+                                </View>
+                                <View className="flex-row items-center gap-1">
+                                    <Text className="text-white/40">Wallet Balance: </Text>
+                                    <Image source={TokenIcon} className="h-3 w-3" />
+                                    <Text className="text-white/80 text-xl font-bold">{formatNumber(wallet_balance)}</Text>
+                                    {(parseFloat(item.price) > Number(wallet_balance)) &&
+                                        <TouchableOpacity onPress={() => navigation.navigate("Topup")}>
+                                            <Text className="text-primary">Top Up</Text>
+                                        </TouchableOpacity>
+                                    }
+                                </View>
                             </View>
-                            <View className="flex-row items-center gap-1">
-                                <Text className="text-white/40">Wallet Balance: </Text>
-                                <Image source={TokenIcon} className="h-3 w-3" />
-                                <Text className="text-white/80 text-xl font-bold">{formatNumber(wallet_balance)}</Text>
-                                {(parseFloat(item.price) > Number(wallet_balance)) &&
-                                    <TouchableOpacity onPress={() => navigation.navigate("Topup")}>
-                                        <Text className="text-primary">Top Up</Text>
-                                    </TouchableOpacity>
-                                }
-                            </View>
+                            <TouchableOpacity
+                                className="mt-6 rounded-xl bg-white p-4"
+                                onPress={() => handleRent(item.id)}
+                                disabled={isRenting || (parseFloat(item.price) > Number(wallet_balance))}
+                            >
+                                <Text className="text-center text-xl font-bold text-primary">
+                                    {isRenting ? 'Renting...' : 'Rent Now'}
+                                </Text>
+                            </TouchableOpacity>
                         </View>
-                        <TouchableOpacity
-                            className="mt-6 rounded-xl bg-white p-4"
-                            onPress={() => handleRent(item.id)}
-                            disabled={isRenting || (parseFloat(item.price) > Number(wallet_balance))}
-                        >
-                            <Text className="text-center text-xl font-bold text-primary">
-                                {isRenting ? 'Renting...' : 'Rent Now'}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                </BottomSheetModal>
+                    </BottomSheetModal>
+                }
             </View>
         );
     };

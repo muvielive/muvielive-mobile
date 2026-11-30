@@ -24,6 +24,7 @@ import { SellerListingScreen } from '../modules/market/screens/seller/SellerList
 import { EditListingScreen } from '../modules/market/screens/seller/EditListingScreen';
 import { ListingScreen } from '../modules/market/screens/buyer/ListingScreen';
 import { SellerProfileScreen } from '../modules/market/screens/buyer/SellerProfileScreen';
+import { SellerReviewsScreen } from '../modules/market/screens/buyer/SellerReviewsScreen';
 
 const Stack = createNativeStackNavigator<UserStackParamList>();
 
@@ -163,6 +164,12 @@ export function MainNavigator() {
       <Stack.Screen
         name="MarketSeller"
         component={SellerProfileScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketSellerReviews"
+        component={SellerReviewsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

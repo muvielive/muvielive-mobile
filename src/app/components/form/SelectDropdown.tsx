@@ -11,18 +11,18 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-export interface SelectOption<T = string> {
+export interface SelectOption {
     label: string;
-    value: T;
+    value: string;
     disabled?: boolean;
 }
 
-interface SelectDropdownProps<T> {
+interface SelectDropdownProps {
     label?: string;
     placeholder?: string;
-    options: SelectOption<T>[];
-    value: T | null;
-    onChange: (value: T) => void;
+    options: SelectOption[];
+    value: string;
+    onChange: (value: string) => void;
 
     error?: string;
     helperText?: string;
@@ -33,7 +33,7 @@ interface SelectDropdownProps<T> {
     required?: boolean;
     showFooter?: boolean;
 
-    getKey?: (option: SelectOption<T>) => string;
+    getKey?: (option: SelectOption) => string;
     modalTitle?: string;
     containerClass?: string;
     labelClass?: string;
@@ -42,7 +42,7 @@ interface SelectDropdownProps<T> {
     modalPosition?: 'center' | 'auto' | 'above' | 'below';
 }
 
-export default function SelectDropdown<T>({
+export default function SelectDropdown({
     label = '',
     placeholder = 'Select an option',
     options,
@@ -63,7 +63,7 @@ export default function SelectDropdown<T>({
     triggerClass='',
     showFooter = true,
     modalPosition = 'center'
-}: SelectDropdownProps<T>) {
+}: SelectDropdownProps) {
     const [visible, setVisible] = useState(false);
     const [search, setSearch] = useState('');
     const triggerRef = useRef<HostInstance>(null);
@@ -132,7 +132,7 @@ export default function SelectDropdown<T>({
         });
     };
 
-    const selectOption = (option: SelectOption<T>) => {
+    const selectOption = (option: SelectOption) => {
         if (option.disabled) return;
 
         onChange(option.value);
@@ -144,7 +144,7 @@ export default function SelectDropdown<T>({
             {label ? (
                 <Text className={`mb-2 text-sm font-semibold text-slate-700 ${labelClass}`}>
                     {label}
-                    {required && value?.length === 0  ? (
+                    {required  ? (
                         <Text className="text-red-500"> * </Text>
                     ) : null}
                 </Text>
@@ -173,7 +173,7 @@ export default function SelectDropdown<T>({
                             }`}
                     >
                         {selectedOption?.label ?? placeholder}
-                        {required &&
+                        {required && value.length === 0 &&
                             <Text className="text-red-500"> *</Text>
                         }
                     </Text>

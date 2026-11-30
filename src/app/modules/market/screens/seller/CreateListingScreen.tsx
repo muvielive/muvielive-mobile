@@ -332,7 +332,7 @@ export function CreateListingScreen({
                                     <Image
                                         source={Avatar}
                                         resizeMode="contain"
-                                        className="h-16 w-16 justify-center"
+                                        className="h-16 w-16 justify-center rounded-full"
                                     />}
                                 <View className="flex gap-1">
                                     <Text className="text-white text-xl font-bold">{capWords(user?.name)}</Text>
@@ -356,7 +356,7 @@ export function CreateListingScreen({
                                     value={title}
                                     onChangeText={setTitle}
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='p-4 text-base text-white'
+                                    inputClassName='px-4 text-base text-white'
                                 />
                                 <FloatingInput
                                     label="Brand"
@@ -364,7 +364,7 @@ export function CreateListingScreen({
                                     value={brand}
                                     onChangeText={setBrand}
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='p-4 text-base text-white'
+                                    inputClassName='px-4 text-base text-white'
                                 />
                                 {/* <View className="flex-row items-center justify-between gap-2 mr-2"> */}
                                 <FloatingInput
@@ -373,7 +373,7 @@ export function CreateListingScreen({
                                     value={price}
                                     onChangeText={setPrice}
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='p-4 text-base text-white'
+                                    inputClassName='px-4 text-base text-white'
                                 />
                                 <SelectDropdown
                                     placeholder="Currency"
@@ -394,15 +394,16 @@ export function CreateListingScreen({
                                     value={String(qty)}
                                     onChangeText={setQty}
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='p-4 text-base text-white'
+                                    inputClassName='px-4 text-base text-white'
                                 />
                                 {/* </View> */}
-                                
-
+                               
                                 <SearchableGroupedSelect
                                     groups={categoryOptions}
                                     value={catId}
-                                    onChange={(value) => setCatId(value ?? '')}
+                                    onChange={(value) => {
+                                        setCatId(value ?? '');
+                                    }}
                                     placeholder="Category"
                                     searchPlaceholder="Search categories..."
                                     required={true}
@@ -412,6 +413,7 @@ export function CreateListingScreen({
                                             String(option.value),
                                         )).map(mapCategoryOption)
                                     }
+                                    parentClickable={false}
                                 />
                                 <SelectDropdown
                                     placeholder="Condition"
@@ -447,7 +449,7 @@ export function CreateListingScreen({
                                     value={location ?? ''}
                                     onChangeText={setLocation}
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='p-4 text-base text-white'
+                                    inputClassName='px-4 text-base text-white'
                                 />
 
                                 <SelectDropdown

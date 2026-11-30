@@ -474,3 +474,9 @@ export const getHoursSince = (date: string | Date): number => {
     (Date.now() - dateAt) / (1000 * 60 * 60)
   );
 };
+
+export const cleanNumber = (value: string | number): string => {
+    return String(value)
+        .replace(/[^\d.]/g, '')
+        .replace(/^(\d*\.\d*)\..*$/, '$1');
+};

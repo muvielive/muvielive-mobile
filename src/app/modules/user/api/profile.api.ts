@@ -8,6 +8,8 @@ import type {
     ChangePasswordRequest,
     UserImageResponse,
     RemoveImageRequest,
+    ReportUserRequest,
+    ReportResponse,
 } from './profile.types';
 
 export const ProfileApi = {
@@ -43,4 +45,7 @@ export const ProfileApi = {
 
     removeUserImage: (payload: RemoveImageRequest) =>
         apiClient.put<ProfileResponse>(ENDPOINTS.ACCOUNT.REMOVE_USER_IMAGE(payload.image_name), payload),
+
+    createReport: (payload: ReportUserRequest) =>
+        apiClient.post<ReportResponse>(ENDPOINTS.ACCOUNT.REPORT_USER, payload),
 };

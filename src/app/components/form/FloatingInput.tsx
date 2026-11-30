@@ -46,22 +46,22 @@ export default function FloatingInput({
           <Text className="text-red-500"> *</Text>
         }
       </Text>
-
-      <View className={canTogglePasswordVisibility ? 'flex-row items-center' : undefined}>
+        
+      <View className={` ${canTogglePasswordVisibility ? 'flex-row items-center' : undefined} ${isFloating ? 'mt-2 -mb-3' : ''}`}>
         <TextInput
           value={value}
           onChangeText={onChangeText}
           secureTextEntry={secureTextEntry && !isPasswordVisible}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className={`${canTogglePasswordVisibility ? 'flex-1' : 'w-full'} ${inputClassName} ${isFloating ? 'pt-4' : 'pt-0'}`}
+          className={`${canTogglePasswordVisibility ? 'flex-1' : 'w-full'} ${inputClassName}`}
         />
         {canTogglePasswordVisibility && (
           <Pressable
             onPress={() => setIsPasswordVisible(visible => !visible)}
             accessibilityRole="button"
             accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
-            className="px-3"
+            className={`px-3 ${isFloating ? '-mt-3' : ''}`}
             hitSlop={8}
           >
             <Ionicons

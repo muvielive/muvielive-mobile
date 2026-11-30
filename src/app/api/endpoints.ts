@@ -5,7 +5,6 @@ export const ENDPOINTS = {
     VERIFY: '/auth/verify-email',
     REFRESH: '/auth/refresh',
     RESEND_CODE: '/auth/resend-code',
-    LOGOUT: '/auth/logout',
   },
 
   MOVIES: {
@@ -58,6 +57,8 @@ export const ENDPOINTS = {
     USER_IMAGE: (imageName: string) => `/account/profile/${imageName}/image`,
     UPLOAD_USER_IMAGE: (imageName: string) => `/account/profile/${imageName}/image/upload`,
     REMOVE_USER_IMAGE: (imageName: string) => `/account/profile/${imageName}/image/delete`,
+    REPORT_USER: '/account/reports/create',
+    LOGOUT: '/account/logout',
   },
 
 
@@ -84,6 +85,7 @@ export const ENDPOINTS = {
     CATEGORY_IMAGES: '/market/categories/images',
     FILTER_CATEGORIES: (categoryId: string) => `/market/categories/${categoryId}/filter`,
     GROUPED_CATEGORIES: '/market/categories/grouped',
+
     LISTINGS: '/market/listings',
     LISTING: (listingId: string) => `/market/listings/${listingId}`,
     ADD_LISTING: '/market/listings/create',
@@ -101,5 +103,22 @@ export const ENDPOINTS = {
     UPDATE_LISTINGS_STATUS: '/market/listings/status/update',
     RENEW_ALL_LISTINGS: '/market/listings/renew/all',
     SELLER_PROFILE: (sellerId: string) => `/market/listings/seller/${sellerId}/details`,
+    SELLER_LISTINGS: (sellerId: string) => `/market/listings/${sellerId}/seller`,
+    SIMILAR_LISTINGS: (listingId: string) => `/market/listings/${listingId}/similar`,
+
+    SELLER_REVIEWS: (revieweeId: string) => `/market/reviews/${revieweeId}/seller`,
+    OWNED_REVIEWS: '/market/reviews/owned',
+    CREATE_REVIEW: '/market/reviews/create',
+    REVIEW: (reviewId: string) => `/market/reviews/${reviewId}`,
+    OWNED_REVIEW: (reviewId: string) => `/market/reviews/${reviewId}/owned`,
+    UPDATE_REVIEW: (reviewId: string) => `/market/reviews/${reviewId}/update`,
+    DELETE_REVIEW: (reviewId: string) => `/market/reviews/${reviewId}/delete`,
+
+    OWNED_REPORTS: '/market/reports/owned',
+    CREATE_REPORT: '/market/reports/create',
+    REPORT: (reportId: string) => `/market/reports/${reportId}`,
+    OWNED_REPORT: (reportId: string) => `/market/reports/${reportId}/owned`,
+    UPDATE_REPORT: (reportId: string) => `/market/reports/${reportId}/update`,
+    DELETE_REPORT: (reportId: string) => `/market/reports/${reportId}/delete`,
   }
 };

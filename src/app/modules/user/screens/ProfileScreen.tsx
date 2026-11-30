@@ -12,10 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { useAuthStore } from '../../auth/store/auth.store';
-import type {
-  AuthStackParamList,
-  UserStackParamList,
-} from '../../../navigation/type';
+import type { AppStackParamList } from '../../../navigation/type';
 import { useLogout } from '../../auth/hooks';
 import { currentYear, formatDate, getInitials, toInteger } from '../../../lib/utils';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -31,8 +28,7 @@ import { OfficeAddressModal } from '../components/profile/OfficeAddressModal';
 import { LanguageModal } from '../components/profile/LanguageModal';
 import { LocationModal } from '../components/profile/LocationModal';
 
-type SettingsNavigationParamList = AuthStackParamList & UserStackParamList;
-type HomeNavigationProp = NativeStackNavigationProp<SettingsNavigationParamList>;
+type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList>;
 
 export function ProfileScreen() {
   const navigation = useNavigation<HomeNavigationProp>();

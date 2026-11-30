@@ -8,15 +8,13 @@ import {
     StyleSheet,
     Image,
     ImageSource,
+    Alert as RAlert
 } from "react-native";
 
 import { StackActions, useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type {
-    AuthStackParamList,
-    UserStackParamList,
-} from '../../navigation/type';
+import type { AppStackParamList } from '../../navigation/type';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import Logo from "../../../../assets/logos/red-white-icon.png";
@@ -25,33 +23,60 @@ import Refresh from "../../../../assets/icons/refresh.png";
 import Favorite from "../../../../assets/icons/favorite2.png";
 import RefreshBadge from "../../../../assets/icons/refresh-badge.png";
 import EyeDoc from "../../../../assets/icons/eye-doc.png";
+import Report from "../../../../assets/icons/report.png";
+import ReportUser from "../../../../assets/icons/report-user.png";
+import BlockUser from "../../../../assets/icons/block-user.png";
+import Similar from "../../../../assets/icons/similar.png";
 import { getApiErrorMessage2, getInitials } from '../../lib/utils';
 import { useAuthStore } from '../../modules/auth/store/auth.store';
 import { useUserImage } from '../../modules/user/hooks';
 import { MarketApi } from '../../modules/market/api/market.api';
 import { useQueryClient } from '@tanstack/react-query';
 import Alert from './Alert';
+import { CreateReportModal } from '../../modules/market/components/CreateReportModal';
+import { ReportUserModal } from '../../modules/user/components/ReportUserModal';
 
 
-type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList & UserStackParamList>;
+type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList>;
 
 type TextPosition = "left" | "center" | "right";
-type MenuAction = "Marketplace Profile" | "Live Auctions" | "Saved" | "Refresh" | "Renew All" | "Overview" | "Muvie Live Home";
+type MenuAction = "Marketplace Profile"
+    | "Live Auctions"
+    | "Saved"
+    | "Refresh"
+    | "Renew All"
+    | "Overview"
+    | "Muvie Live Home"
+    | "Report Listing"
+    | "Similar Listings"
+    | "Report User"
+    | "Block User";
+
 type Screens =
     | "seller-dashboard"
+    | "seller-profile"
     | "owned-listings"
     | "owned-listing"
+    | "market-listings"
+    | "market-listing"
     | "listing-categories"
     | "listing-subcategories"
     | "all";
 
 const menuItems: { label: MenuAction; icon?: string | any; image?: any; screens: Screens[] }[] = [
-    { label: "Marketplace Profile", icon: "person-circle-outline", screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    {
+        label: "Marketplace Profile", icon: "person-circle-outline",
+        screens: ["seller-dashboard", "listing-categories", "listing-subcategories"]
+    },
     { label: "Live Auctions", image: Auction, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
     { label: "Saved", image: Favorite, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
     { label: "Refresh", image: Refresh, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
     { label: "Renew All", image: RefreshBadge, screens: ["owned-listings"] },
-    { label: "Overview", image: EyeDoc, screens: ["owned-listings"] },
+    { label: "Report Listing", image: Report, screens: ["market-listing"] },
+    { label: "Similar Listings", image: Similar, screens: ["market-listings", "market-listing"] },
+    { label: "Report User", image: ReportUser, screens: ["market-listing", "seller-profile"] },
+    { label: "Block User", image: BlockUser, screens: ["market-listing", "seller-profile"] },
+    { label: "Overview", image: EyeDoc, screens: ["all"] },
     { label: "Muvie Live Home", image: Logo, screens: ["all"] },
 ];
 
@@ -63,9 +88,19 @@ interface Props {
     textLeftSpace?: string;
     hasAvatar?: boolean;
     screen?: Screens;
+    listingId?: string;
+    userId?: string;
 }
 
-export function ScreenTopCenter({ title, textPosition = 'center', onRightButtonPress, rightIconName, textLeftSpace = 'left-24', hasAvatar = false, screen }: Props) {
+export function ScreenTopCenter({
+    title, textPosition = 'center',
+    onRightButtonPress, rightIconName,
+    textLeftSpace = 'left-24',
+    hasAvatar = false,
+    screen,
+    listingId,
+    userId,
+}: Props) {
     const insets = useSafeAreaInsets();
     const user = useAuthStore(state => state.user);
     const navigation = useNavigation<HomeNavigationProp>();
@@ -74,6 +109,8 @@ export function ScreenTopCenter({ title, textPosition = 'center', onRightButtonP
     const [menuVisible, setMenuVisible] = useState(false);
     const userAvatar = useUserImage('avatar');
     const [isUpdating, setIsUpdating] = useState(false);
+    const [isReporting, setIsReporting] = useState(false);
+    const [isBlocking, setIsBlocking] = useState(false);
     const [alert, setAlert] = useState<{ title: string; message: string } | null>(
         null,
     );
@@ -102,6 +139,20 @@ export function ScreenTopCenter({ title, textPosition = 'center', onRightButtonP
             case "Renew All":
                 renewAllListings();
                 break;
+            case "Report Listing":
+                setIsReporting(true)
+                break;
+            case "Similar Listings":
+                navigation.navigate('MarketListings', {
+                    similarListingId: listingId,
+                });
+                break;
+            case "Report User":
+                setIsReporting(true)
+                break;
+            case "Block User":
+                setIsBlocking(true)
+                break;
             case "Overview":
                 navigation.navigate("SellerDashboard");
                 break;
@@ -118,7 +169,7 @@ export function ScreenTopCenter({ title, textPosition = 'center', onRightButtonP
         //         navigation.navigate("SellerMarketListings");
         //         break;
         //     default:
-                navigation.goBack();
+        navigation.goBack();
         // }
     };
 
@@ -274,6 +325,18 @@ export function ScreenTopCenter({ title, textPosition = 'center', onRightButtonP
                     </View>
                 </Modal>
             )}
+            <CreateReportModal
+                visible={isReporting}
+                setVisible={setIsReporting}
+                listingId={listingId}
+            />
+
+            <ReportUserModal
+                visible={isReporting}
+                setVisible={setIsReporting}
+                userId={userId}
+            />
+
             <Alert
                 visible={alert !== null}
                 title={alert?.title}

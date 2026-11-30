@@ -35,6 +35,7 @@ import { useCities } from '../../location/hooks/useCity';
 import { getApiErrorMessage, isAlpha, validatePassword } from '../../../lib/utils';
 import { ResponseNotifier } from '../../../components/ui/ResponseNotifier';
 import type { ResponseType } from '../../../components/ui/ResponseNotifier';
+import GradientButton from '../../../components/ui/GradientButton';
 
 type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -125,11 +126,11 @@ export function RegisterScreen() {
       setUsernameErrorMsg('Username must be at least 3 characters');
       return;
     }
-    
+
     if (!isAlpha(username)) {
       setUsernameErrorMsg('Username must only contain letters and number');
       return;
-    } 
+    }
 
     setUsernameErrorMsg('');
     setUsernameErrorMsg('');
@@ -242,7 +243,7 @@ export function RegisterScreen() {
                 value={name}
                 onChangeText={setName}
                 containerClassName="w-1/2 bg-black border border-white/70 rounded-xl py-2"
-                inputClassName='px-4 py-3.5 text-base text-white'
+                inputClassName='px-4 py-3 text-base text-white'
               />
 
               <FloatingInput
@@ -253,7 +254,7 @@ export function RegisterScreen() {
                   handleUsername(username)
                 }}
                 containerClassName="w-1/2 bg-black border border-white/70 rounded-xl py-2"
-                inputClassName='px-4 py-3.5 text-base text-white'
+                inputClassName='px-4 py-3 text-base text-white'
               />
             </View>
             {usernameErrorMsg &&
@@ -286,6 +287,7 @@ export function RegisterScreen() {
                     : 'No countries found'
               }
               containerClass="w-1/2"
+              triggerClass="p-3.5"
             />
 
             <SelectDropdown
@@ -310,6 +312,7 @@ export function RegisterScreen() {
               }
               disabled={!country || isLoadingCities}
               containerClass="w-1/2"
+              triggerClass="p-3.5"
             />
           </View>
 
@@ -318,14 +321,14 @@ export function RegisterScreen() {
             value={email}
             onChangeText={setEmail}
             containerClassName="w-full bg-black border border-white/70 rounded-xl py-2 mb-2"
-            inputClassName='px-4 py-3.5 text-base text-white'
+            inputClassName='px-4 py-3 text-base text-white'
           />
           <FloatingInput
             label="Phone Number"
             value={phone}
             onChangeText={setPhone}
             containerClassName="w-full bg-black border border-white/70 rounded-xl py-2 mb-2"
-            inputClassName='px-4 py-3.5 text-base text-white'
+            inputClassName='px-4 py-3 text-base text-white'
           />
           <View className="w-full mb-2">
             <FloatingInput
@@ -338,7 +341,7 @@ export function RegisterScreen() {
                 handlePassword(password);
               }}
               containerClassName="w-full bg-black border border-white/70 rounded-xl py-2 mb-1"
-              inputClassName='px-4 py-3.5 text-base text-white'
+              inputClassName='px-4 py-3 text-base text-white'
             />
             {passwordError &&
               <Text className="text-primary/50 px-2 text-sm">{passwordErrorMsg}</Text>
@@ -358,7 +361,7 @@ export function RegisterScreen() {
                 handleConfirmPassword(confirmPassword);
               }}
               containerClassName="w-full bg-black border border-white/70 rounded-xl py-2 mb-1"
-              inputClassName='px-4 py-3.5 text-base text-white'
+              inputClassName='px-4 py-3 text-base text-white'
             />
             {confirmPasswordError &&
               <Text className="text-primary/90 px-2 text-sm">{confirmPasswordError}</Text>
@@ -372,7 +375,7 @@ export function RegisterScreen() {
             value={referralCode}
             onChangeText={setReferralCode}
             containerClassName="w-full bg-black border border-white/70 rounded-xl py-2 mb-2"
-            inputClassName='px-4 py-3.5 text-base text-white'
+            inputClassName='px-4 py-3 text-base text-white'
           />
 
 
@@ -383,27 +386,14 @@ export function RegisterScreen() {
               message="Creating your account..."
             />
           ) : (
-            <View className="mt-3 flex-row gap-3">
-              <Pressable
-                className="h-14 flex-1 overflow-hidden rounded-lg"
+            <View className="w-full flex self-center items-center justify-center mt-4">
+              <GradientButton
+                title="Sign Up"
                 onPress={handleRegister}
-              >
-                <LinearGradient
-                  colors={['#DD171E', '#FF323E']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
-                  style={{
-                    flex: 1,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text className="ml-2 font-bold text-xl text-white">
-                    Sign Up
-                  </Text>
-                </LinearGradient>
-              </Pressable>
+                className="w-full rounded-lg"
+                textClassName="text-xl"
+                size="md"
+              />
             </View>
           )}
 

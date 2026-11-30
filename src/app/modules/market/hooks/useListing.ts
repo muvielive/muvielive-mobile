@@ -214,6 +214,7 @@ export const useListings = ({
   category_id,
   listing_type,
   search,
+  listing_id
 }: ListingFilters = {}) => {
 
   const query = useQuery({
@@ -225,6 +226,7 @@ export const useListings = ({
         category_id,
         listing_type,
         search,
+        listing_id
       },
     ],
 
@@ -237,6 +239,7 @@ export const useListings = ({
         category_id,
         listing_type,
         search,
+        listing_id
       });
 
       if (!response.data.success) {
@@ -318,7 +321,9 @@ export const useListing = (listingId: string) => {
 
   return {
     listing: query.data,
-
+    seller: query.data?.seller,
+    media: query.data?.media ?? [],
+    onlineStatus: query.data?.online_status,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
@@ -358,3 +363,149 @@ export const useSellerProfile = (sellerId: string) => {
     isRefetching: query.isRefetching,
   };
 }
+
+export const useSellerListings = (sellerId: string, {
+  page = 1,
+  size = 20,
+  category_id,
+  listing_type,
+  search,
+}: ListingFilters = {}) => {
+
+  const query = useQuery({
+    queryKey: [
+      'seller-market-listings',
+      sellerId,
+      {
+        page,
+        size,
+        category_id,
+        listing_type,
+        search,
+      },
+    ],
+
+    queryFn: async (): Promise<ListingsData> => {
+
+      // Fetch listings using backend filters
+      const response = await MarketApi.sellerListings(sellerId, {
+        page,
+        size,
+        category_id,
+        listing_type,
+        search,
+      });
+
+      if (!response.data.success) {
+        throw new Error(
+          response.data.message || 'Failed to load listings.'
+        );
+      }
+
+      const pagination = response.data.data;
+
+      const items: Listing[] = pagination.items ?? [];
+
+      return {
+        ...pagination,
+        items
+      };
+    },
+
+    staleTime: 1000 * 60 * 5,
+
+    placeholderData: (previousData) => previousData,
+  });
+
+  return {
+    // Listing data
+    listings: query.data?.items ?? [],
+
+    // Pagination
+    pagination: {
+      total: query.data?.total ?? 0,
+      page: query.data?.page ?? page,
+      size: query.data?.size ?? size,
+      pages: query.data?.pages ?? 0,
+    },
+
+    // Query states
+    isLoading2: query.isLoading,
+    isFetching2: query.isFetching,
+    isError2: query.isError,
+    error2: query.error,
+
+    // Refresh
+    refetch: query.refetch,
+    isRefetching: query.isRefetching,
+  };
+};
+
+export const useSimilarListings = (listingId: string, {
+  page = 1,
+  size = 20,
+}: ListingFilters = {}) => {
+
+  const query = useQuery({
+    queryKey: [
+      'similar-market-listings',
+      listingId,
+      {
+        page,
+        size,
+        listingId,
+      },
+    ],
+
+    queryFn: async (): Promise<ListingsData> => {
+
+      // Fetch listings using backend filters
+      const response = await MarketApi.similarListings(listingId, {
+        page,
+        size,
+      });
+
+      if (!response.data.success) {
+        throw new Error(
+          response.data.message || 'Failed to load listings.'
+        );
+      }
+
+      const pagination = response.data.data;
+
+      const items: Listing[] = pagination.items ?? [];
+
+      return {
+        ...pagination,
+        items
+      };
+    },
+
+    staleTime: 1000 * 60 * 5,
+
+    placeholderData: (previousData) => previousData,
+  });
+
+  return {
+    // Listing data
+    similarListings: query.data?.items ?? [],
+
+    // Pagination
+    pagination2: {
+      total: query.data?.total ?? 0,
+      page: query.data?.page ?? page,
+      size: query.data?.size ?? size,
+      pages: query.data?.pages ?? 0,
+    },
+
+    // Query states
+    isLoading2: query.isLoading,
+    isFetching2: query.isFetching,
+    isError2: query.isError,
+    error2: query.error,
+
+    // Refresh
+    refetch2: query.refetch,
+    isRefetching2: query.isRefetching,
+  };
+};

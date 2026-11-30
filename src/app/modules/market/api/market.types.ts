@@ -1,3 +1,4 @@
+import { ImageSourcePropType } from "react-native";
 
 
 export interface Category {
@@ -78,7 +79,7 @@ export interface SellerFull {
   username: string;
   member_id: string;
   phone: string;
-  avatar: string; 
+  avatar: string;
   gender: string;
   home_address: string;
   office_address: string;
@@ -107,6 +108,14 @@ export interface ListingFilters {
   search?: string;
   page?: number;
   size?: number;
+  listing_id?: string;
+  min_similarity?: number;
+}
+
+export interface OnlineStatus {
+  status: string
+  is_online: boolean;
+  last_seen: string | null | undefined;
 }
 
 export interface Listing {
@@ -123,7 +132,7 @@ export interface Listing {
   type: string;
   status: string;
   condition: string;
-  available: string;
+  availability: string;
   delivery_method: string;
   run_auto_ads: boolean;
   location: string;
@@ -138,6 +147,8 @@ export interface Listing {
   media?: ListingMedia[];
   thumbnail_url?: string | null;
   image_url?: string | null;
+  seller: SellerFull
+  online_status: OnlineStatus | null;
 }
 
 export interface ListingsData {
@@ -220,10 +231,13 @@ export interface ListingMedia {
   created_at: string;
   updated_at: string;
   id: string;
+  media_id: string;
   listing_id: string;
   file: string
+  media_url: string;
   media_type: string;
-  is_thumb: boolean
+  is_thumb?: boolean
+  is_thumbnail?: boolean
   sort_order: number;
 }
 
@@ -279,4 +293,146 @@ export interface RenewAllListingsResponse {
   success: boolean;
   message: string;
   data?: string;
+}
+
+export interface SellerReview {
+  id: string;
+  reviewer_name: string;
+  reviewer_avatar?: ImageSourcePropType;
+  date: string;
+  rating: number;
+  comment: string;
+}
+
+export interface ReviewFilters {
+  search?: string;
+  page?: number;
+  size?: number;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  username: string;
+  member_id: string;
+  phone: string;
+  avatar: string;
+  gender: string;
+  dob: string;
+  who_can_see_dob: string;
+  password_changed_at: string;
+  home_address: string;
+  office_address: string;
+  language_id: string;
+  city_id: string;
+  country_id: string;
+  language: Language | undefined | null;
+  city: City | undefined | null;
+  country: Country | undefined | null;
+}
+
+export interface Review {
+  id: string,
+  reviewer_id: string;
+  reviewee_id: string;
+  market_listing_id: string;
+  rating: string;
+  comment: string;
+  stars: number;
+  status: string;
+
+  created_at: string;
+  updated_at: string;
+
+  reviewee: User;
+  reviewer: User;
+  reviewer_avatar_url?: string | undefined;
+}
+
+export interface ReviewsData {
+  items: Review[];
+  total: number;
+  page: number;
+  size: number;
+  pages: number;
+}
+
+export interface ReviewsResponse {
+  success: boolean;
+  message: string;
+  data: ReviewsData;
+}
+
+export interface ReviewResponse {
+  success: boolean;
+  message: string;
+  data: Review;
+}
+
+export interface CreateReviewRequest {
+  reviewee_id: string;
+  market_listing_id?: string;
+  comment: string;
+  stars: number;
+  status: string;
+}
+
+export interface EditReviewRequest {
+  reviewId: string;
+  comment: string;
+  stars: number;
+  status: string;
+}
+
+export interface ReportFilters {
+  search?: string;
+  page?: number;
+  size?: number;
+}
+
+export interface Report {
+  id: string,
+  reporter_id: string;
+  reportee_id: string;
+  market_listing_id: string;
+  report: string;
+  status: string;
+
+  created_at: string;
+  updated_at: string;
+
+  reportee: User;
+  reporter: User;
+  reporter_avatar_url?: string | undefined;
+}
+
+export interface ReportsData {
+  items: Report[];
+  total: number;
+  page: number;
+  size: number;
+  pages: number;
+}
+
+export interface ReportsResponse {
+  success: boolean;
+  message: string;
+  data: ReportsData;
+}
+
+export interface ReportResponse {
+  success: boolean;
+  message: string;
+  data: Report;
+}
+
+export interface CreateReportRequest {
+  listing_id?: string;
+  report: string;
+}
+
+export interface EditReportRequest {
+  reportId: string;
+  report: string;
 }

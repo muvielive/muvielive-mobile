@@ -13,10 +13,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { useAuthStore } from '../store/auth.store';
 import { Divider } from '../../../components/utils/Divider';
-import type {
-  AuthStackParamList,
-  UserStackParamList,
-} from '../../../navigation/type';
+import type { AppStackParamList } from '../../../navigation/type';
 import Token from '../../../../../assets/icons/token.png';
 import { useLogout } from '../hooks';
 import { getInitials, toInteger } from '../../../lib/utils';
@@ -24,8 +21,7 @@ import Toggle from '../../../components/form/Toggle';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useWallet } from '../../user/hooks';
 
-type SettingsNavigationParamList = AuthStackParamList & UserStackParamList;
-type HomeNavigationProp = NativeStackNavigationProp<SettingsNavigationParamList>;
+type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList>;
 type HorizontalCardProps = {
   label: string;
   screen: 'Login' | '';

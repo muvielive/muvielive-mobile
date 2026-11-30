@@ -21,3 +21,8 @@ export const conditions = [
     { label: "Scrap & Parts", value: "scrap", color: "purple" },
 ];
 
+export const entities = [
+    {label: "Marketplace", value: "market", color: "orange"},
+    {label: "Errand", value: "errand", color: "blue"},
+]
+

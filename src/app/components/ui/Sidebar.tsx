@@ -5,10 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type {
-  AuthStackParamList,
-  UserStackParamList,
-} from '../../navigation/type';
+import type { AppStackParamList } from '../../navigation/type';
 import Logo from "../../../../assets/logos/red-white.png";
 import Library from "../../../../assets/icons/library.png";
 import Friends from "../../../../assets/icons/friends.png";
@@ -25,7 +22,7 @@ const WIDTH =
     350,
   );
 
-type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList & UserStackParamList, 'Home'>;
+type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList, 'Home'>;
 
 export function Sidebar() {
   const isOpen = useSidebarStore(state => state.isOpen);

@@ -34,6 +34,7 @@ import { useToast } from "../../../components/ui/ToastProvider";
 import { getApiErrorMessage } from "../../../lib/utils";
 import LinearGradient from 'react-native-linear-gradient';
 import AppActivityIndicator from '../../../components/ui/AppActivityIndicator';
+import GradientButton from '../../../components/ui/GradientButton';
 
 type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -121,7 +122,7 @@ export function LoginScreen() {
             value={username}
             onChangeText={setUsername}
             containerClassName="w-full bg-black border border-white rounded-xl py-2 mb-1"
-            inputClassName='px-4 py-3.5 text-base text-white'
+            inputClassName='px-4 py-3.5 text-base text-white/80'
           />
           <FloatingInput
             label="Password"
@@ -130,7 +131,7 @@ export function LoginScreen() {
             value={password}
             onChangeText={setPassword}
             containerClassName="w-full bg-black border border-white rounded-xl py-2"
-            inputClassName='px-4 py-3.5 text-base text-white'
+            inputClassName='px-4 py-3.5 text-base text-white/80'
           />
 
           {login.isPending ? (
@@ -140,27 +141,14 @@ export function LoginScreen() {
               message="Signing in to your account..."
             />
           ) : (
-            <View className="mt-3 flex-row gap-3">
-              <Pressable
-                className="h-14 flex-1 overflow-hidden rounded-lg"
+            <View className="w-full flex self-center items-center justify-center mt-4">
+              <GradientButton
+                title="Sign In"
                 onPress={handleLogin}
-              >
-                <LinearGradient
-                  colors={['#DD171E', '#FF323E']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
-                  style={{
-                    flex: 1,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text className="ml-2 font-bold text-xl text-white">
-                    Sign In
-                  </Text>
-                </LinearGradient>
-              </Pressable>
+                className="w-full rounded-lg"
+                textClassName="text-xl"
+                size="md"
+              />
             </View>
           )}
           <View className="flex-row items-center justify-between w-full my-3">
@@ -177,30 +165,30 @@ export function LoginScreen() {
             <View className="border border-white/20 w-full"></View>
           </View>
           <View className="flex flex-row items-center justify-between gap-2">
-          <TouchableOpacity
-            className="flex-row items-center gap-2 my-3 p-[14px] bg-[#282626] rounded-xl"
-            onPress={() => navigation.navigate('Register')}
-          >
-            <Image
-              source={Google}
-              resizeMode="contain"
-              className="h-6 w-6"
-            />
-            <Text className="text-white text-lg font-bold">Login with Google</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="flex-row items-center gap-2 my-3 p-3.5 bg-[#282626] rounded-xl"
-            onPress={() => navigation.navigate('Register')}
-          >
-            
-            <Image
-              source={Apple}
-              resizeMode="contain"
-              className="h-8 w-8 rounded-full"
-            />
-          
-            <Text className="text-white text-lg font-bold">Login with Apple</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center gap-2 my-3 p-[14px] bg-[#282626] rounded-xl"
+              onPress={() => navigation.navigate('Register')}
+            >
+              <Image
+                source={Google}
+                resizeMode="contain"
+                className="h-6 w-6"
+              />
+              <Text className="text-white text-lg font-bold">Login with Google</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center gap-2 my-3 p-3.5 bg-[#282626] rounded-xl"
+              onPress={() => navigation.navigate('Register')}
+            >
+
+              <Image
+                source={Apple}
+                resizeMode="contain"
+                className="h-8 w-8 rounded-full"
+              />
+
+              <Text className="text-white text-lg font-bold">Login with Apple</Text>
+            </TouchableOpacity>
           </View>
           <View className="flex-row items-center gap-2">
             <Text className="text-white text-xl">Don't have an account?</Text>

@@ -18,6 +18,15 @@ import type {
   EditListingRequest,
   ListingFilters,
   SellerResponse,
+  ReviewFilters,
+  ReviewsResponse,
+  EditReviewRequest,
+  CreateReviewRequest,
+  ReviewResponse,
+  ReportFilters,
+  ReportResponse,
+  CreateReportRequest,
+  EditReportRequest,
 } from './market.types';
 
 export const MarketApi = {
@@ -142,4 +151,55 @@ export const MarketApi = {
 
   sellerProfile: (sellerId: string) =>
     apiClient.get<SellerResponse>(ENDPOINTS.MARKET.SELLER_PROFILE(sellerId)),
+
+  sellerListings: (sellerId: string, params: ListingFilters) =>
+    apiClient.get<ListingsResponse>(ENDPOINTS.MARKET.SELLER_LISTINGS(sellerId), {
+      params: params,
+    }),
+
+  similarListings: (listingId: string, params: ListingFilters) =>
+    apiClient.get<ListingsResponse>(ENDPOINTS.MARKET.SIMILAR_LISTINGS(listingId), {
+      params: params,
+    }),
+
+  sellerReviews: (revieweeId: string, params: ReviewFilters) =>
+    apiClient.get<ReviewsResponse>(ENDPOINTS.MARKET.SELLER_REVIEWS(revieweeId), {
+      params: params,
+    }),
+
+  review: (reviewId: string) =>
+    apiClient.get<ReviewResponse>(ENDPOINTS.MARKET.REVIEW(reviewId)),
+
+  ownedReviews: (params: ReviewFilters) =>
+    apiClient.get<ReviewsResponse>(ENDPOINTS.MARKET.OWNED_REVIEWS, { params: params }),
+
+  ownedReview: (reviewId: string) =>
+    apiClient.get<ReviewResponse>(ENDPOINTS.MARKET.OWNED_REVIEW(reviewId)),
+
+  createReview: (payload: CreateReviewRequest) =>
+    apiClient.post<ReviewResponse>(ENDPOINTS.MARKET.CREATE_REVIEW, payload),
+
+  editReview: (payload: EditReviewRequest) =>
+    apiClient.put<ReviewResponse>(ENDPOINTS.MARKET.UPDATE_REVIEW(payload.reviewId), payload),
+
+  deleteReview: (reviewId: string) =>
+    apiClient.delete(ENDPOINTS.MARKET.DELETE_REVIEW(reviewId)),
+
+  report: (reportId: string) =>
+    apiClient.get<ReportResponse>(ENDPOINTS.MARKET.REPORT(reportId)),
+
+  ownedReports: (params: ReportFilters) =>
+    apiClient.get<ReviewsResponse>(ENDPOINTS.MARKET.OWNED_REPORTS, { params: params }),
+
+  ownedReport: (reportId: string) =>
+    apiClient.get<ReportResponse>(ENDPOINTS.MARKET.OWNED_REPORT(reportId)),
+
+  createReport: (payload: CreateReportRequest) =>
+    apiClient.post<ReportResponse>(ENDPOINTS.MARKET.CREATE_REPORT, payload),
+
+  editReport: (payload: EditReportRequest) =>
+    apiClient.put<ReportResponse>(ENDPOINTS.MARKET.UPDATE_REPORT(payload.reportId), payload),
+
+  deleteReport: (reportId: string) =>
+    apiClient.delete(ENDPOINTS.MARKET.DELETE_REPORT(reportId)),
 };

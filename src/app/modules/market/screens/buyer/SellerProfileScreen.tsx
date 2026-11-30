@@ -25,15 +25,18 @@ import BottomTab from '../../../../components/ui/BottomTab';
 
 import { UserStackParamList } from '../../../../navigation/type';
 import { ScreenTopCenter } from '../../../../components/ui/ScreenTopCenter';
-import { SellerResponse } from '../../api/market.types';
-import { useSellerProfile } from '../../hooks';
+import { Listing, Review as MarketReview, SellerResponse } from '../../api/market.types';
+import { useSellerListings, useSellerProfile } from '../../hooks';
 import AppActivityIndicator from '../../../../components/ui/AppActivityIndicator';
 import GradientButton from '../../../../components/ui/GradientButton';
 
 import Chat from '../../../../../../assets/icons/inbox-chat.png';
 import Rate from '../../../../../../assets/icons/rate.png';
 import { APP_NAME } from '../../../../lib/constants';
-import { getYearFromDate } from '../../../../lib/utils';
+import { formatDate, getYearFromDate } from '../../../../lib/utils';
+import SearchInput from '../../../../components/form/SearchInput';
+import ListingGrid from '../../components/ListingGrid';
+import { useSellerReviews } from '../../hooks/useReview';
 
 type HomeNavigationProp =
     NativeStackNavigationProp<UserStackParamList>;
@@ -54,51 +57,6 @@ interface SellerListing {
     image: string;
 }
 
-const reviews: Review[] = [
-    {
-        id: '1',
-        name: 'Temitope',
-        avatar: 'https://i.pravatar.cc/150?img=47',
-        date: '26 January 2026',
-        rating: 3,
-        comment: 'Good guy, I recommend seller',
-    },
-    {
-        id: '2',
-        name: 'Henry',
-        avatar: 'https://i.pravatar.cc/150?img=11',
-        date: '30 July 2026',
-        rating: 5,
-        comment: 'The device I got from him was perfect.',
-    },
-];
-
-const sellerListings: SellerListing[] = [
-    {
-        id: '1',
-        title: 'Samsung Galaxy Tab',
-        price: '₦500,000',
-        image: 'https://images.unsplash.com/photo-1589739900243-4b52cd9dd8df?w=400',
-    },
-    {
-        id: '2',
-        title: 'HP Laptop',
-        price: '₦630,000',
-        image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400',
-    },
-    {
-        id: '3',
-        title: 'Fashion Outfit',
-        price: '₦45,500',
-        image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=400',
-    },
-    {
-        id: '4',
-        title: 'Smartphone',
-        price: '₦460,000',
-        image: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400',
-    },
-];
 
 interface ViewSellerScreenProps {
     route: {
@@ -124,15 +82,31 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
         error,
     } = useSellerProfile(sellerId);
 
+    const {
+        listings,
+        isLoading2,
+        isFetching2,
+        isError2,
+        error2,
+    } = useSellerListings(sellerId);
+
+    const {
+        reviews,
+        isLoading3,
+        isFetching3,
+        isError3,
+        error3,
+    } = useSellerReviews(sellerId, {page: 1, size: 2});
+
     const filteredListings = useMemo(() => {
         const query = search.trim().toLowerCase();
 
-        if (!query) return sellerListings;
+        if (!query) return listings;
 
-        return sellerListings.filter(item =>
-            item.title.toLowerCase().includes(query),
+        return listings.filter(item =>
+            item.name.toLowerCase().includes(query),
         );
-    }, [search]);
+    }, [listings, search]);
 
     const handleRefresh = async () => {
         setRefreshing(true);
@@ -204,14 +178,14 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
         </View>
     );
 
-    const renderReview = (item: Review) => (
+    const renderReview = (item: MarketReview) => (
         <View
             key={item.id}
-            className="w-[255px] bg-neutral-900 rounded-[22px] p-3 mr-3"
+            className="w-1/2 bg-neutral-900 rounded-[22px] p-3"
         >
             <View className="flex-row items-center">
                 <Image
-                    source={{ uri: item.avatar }}
+                    source={{ uri: item.reviewer_avatar_url ?? item.reviewer.avatar }}
                     className="w-[68px] h-[68px] rounded-full bg-neutral-700"
                     resizeMode="cover"
                 />
@@ -221,15 +195,15 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         className="text-white text-lg font-semibold"
                         numberOfLines={1}
                     >
-                        {item.name}
+                        {item.reviewer.name}
                     </Text>
 
                     <Text className="text-neutral-400 text-xs mt-0.5">
-                        {item.date}
+                        {formatDate(item.created_at, {year: "2-digit", month: "long", day: "numeric" }, false)}
                     </Text>
 
                     <View className="mt-1">
-                        {renderStars(item.rating, 17)}
+                        {renderStars(Number(item.rating), 17)}
                     </View>
                 </View>
             </View>
@@ -243,7 +217,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
         </View>
     );
 
-    const renderListing = (item: SellerListing) => (
+    const renderListing = (item: Listing) => (
         <TouchableOpacity
             key={item.id}
             activeOpacity={0.8}
@@ -253,7 +227,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
             }}
         >
             <Image
-                source={{ uri: item.image }}
+                source={{ uri: item.thumbnail_url ?? ''}}
                 className="w-full h-[145px] rounded-xl bg-neutral-800"
                 resizeMode="cover"
             />
@@ -262,14 +236,14 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                 className="text-white text-sm font-semibold mt-2"
                 numberOfLines={1}
             >
-                {item.price}
+                {item.price_from}
             </Text>
 
             <Text
                 className="text-neutral-400 text-xs mt-1"
                 numberOfLines={1}
             >
-                {item.title}
+                {item.name}
             </Text>
         </TouchableOpacity>
     );
@@ -280,11 +254,11 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                 title="Marketplace Profile"
                 rightIconName="ellipsis-horizontal"
                 textPosition="left"
-                screen="owned-listing"
+                screen="seller-profile"
                 textLeftSpace="left-20"
-                onRightButtonPress={() => {
-                    // setOpenBottomModal(true)
-                }}
+                // onRightButtonPress={() => {
+                //     // setOpenBottomModal(true)
+                // }}
             />
             <ScrollView
                 showsVerticalScrollIndicator={false}
@@ -325,11 +299,11 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                 <View className="flex-row items-center bg-red-800 rounded-full px-4 py-1 mt-2">
                                     <Ionicons
                                         name="star"
-                                        size={27}
+                                        size={24}
                                         color="#FFB800"
                                     />
 
-                                    <Text className="text-white text-2xl font-bold ml-2">
+                                    <Text className="text-white text-2xl font-medium ml-2">
                                         {Number(seller?.seller?.rating).toFixed(1)}
                                     </Text>
                                 </View>
@@ -341,17 +315,17 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                 </Text>
 
                                 <Text className="text-white text-xl mt-1">
-                                    {APP_NAME} user since {seller && getYearFromDate(seller.created_at)}
+                                    {APP_NAME} member since {seller && getYearFromDate(seller.created_at)}
                                 </Text>
 
                                 <View className="flex-row items-center justify-center gap-3">
-                                <Text className="text-white/80 text-lg mt-1">
-                                    45 friends
-                                </Text>
-                                <Ionicons name="ellipse" size={5} color="#fff" />
-                                <Text className="text-white/80 text-lg mt-1">
-                                    Active Seller and Buyer
-                                </Text>
+                                    <Text className="text-white/80 text-lg mt-1">
+                                        45 friends
+                                    </Text>
+                                    <Ionicons name="ellipse" size={5} color="#fff" />
+                                    <Text className="text-white/80 text-lg mt-1">
+                                        Active Seller and Buyer
+                                    </Text>
                                 </View>
 
                                 <TouchableOpacity
@@ -399,18 +373,18 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         {/* About Me */}
                         <View className="mb-7">
 
-                            <Text className="text-white text-2xl font-semibold mb-4">
+                            <Text className="text-white text-2xl font-semibold mb-3">
                                 About me
                             </Text>
 
                             <View className="flex-row items-center">
                                 <Ionicons
                                     name="home-outline"
-                                    size={35}
+                                    size={32}
                                     color="#fff"
                                 />
 
-                                <Text className="text-white text-lg ml-3">
+                                <Text className="text-white text-lg ml-1">
                                     Lives in {seller?.office_address}
                                 </Text>
                             </View>
@@ -420,12 +394,12 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         {/* Rating and Strengths */}
                         <View className="mb-8">
 
-                            <Text className="text-white text-2xl font-semibold mb-4">
+                            <Text className="text-white text-2xl font-semibold mb-3">
                                 Rating and strengths
                             </Text>
 
                             <View className="flex-row items-center flex-wrap">
-                                {renderStars(Math.round(Number(seller?.seller?.rating)), 35)}
+                                {renderStars(Math.round(Number(seller?.seller?.rating)), 24)}
 
                                 <Text className="text-white text-2xl ml-3">
                                     {Number(seller?.seller?.rating).toFixed(1)} ({seller?.seller?.rating})
@@ -441,18 +415,19 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                 Buyers review & comments
                             </Text>
 
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                nestedScrollEnabled
+                            <View
+                                className="flex-row items-center justify-between gap-2"
                             >
                                 {reviews.map(renderReview)}
-                            </ScrollView>
+                            </View>
 
                             <TouchableOpacity
                                 activeOpacity={0.8}
                                 onPress={() => {
-                                    // Navigate to all seller reviews.
+                                    navigation.navigate('MarketSellerReviews', {
+                                        sellerId: seller?.id ?? '',
+                                        sellerName: seller?.name ?? ''
+                                    })
                                 }}
                                 className="bg-neutral-800 rounded-xl py-4 items-center mt-5"
                             >
@@ -471,7 +446,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                             </Text>
 
                             {/* Listing Search */}
-                            <View className="flex-row items-center border-2 border-white rounded-full px-4 h-14 w-[85%] mb-5">
+                            {/* <View className="flex-row items-center border-2 border-white rounded-full px-4 h-14 w-[85%] mb-5">
 
                                 <TextInput
                                     value={search}
@@ -481,6 +456,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                     className="flex-1 text-white text-lg p-0"
                                     returnKeyType="search"
                                 />
+                               
 
                                 {!!search && (
                                     <TouchableOpacity
@@ -501,17 +477,25 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                     color="#fff"
                                 />
 
-                            </View>
+                            </View> */}
+                            <SearchInput
+                                value={search}
+                                onChangeText={setSearch}
+                                // onSearch={handleSearch}
+                                placeholder="Search items..."
+                                containerClassName="w-[75%] mr-1 border border-white/80 mb-3"
+                            />
 
                             {/* Listings Horizontal Grid */}
                             {filteredListings.length > 0 ? (
-                                <ScrollView
-                                    horizontal
-                                    showsHorizontalScrollIndicator={false}
-                                    nestedScrollEnabled
-                                >
-                                    {filteredListings.map(renderListing)}
-                                </ScrollView>
+                                <ListingGrid
+                                    listings={filteredListings}
+                                    columns={4}
+                                    imageAspectRatio={1}
+                                    showCondition={false}
+                                    showName={false}
+                                    priceClass="text-white text-lg font-bold"
+                                />
                             ) : (
                                 <View className="items-center py-10">
                                     <Ionicons

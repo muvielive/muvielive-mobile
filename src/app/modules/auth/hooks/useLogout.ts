@@ -8,7 +8,7 @@ export const useLogout = () => {
   const clearAuth = useAuthStore((state) => state.logout);
 
   return useMutation({
-//     mutationFn: AuthApi.logout,
+    mutationFn: AuthApi.logout,
 
     onSettled: async () => {
       await AuthStorage.clear();

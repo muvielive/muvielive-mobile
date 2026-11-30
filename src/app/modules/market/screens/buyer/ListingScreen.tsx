@@ -13,6 +13,7 @@ import {
     StatusBar,
     Pressable,
     ImageSource,
+    Alert,
 } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import Share from 'react-native-share';
@@ -20,11 +21,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { ScreenTopCenter } from '../../../../components/ui/ScreenTopCenter';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserStackParamList } from '../../../../navigation/type';
-import { formatMoney, getApiErrorMessage2, getHoursSince } from '../../../../lib/utils';
+import { capWords, cleanNumber, formatMoney, getApiErrorMessage2, getCurrency, getHoursSince, slugToTitle, subString } from '../../../../lib/utils';
 import { Listing } from '../../api/market.types';
 import { useDeleteListing, useListing, useListMedia, useOwnedListing, useUpdateListingStatus } from '../../hooks';
 import GradientButton from '../../../../components/ui/GradientButton';
 import FavoritePlus from '../../../../../../assets/icons/favorite-plus.png';
+import ShareLink from '../../../../../../assets/icons/share-link.png';
+import Group from '../../../../../../assets/icons/group.png';
 import { ImageSkeleton } from '../../../../components/ui/loaders/ImageSkeleton';
 import BottomSheetModal from '../../../../components/ui/BottomSheetModal';
 import { useNavigation } from '@react-navigation/native';
@@ -33,11 +36,13 @@ import SendOffer from '../../../../../../assets/icons/send-offer.png';
 import EditDoc from "../../../../../../assets/icons/edit-doc.png";
 import RefreshBadge from "../../../../../../assets/icons/refresh-badge.png";
 import BoxCancel from "../../../../../../assets/icons/box-cancel.png";
+import Avatar from '../../../../../../assets/icons/profile-avatar.jpg';
 import Modal from '../../../../components/ui/Modal';
 import BottomTab from '../../../../components/ui/BottomTab';
 import { JUSTLISTED_HOURS } from '../../../../lib/constants';
 import Badge from '../../../../components/ui/Badge';
 import Input from '../../../../components/form/Input';
+import FloatingInput from '../../../../components/form/FloatingInput';
 
 type ListingImage = string | { url: string };
 
@@ -75,8 +80,13 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
 
     const {
         listing: refreshedListing,
+        seller: seller,
+        media: media,
+        onlineStatus: onlineStatus,
         refetch: refetchListing,
-        isLoading: isListingLoading,
+        isLoading: isLoading,
+        isError: isError,
+        error: error,
     } = useListing(initialListing.id);
 
     const listing = refreshedListing ?? initialListing;
@@ -90,19 +100,33 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
     const [alert, setAlert] = useState<{ title: string; message: string } | null>(
         null,
     );
+    const [visible, setVisible] = useState(false);
+    const currency = getCurrency('value', listing.currency)
+
+    const [offer, setOffer] = useState('');
     const [alertType, setAlertType] = useState('');
     const [message, setMessage] = useState("Hi, is this available?")
     const deleteListing = useDeleteListing();
     const updateListingStatus = useUpdateListingStatus();
 
-    const {
-        media,
-        isLoading,
-        isError,
-        error
-    } = useListMedia(listing.id)
+    // const {
+    //     media,
+    //     isLoading,
+    //     isError,
+    //     error
+    // } = useListMedia(listing.id)
 
     const hours = getHoursSince(String(listing.created_at))
+
+    const formatOfferPrice = () => {
+        const offerPrice = formatMoney(Number(listing.price_from), listing.currency, currency?.locale)
+
+        setOffer(offerPrice);
+    }
+
+    useEffect(() => {
+        formatOfferPrice()
+    }, [currency, listing])
 
     const shareMore = async () => {
         const shareOptions = {
@@ -127,6 +151,10 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
             throw new Error("Error sharing: " + error)
         }
     };
+
+    const sendOffer = () => {
+        const cleanOffer = cleanNumber(offer);
+    }
 
     const handleDeleteListing = async (listingId: string) => {
         setIsDeleting(true);
@@ -192,21 +220,14 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
         }
     };
 
-    const avatarUri = 'userAvatar.uri';
-
-
     return (
         <SafeAreaView className="flex-1 bg-black pt-12">
 
             <ScreenTopCenter
                 title="Listing Details"
                 rightIconName="ellipsis-horizontal"
-                textPosition="left"
-                screen="owned-listing"
-                textLeftSpace="left-20"
-                onRightButtonPress={() => {
-                    setOpenBottomModal(true)
-                }}
+                screen="market-listing"
+                listingId={listing.id}
             />
 
             <ScrollView
@@ -301,12 +322,12 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                 {/* Listing Information */}
                 <View className="px-2 mt-6">
 
-                    <Text className="text-white text-[22px] leading-[34px] font-medium">
-                        {listing.name}
+                    <Text className="text-white text-[20px] leading-[34px] font-medium">
+                        {listing.name} {listing.brand && `(${listing.brand})`}
                     </Text>
 
                     <Text className="text-primary text-[22px] font-bold mt-2">
-                        {formatMoney(Number(listing.price_from), 'NGN', 'en-NG')}
+                        {formatMoney(Number(listing.price_from), listing.currency, currency?.locale)}
                     </Text>
 
                     {!listing.is_nearby && hours <= JUSTLISTED_HOURS && (
@@ -355,11 +376,13 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                 <View className="flex-row items-start justify-between px-2 mt-7">
                     <TouchableOpacity
                         activeOpacity={0.7}
-                        onPress={() => { }}
+                        onPress={() => {
+                            setVisible(true);
+                        }}
                         disabled={isUpdating}
                         className={`flex-1 items-center ${isUpdating ? 'opacity-0.5' : ''}`}
                     >
-                        <View className="w-[58px] h-[58px] rounded-full bg-gray items-center justify-center">
+                        <View className={`w-[58px] h-[58px] rounded-full ${visible ? 'bg-primary' : 'bg-gray'} items-center justify-center`}>
 
                             <Image
                                 source={SendOffer}
@@ -375,11 +398,11 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
 
                     <TouchableOpacity
                         activeOpacity={0.7}
-                        onPress={() => { }}
+                        onPress={() => { setActive('share') }}
                         disabled={isUpdating}
                         className={`flex-1 items-center ${isUpdating ? 'opacity-0.5' : ''}`}
                     >
-                        <View className="w-[58px] h-[58px] rounded-full bg-gray items-center justify-center">
+                        <View className={`w-[58px] h-[58px] rounded-full  ${active === 'share' ? 'bg-primary' : 'bg-gray'} items-center justify-center`}>
 
                             <Ionicons
                                 name="arrow-redo-outline"
@@ -436,7 +459,7 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                     </TouchableOpacity>
 
                 </View>
-                <View className="px-2 mt-10">
+                <View className="px-2 mt-10 gap-3">
                     <TouchableOpacity
                         className="flex-row items-center gap-2"
                         onPress={() => navigation.navigate('MarketSeller', {
@@ -446,11 +469,16 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                         <Text className="text-white text-2xl font-bold">Seller</Text>
                         <Ionicons name="chevron-forward" size={24} color="#fff" />
                     </TouchableOpacity>
-                    {/* <View className="flex-row items-center justify-start gap-4">
-                        {user?.avatar ?
+                    <TouchableOpacity
+                        onPress={() => navigation.navigate('MarketSeller', {
+                            sellerId: listing.user_id,
+                        })}
+                        className="flex-row items-center justify-start gap-3"
+                    >
+                        {seller?.image_url ?
                             <Image
                                 source={{
-                                    uri: avatarUri
+                                    uri: seller.image_url
                                 }}
                                 resizeMode="cover"
                                 className="h-16 w-16 justify-center rounded-full"
@@ -461,21 +489,99 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                                 resizeMode="contain"
                                 className="h-16 w-16 justify-center"
                             />}
-                        <View className="flex gap-1">
-                            <Text className="text-white text-xl font-bold">{capWords(user?.name)}</Text>
-                            <Text className="text-white/50">Listing on Muvie Live Marketplace</Text>
+
+                        <View className="flex">
+                            <Text className="text-white text-xl font-bold">{capWords(seller?.name)}</Text>
+
+                            {onlineStatus && onlineStatus.is_online &&
+                                <Text className="text-green-500">
+                                    Online
+                                </Text>
+                            }
+
+                            {onlineStatus && !onlineStatus.is_online && onlineStatus.last_seen === null &&
+                                <Text className="text-red-500">
+                                    Offline
+                                </Text>
+                            }
+                            {onlineStatus && onlineStatus.last_seen && onlineStatus.last_seen !== null &&
+                                <Text className="text-white/80">
+                                    Last Seen: {onlineStatus.last_seen}
+                                </Text>
+                            }
                         </View>
-                    </View> */}
+                    </TouchableOpacity>
                 </View>
-                {/* Marketplace Insights */}
-                <View className="px-2 mt-10 mb-16 pb-16">
+                <View className="px-2 mt-8">
+                    <Text className="text-white text-xl font-bold">
+                        Description
+                    </Text>
+                    <View className="flex-row items-center mt-1">
+
+                        <Text className="text-white/80 text-xl">
+                            {listing.description || 'N/A'}
+                        </Text>
+
+                    </View>
+                </View>
+                <View className="px-2 mt-6">
+                    <Text className="text-white text-xl font-bold">
+                        Condition
+                    </Text>
+                    <View className="flex-row items-center mt-1">
+
+                        <Text className="text-white/80 text-xl">
+                            {listing.condition ? slugToTitle(listing?.condition) : 'N/A'}
+                        </Text>
+
+                    </View>
+                </View>
+                <View className="px-2 mt-6">
+                    <Text className="text-white text-xl font-bold">
+                        Availability
+                    </Text>
+                    <View className="flex-row items-center mt-1">
+
+                        <Text className="text-white/80 text-xl">
+                            {listing.availability ? slugToTitle(listing?.availability) : 'N/A'}
+                        </Text>
+
+                    </View>
+                </View>
+                <View className="px-2 mt-6">
+                    <Text className="text-white text-xl font-bold">
+                        Delivery Method
+                    </Text>
+                    <View className="flex-row items-center mt-1">
+
+                        <Text className="text-white/80 text-xl">
+                            {listing.delivery_method ? slugToTitle(listing?.delivery_method) : 'N/A'}
+                        </Text>
+
+                    </View>
+                </View>
+                <View className="px-2 mt-6">
                     <Text className="text-white text-xl font-bold">
                         Office & Address
                     </Text>
                     <View className="flex-row items-center mt-1">
 
                         <Text className="text-white/80 text-xl">
-                            {listing.location || 'Location unavailable'}
+                            {seller?.office_address || 'N/A'}
+                        </Text>
+
+                    </View>
+
+                </View>
+
+                <View className="px-2 mt-6 mb-16 pb-16">
+                    <Text className="text-white text-xl font-bold">
+                        Location
+                    </Text>
+                    <View className="flex-row items-center mt-1">
+
+                        <Text className="text-white/80 text-xl">
+                            {listing?.location || 'N/A'}
                         </Text>
 
                     </View>
@@ -574,85 +680,126 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                         </TouchableOpacity>
                     </View>
                 </BottomSheetModal>
-                <Modal
-                    visible={openConfirm}
-                    onClose={() => {
-                        !isUpdating ?
-                            setOpenConfirm(false)
-                            : {}
-                    }}
-                    position="center"
-                    height="25%"
-                    backgroundColor="#1C1C1E"
-                    backdropOpacity={0.8}
-                >
-                    <View className="flex-1 px-4">
-                        <View className="mt-5 items-start">
-                            <View className="flex gap-6 mb-4">
-                                {status === 'sold' ?
-                                    <Text className="text-md leading-5 text-white">
-                                        Are you sure you want to mark this listing as sold?
-                                    </Text>
-                                    : status === 'published' ?
-                                        <Text className="text-md leading-5 text-white">
-                                            Are you sure you want to renew this listing?
-                                        </Text>
-                                        : null}
 
-                                {status === 'sold' ?
-                                    <Text className="text-md leading-5 text-white">
-                                        Your listing status will be seen as sold
-                                        on <Text className="text-primary">Muvie Live</Text>.
-                                    </Text>
-                                    : status === 'published' ?
-                                        <Text className="text-md leading-5 text-white">
-                                            Your listing will be visible as available
-                                            on <Text className="text-primary">Muvie Live</Text> instantly.
-                                        </Text>
-                                        : null}
-                            </View>
+            </ScrollView>
+            <BottomSheetModal
+                visible={active === 'share'}
+                onClose={() => {
+                    setActive('');
+                }}
+                height="25%"
+                backgroundColor="#282626"
+                showCloseButton={false}
+                showHandle={true}
+                handleClass="items-center mt-2 mb-3"
+                topRadius={48}
+                title="Share Business"
+                headerClass="items-center"
+            >
+                <View className="flex-row items-center justify-between gap-3 px-16 mt-10">
+                    <TouchableOpacity
+                        className="flex items-center justify-center gap-2"
+                        onPress={() => { setActive('friends') }}
+                    >
+                        <View className={`w-14 h-14 items-center justify-center rounded-full ${active === 'friends' ? 'bg-primary' : 'bg-[#585757]'}`}>
+                            <Ionicons name="people-outline" size={32} color="#fff" />
                         </View>
-                        <View className="flex-row items-center justify-center gap-3 mt-2">
-                            <Pressable
-                                accessibilityRole="button"
-                                className={`w-1/2 h-14 items-center justify-center rounded-xl bg-white text-black ${isUpdating ? 'opacity-50' : ''
-                                    }`}
-                                disabled={isUpdating}
-                                onPress={() =>
-                                    setOpenConfirm(false)
-                                }
-                            >
-                                <Text className="font-bold text-lg text-black">
-                                    Cancel
-                                </Text>
-                            </Pressable>
-                            {status === 'sold' ?
-                                <GradientButton
-                                    title={isUpdating ? 'Marking as sold...' : 'Mark as Sold'}
-                                    disabled={isUpdating}
-                                    onPress={() => updateListingStatuses(listing.id, status)}
-                                    className={`w-1/2 flex-1 overflow-hidden rounded-xl ${isUpdating ? 'opacity-50' : ''
-                                        }`}
-                                    size="md"
-                                    textClassName="text-lg font-bold"
-                                />
-                                :
-                                status === 'published' ?
-                                    <GradientButton
-                                        title={isUpdating ? 'Renewing listing...' : 'Renew Listing'}
-                                        disabled={isUpdating}
-                                        onPress={() => updateListingStatuses(listing.id, status)}
-                                        className={`w-1/2 flex-1 overflow-hidden rounded-xl ${isUpdating ? 'opacity-50' : ''
-                                            }`}
-                                        size="md"
-                                        textClassName="text-lg font-bold"
-                                    />
-                                    : null}
+                        <Text className="text-white/80 text-md font-bold">Friends</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        className="flex items-center justify-center gap-2"
+                        onPress={() => { setActive('share') }}
+                    >
+                        <View className={`w-14 h-14 items-center justify-center rounded-full ${active === 'share' ? 'bg-primary' : 'bg-[#585757]'}`}>
+                            <Image
+                                source={Group}
+                                resizeMode='contain'
+                                className="w-7 h-7"
+                            />
+                        </View>
+                        <Text className="text-white/80 text-md font-bold">Groups</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        className="flex items-center justify-center gap-2"
+                        onPress={() => { setActive('copy') }}
+                    >
+                        <View className={`w-14 h-14 items-center justify-center rounded-full ${active === 'copy' ? 'bg-primary' : 'bg-[#585757]'}`}>
+                            <Ionicons name="link" size={24} color="#fff" />
+                        </View>
+                        <Text className="text-white/80 text-md font-bold">Copy Link</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        className="flex items-center justify-center gap-2"
+                        onPress={() => {
+                            shareMore();
+                            setActive('more');
+                        }}
+                    >
+                        <View className={`w-14 h-14 items-center justify-center rounded-full ${active === 'more' ? 'bg-primary' : 'bg-[#585757]'}`}>
+                            <Ionicons name="ellipsis-horizontal" size={24} color="#fff" />
+                        </View>
+                        <Text className="text-white/80 text-md font-bold">More</Text>
+                    </TouchableOpacity>
+                </View>
+            </BottomSheetModal>
+            <BottomSheetModal
+                visible={visible}
+                onClose={() => {
+                    setVisible(false);
+                }}
+                height="45%"
+                backgroundColor="#1c1c1e"
+                // showCloseButton={false}
+                showHandle={false}
+                headerClass="border-b border-[#272729] pl-6 pr-3 py-4 mx-2"
+                title="Your Offer"
+                topRadius={48}
+            >
+                <View className="flex-1 p-4 gap-4">
+                    <View className="flex-row items-center justify-start gap-3">
+                        <Image
+                            source={{ uri: listing.thumbnail_url ?? '' }}
+                            className="rounded-xl bg-neutral-900 w-20 h-20"
+                            resizeMode="cover"
+                        />
+                        <View className="gap-1">
+                            <Text className="text-white text-lg font-bold">{subString(listing.name, 30)}</Text>
+                            <Text className="text-primary text-lg font-bold">{formatMoney(Number(listing.price_from), listing.currency, currency?.locale)}</Text>
+                            <Text className="text-white/70">{listing.location} </Text>
 
                         </View>
                     </View>
-                </Modal>
-            </ScrollView>
+                    <View className="flex">
+                        <FloatingInput
+                            label="Price"
+                            value={offer}
+                            onChangeText={(offer) => {
+                                setOffer(offer);
+                            }}
+                            containerClassName="w-full bg-[#3a3a3a] border border-white/50 rounded-2xl py-2"
+                            inputClassName='px-4 py-3.5 text-xl font-medium text-primary'
+                        />
+                        <Text className="text-white mx-2">
+                            Listing price {formatMoney(Number(listing.price_from), listing.currency, currency?.locale)}
+                        </Text>
+                    </View>
+                    <View className="w-full flex items-center justify-center">
+                        <Text className="text-white text-center">
+                            Your offer is not a payment, purchase details are
+                            arranged later with the seller
+                        </Text>
+                    </View>
+                    <View className="w-full flex self-center items-center justify-center">
+                        <GradientButton
+                            title="Send Offer"
+                            onPress={sendOffer}
+                            className="w-full rounded-xl"
+                            textClassName="text-xl"
+                            size="md"
+                        />
+                    </View>
+                </View>
+            </BottomSheetModal>
             <BottomTab activeTab="market" />
         </SafeAreaView>
     );

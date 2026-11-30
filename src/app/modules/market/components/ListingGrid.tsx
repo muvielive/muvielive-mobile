@@ -17,25 +17,6 @@ import { UserStackParamList } from '../../../navigation/type';
 import { Listing } from '../api/market.types';
 import { JUSTLISTED_HOURS } from '../../../lib/constants';
 
-// export interface ListingItem {
-//   id: string;
-//   category_id: string;
-//   user_id: string;
-//   name: string;
-//   slug: string;
-//   brand: string;
-//   price_from: string | number;
-//   price_to: string | number;
-//   qty: number;
-//   currency: string;
-//   condition: string;
-//   image_url?: string | null;
-//   thumbnail_url?: string | null;
-//   // Optional listing badges
-//   is_nearby?: boolean;
-//   is_new?: boolean;
-//   created_at?: string;
-// }
 
 type ListingItem = Listing;
 
@@ -45,6 +26,12 @@ interface ListingGridProps {
   imageAspectRatio?: number;
   currencySymbol?: string;
   emptyMessage?: string;
+  showCondition?: boolean;
+  showName?: boolean;
+  nameClass?: string;
+  priceClass?: string;
+  showLocation?: boolean;
+  locationClass?: string;
 }
 
 interface ListingGridImageProps {
@@ -72,9 +59,9 @@ const ListingGridImage: React.FC<ListingGridImageProps> = ({
         );
       }}
     >
-      {item.image_url ? (
+      {item.thumbnail_url ? (
         <Image
-          source={{ uri: item.image_url }}
+          source={{ uri: item.thumbnail_url ?? '' }}
           resizeMode="cover"
           onLoad={() => setImageLoaded(true)}
           onError={() => setImageLoaded(true)}
@@ -115,10 +102,15 @@ const ListingGrid: React.FC<ListingGridProps> = ({
   listings,
   columns = 2,
   imageAspectRatio = 0.86,
-  currencySymbol = 'NGN',
   emptyMessage = 'No listings available',
+  showCondition = true,
+  showName = true,
+  nameClass = "text-white text-xl font-medium mt-1 leading-6",
+  priceClass = "text-primary text-lg font-bold",
+  showLocation = false,
+  locationClass = ''
 }) => {
-    const navigation = useNavigation<HomeNavigationProp>();
+  const navigation = useNavigation<HomeNavigationProp>();
   const renderItem: ListRenderItem<ListingItem> = ({ item }) => {
     const currency = getCurrency('value', item.currency);
     const condition = getCondition('value', item.condition);
@@ -127,7 +119,7 @@ const ListingGrid: React.FC<ListingGridProps> = ({
 
     return (
       <Pressable
-        onPress={() => navigation.navigate('MarketListing', {listing: item})}
+        onPress={() => navigation.navigate('MarketListing', { listing: item })}
         className="flex-1 mb-6"
         style={{ maxWidth: `${100 / columns}%` }}
       >
@@ -142,28 +134,37 @@ const ListingGrid: React.FC<ListingGridProps> = ({
         {/* Listing Details */}
         <View className="mt-3">
 
-          <View className="flex-row items-centers justify-between">
+          <View className={`flex-row items-centers ${showCondition ? 'justify-between' : 'justify-center'}`}>
             <Text
-              className="text-primary text-lg font-bold"
+              className={`${priceClass}`}
               numberOfLines={1}
             >
               {formatMoney(Number(item.price_from), item.currency, currency?.locale)}
             </Text>
-            <Text
-              className={`flex items-center justify-center ${condition_text} text-md ${condition_bg} rounded-lg px-2.5`}
-            >
-              {subString(slugToTitle(item.condition))}
-            </Text>
+            {showCondition &&
+              <Text
+                className={`flex items-center justify-center ${condition_text} text-md ${condition_bg} rounded-lg px-2.5`}
+              >
+                {subString(slugToTitle(item.condition))}
+              </Text>
+            }
           </View>
-
-          {/* Listing Name */}
-          <Text
-            className="text-white text-xl font-medium mt-1 leading-6"
-            numberOfLines={2}
-          >
-            {item.name} {item.condition}
-          </Text>
-
+          {showName &&
+            <Text
+              className={`${nameClass}`}
+              numberOfLines={2}
+            >
+              {item.name}
+            </Text>
+          }
+          {showLocation &&
+            <Text
+              className={`${locationClass}`}
+              numberOfLines={1}
+            >
+              {subString(item.location, 30)}
+            </Text>
+          }
         </View>
       </Pressable>
     )

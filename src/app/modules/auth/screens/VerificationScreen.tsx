@@ -36,6 +36,7 @@ import { useVerificationStore } from '../store/auth.store';
 import Alert from '../../../components/ui/Alert';
 import { ResponseNotifier } from '../../../components/ui/ResponseNotifier';
 import type { ResponseType } from '../../../components/ui/ResponseNotifier';
+import GradientButton from '../../../components/ui/GradientButton';
 
 type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -123,8 +124,8 @@ export function VerificationScreen() {
     const formattedCountdown = `${Math.floor(resendCountdown / 60)
         .toString()
         .padStart(2, '0')}:${(resendCountdown % 60)
-        .toString()
-        .padStart(2, '0')}`;
+            .toString()
+            .padStart(2, '0')}`;
 
     const handleVerification =
         async () => {
@@ -224,27 +225,36 @@ export function VerificationScreen() {
                             message="Verifying your account..."
                         />
                     ) : (
-                        <View className="mt-3 flex-row gap-3">
-                            <Pressable
-                                className="h-14 flex-1 overflow-hidden rounded-lg"
+                        // <View className="mt-3 flex-row gap-3">
+                        //     <Pressable
+                        //         className="h-14 flex-1 overflow-hidden rounded-lg"
+                        //         onPress={handleVerification}
+                        //     >
+                        //         <LinearGradient
+                        //             colors={['#DD171E', '#FF323E']}
+                        //             start={{ x: 0, y: 1 }}
+                        //             end={{ x: 1, y: 0 }}
+                        //             style={{
+                        //                 flex: 1,
+                        //                 flexDirection: 'row',
+                        //                 alignItems: 'center',
+                        //                 justifyContent: 'center',
+                        //             }}
+                        //         >
+                        //             <Text className="ml-2 font-bold text-xl text-white">
+                        //                 Verify
+                        //             </Text>
+                        //         </LinearGradient>
+                        //     </Pressable>
+                        // </View>
+                        <View className="w-full flex self-center items-center justify-center mt-4">
+                            <GradientButton
+                                title="Verify"
                                 onPress={handleVerification}
-                            >
-                                <LinearGradient
-                                    colors={['#DD171E', '#FF323E']}
-                                    start={{ x: 0, y: 1 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={{
-                                        flex: 1,
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                    }}
-                                >
-                                    <Text className="ml-2 font-bold text-xl text-white">
-                                        Verify
-                                    </Text>
-                                </LinearGradient>
-                            </Pressable>
+                                className="w-full rounded-lg"
+                                textClassName="text-xl"
+                                size="md"
+                            />
                         </View>
                     )}
                     <Pressable
@@ -257,11 +267,10 @@ export function VerificationScreen() {
                         className="mt-5 items-center py-2"
                     >
                         <Text
-                            className={`text-base font-semibold ${
-                                resendCountdown > 0 || resendCode.isPending
+                            className={`text-base font-semibold ${resendCountdown > 0 || resendCode.isPending
                                     ? 'text-white/50'
                                     : 'text-primary'
-                            }`}
+                                }`}
                         >
                             {resendCode.isPending
                                 ? 'Sending code...'

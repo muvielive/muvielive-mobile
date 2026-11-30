@@ -58,7 +58,7 @@ const SIZE_STYLES: Record<
   },
 };
 
-const DEFAULT_COLORS = ['#DD171E', '#FF323E'];
+const DEFAULT_COLORS = ['#FF323E', '#DD171E'];
 
 const GradientButton: React.FC<GradButtonProps> = ({
   title,
@@ -66,7 +66,7 @@ const GradientButton: React.FC<GradButtonProps> = ({
   loading = false,
   disabled = false,
   fullWidth = true,
-  btnPosition= "center",
+  btnPosition = "center",
   size = 'md',
   colors = DEFAULT_COLORS,
   textColor = '#FFFFFF',
@@ -80,8 +80,8 @@ const GradientButton: React.FC<GradButtonProps> = ({
   icon,
   iconPosition = 'left',
   image,
-  start = { x: 0, y: 0 },
-  end = { x: 1, y: 0 },
+  start = { x: 0.5, y: 0 },
+  end = { x: 0.5, y: 1 },
   testID,
 }) => {
   const sizeConfig = SIZE_STYLES[size];

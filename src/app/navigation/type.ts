@@ -52,6 +52,7 @@ export type UserStackParamList = {
   MarketListings: {
     categoryId?: string;
     categoryName?: string;
+    similarListingId?: string;
   };
   MarketListing: {
     listing: Listing;
@@ -83,5 +84,14 @@ export type UserStackParamList = {
   MarketSeller: {
     sellerId: string;
   };
-
+  MarketSellerReviews: {
+    sellerId: string;
+    sellerName: string;
+  };
 };
+
+export type AppStackParamList = Omit<
+  AuthStackParamList,
+  keyof UserStackParamList
+> &
+  UserStackParamList;

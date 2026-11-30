@@ -46,6 +46,12 @@ export interface Wallet {
     currency: string
 }
 
+export interface OnlineStatus {
+    status: string
+    is_online: boolean;
+    last_seen: string | null | undefined;
+}
+
 export interface User {
   id: string;
   name: string;
