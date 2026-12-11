@@ -29,6 +29,7 @@ type HorizontalCardProps = {
   title?: string;
   subtext?: string;
   py?: string;
+  labelClass?: string;
 };
 
 export function SideSettingScreen() {
@@ -77,6 +78,7 @@ export function SideSettingScreen() {
               label="Sign In"
               screen="Login"
               navigation={navigation}
+              labelClass="text-2xl text-primary"
             />
           )}
           <HorizontalCard
@@ -142,6 +144,7 @@ function HorizontalCard({
   navigation,
   subtext = '',
   py = 'py-7',
+  labelClass= "text-2xl font-semibold text-white"
 }: HorizontalCardProps) {
   return (
     <View
@@ -156,7 +159,7 @@ function HorizontalCard({
         }}
       >
         <View>
-          <Text className="text-2xl font-semibold text-white">{label}</Text>
+          <Text className={labelClass}>{label}</Text>
           {subtext && <Text className="text-white text-lg">{subtext}</Text>}
         </View>
       </TouchableOpacity>

@@ -225,7 +225,7 @@ const Modal = React.forwardRef<ModalRef, ModalProps>(
             styles.overlay,
             { justifyContent: positionJustifyContent[modalPosition] },
             { paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + spaceUp : 0 },
-            { paddingBottom: spaceDown ? spaceDown : 0 },
+            { paddingBottom: spaceDown },
           ]}
         >
           <Animated.View
@@ -353,8 +353,8 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    // paddingHorizontal: 20,
+    // paddingBottom: 20,
   },
 });
 

@@ -60,6 +60,7 @@ export interface User {
   member_id: string;
   phone: string;
   avatar: string;
+  avatar_url: string;
   gender: string | null;
   dob: string | null;
   who_can_see_dob: string | null;
@@ -83,6 +84,7 @@ export interface LoginResponse {
     refresh_token: string;
     token_type: string;
     user: User;
+    online_status: OnlineStatus;
     requires_2fa: boolean;
     temp_token: string | null;
     message: string | null;

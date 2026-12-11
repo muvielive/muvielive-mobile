@@ -1,9 +1,15 @@
 import { Listing } from "../modules/market/api/market.types";
 import { MovieCast } from "../modules/movie/api/movie.types";
 
+export type MarketAction = 'Home' | 'MarketCategories' | 'SellerDashboard';
+
 export type AuthStackParamList = {
   Home: undefined;
-  Login: undefined;
+  Login: {
+    marketAction?: MarketAction;
+  } | undefined;
+  MarketCategories: undefined;
+  SellerDashboard: undefined;
   Register: undefined;
   ForgotPassword: undefined;
   Verify: undefined,
@@ -25,6 +31,9 @@ export type AuthStackParamList = {
 
 export type UserStackParamList = {
   Home: undefined;
+  Login: {
+    marketAction?: MarketAction;
+  } | undefined;
   Settings: undefined;
   Search: undefined;
   MarketEntry: undefined;
@@ -48,6 +57,15 @@ export type UserStackParamList = {
     categoryName?: string;
     categoryType?: string;
     parentId?: string;
+    similarListingId?: string;
+    childCount?: number;
+  };
+  MarketJobServiceCategories: {
+    categoryId: string;
+    categoryName?: string;
+    categoryType?: string;
+    parentId?: string;
+    similarListingId?: string;
   };
   MarketListings: {
     categoryId?: string;

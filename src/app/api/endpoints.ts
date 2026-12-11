@@ -79,7 +79,10 @@ export const ENDPOINTS = {
   MARKET: {
     CATEGORIES: '/market/categories',
     PARENT_CATEGORIES: '/market/categories/parents',
-    CHILDREN_CATEGORIES: (categoryId: string) => `/market/categories/${categoryId}/children`,
+    PARENT_CATEGORIES_NOIMAGE: '/market/categories/parents/noimage',
+    CHILDREN_CATEGORIES: (categoryId: string, type?: string | null) => `/market/categories/${categoryId}/children${type ? '?type='+type : ''}`,
+    CHILDREN_CATEGORIES_NOIMAGE: (categoryId: string, type?: string | null) => `/market/categories/${categoryId}/children/noimage${type ? '?type='+type : ''}`,
+    CHILDREN_TYPE_CATEGORIES: (type: string) => `/market/categories/${type}/children/type`,
     CATEGORY: (categoryId: string) => `/market/categories/${categoryId}`,
     CATEGORY_IMAGE: (categoryId: string) => `/market/categories/${categoryId}/image`,
     CATEGORY_IMAGES: '/market/categories/images',

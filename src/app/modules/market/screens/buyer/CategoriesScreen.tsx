@@ -24,9 +24,10 @@ import SearchInput from '../../../../components/form/SearchInput';
 
 import { UserStackParamList } from '../../../../navigation/type';
 
-import CategoryGrid from '../../components/CategoryGrid';
+import CategoryGrid, { CategoryItem } from '../../components/CategoryGrid';
 import { useParentCategories } from '../../hooks';
 import { CategorySkeleton } from '../../../../components/ui/loaders';
+import { Category } from '../../api/market.types';
 
 type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 
@@ -58,6 +59,23 @@ export function CategoriesScreen() {
     // Filtering already happens while typing.
     // This also supports submitting the keyboard search action.
   };
+
+  const handleNav = (category: CategoryItem) => {
+    if (category.type === 'job' || category.type === 'service') {
+      navigation.navigate('MarketJobServiceCategories', {
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryType: category.type,
+      });
+    } else {
+      navigation.navigate('MarketSubCategories', {
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryType: category.type,
+        childCount: category.children?.length
+      });
+    }
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-black pt-12">
@@ -93,7 +111,7 @@ export function CategoriesScreen() {
           className="w-1/2 flex-row items-center justify-center py-3 rounded-lg bg-neutral-800 gap-4"
           onPress={() => {
             navigation.navigate('MarketListings', {})
-           }}
+          }}
         >
           <Text className="text-white text-xl font-medium">
             Trending
@@ -132,7 +150,7 @@ export function CategoriesScreen() {
           </Text>
 
           {isLoading ? (
-            <View className="items-center justify-center pl-4">
+            <View className="flex items-center justify-center">
               <CategorySkeleton count={12} />
             </View>
           ) : isError ? (
@@ -162,11 +180,7 @@ export function CategoriesScreen() {
               imageHeight={120}
               imageWidth={120}
               onPress={(category) => {
-                navigation.navigate('MarketSubCategories', {
-                  categoryId: category.id,
-                  categoryName: category.name,
-                  categoryType: category.type,
-                });
+                handleNav(category)
               }}
               isLoading={isLoading}
             />

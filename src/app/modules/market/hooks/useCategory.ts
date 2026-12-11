@@ -70,33 +70,6 @@ export const useParentCategories = () => {
 
       const categories = response.data.data;
 
-      // if (!categories?.length) {
-      //   return [];
-      // }
-
-      // // 2. Extract category IDs
-      // const categoryIds = categories.map(
-      //   (category: any) => category.id
-      // );
-
-      // // 3. Fetch all category images
-      // const imagesResponse = await MarketApi.categoryImages(categoryIds);
-
-      // const images = imagesResponse.data;
-
-      // // 4. Map images to their respective categories
-      // const imageMap = new Map(
-      //   images.map((item: any) => [
-      //     item.category_id,
-      //     item.image_url,
-      //   ])
-      // );
-
-      // // 5. Return combined categories
-      // return categories.map((category: any) => ({
-      //   ...category,
-      //   image_url: imageMap.get(category.id) ?? null,
-      // }));
       return categories;
     },
 
@@ -118,43 +91,49 @@ export const useParentCategories = () => {
   };
 };
 
-export const useChildrenCategories = (categoryId: string) => {
+export const useParentCategoriesNoImage = () => {
   const query = useQuery({
-    queryKey: ['market-categories', categoryId],
+    queryKey: ['market-categories'],
 
     queryFn: async () => {
       // 1. Fetch categories
-      const response = await MarketApi.childrenCategories(categoryId);
+      const response = await MarketApi.parentCategoriesNoImage();
 
       const categories = response.data.data;
 
-      // if (!categories?.length) {
-      //   return [];
-      // }
+      return categories;
+    },
 
-      // // 2. Extract category IDs
-      // const categoryIds = categories.map(
-      //   (category: any) => category.id
-      // );
+    staleTime: 1000 * 60 * 5,
 
-      // // 3. Fetch all category images
-      // const imagesResponse = await MarketApi.categoryImages(categoryIds);
+    placeholderData: (previousData) => previousData,
+  });
 
-      // const images = imagesResponse.data;
+  return {
+    categories: query.data ?? [],
 
-      // // 4. Map images to their respective categories
-      // const imageMap = new Map(
-      //   images.map((item: any) => [
-      //     item.category_id,
-      //     item.image_url,
-      //   ])
-      // );
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error,
 
-      // // 5. Return combined categories
-      // return categories.map((category: any) => ({
-      //   ...category,
-      //   image_url: imageMap.get(category.id) ?? null,
-      // }));
+    refetch: query.refetch,
+    isRefreshing: query.isRefetching,
+  };
+};
+
+export const useChildrenCategories = (
+  categoryId: string,
+  type?: string,
+) => {
+  const query = useQuery({
+    queryKey: ['market-categories', categoryId, type],
+
+    queryFn: async () => {
+      // 1. Fetch categories
+      const response = await MarketApi.childrenCategories(categoryId, type);
+
+      const categories = response.data.data;
 
       return categories;
     },
@@ -167,13 +146,79 @@ export const useChildrenCategories = (categoryId: string) => {
   return {
     subCategories: query.data ?? [],
 
-    isLoading: query.isLoading,
-    isFetching: query.isFetching,
-    isError: query.isError,
-    error: query.error,
+    isLoading2: query.isLoading,
+    isFetching2: query.isFetching,
+    isError2: query.isError,
+    error2: query.error,
 
-    refetch: query.refetch,
-    isRefreshing: query.isRefetching,
+    refetch2: query.refetch,
+    isRefreshing2: query.isRefetching,
+  };
+};
+
+export const useChildrenCategoriesNoImage = (
+  categoryId: string,
+  type?: string,
+) => {
+  const query = useQuery({
+    queryKey: ['market-categories', categoryId, type],
+
+    queryFn: async () => {
+      // 1. Fetch categories
+      const response = await MarketApi.childrenCategoriesNoImage(categoryId, type);
+
+      const categories = response.data.data;
+
+      return categories;
+    },
+
+    staleTime: 1000 * 60 * 5,
+
+    placeholderData: (previousData) => previousData,
+  });
+
+  return {
+    subCategories: query.data ?? [],
+
+    isLoading2: query.isLoading,
+    isFetching2: query.isFetching,
+    isError2: query.isError,
+    error2: query.error,
+
+    refetch2: query.refetch,
+    isRefreshing2: query.isRefetching,
+  };
+};
+
+export const useChildrenTypeCategories = (type: string, enabled = true) => {
+  const query = useQuery({
+    queryKey: ['market-categories', type],
+    enabled,
+
+    queryFn: async () => {
+      // 1. Fetch categories
+      const response = await MarketApi.childrenTypeCategories(type);
+
+      const categories = response.data.data;
+
+      return categories;
+    },
+
+    staleTime: 1000 * 60 * 5,
+
+    placeholderData: (previousData) => previousData,
+  });
+
+  return {
+    subCategories: query.data ?? [],
+
+    isLoading3: query.isLoading,
+    isFetching3: query.isFetching,
+    isError3: query.isError,
+    error3: query.error,
+
+    refetch3: query.refetch,
+    isRefreshing3: query.isRefetching,
   };
 };
 
@@ -186,6 +231,23 @@ export const useLoadChildrenCategories = () => {
         queryKey: ['market-category-children', categoryId],
         queryFn: async () => {
           const response = await MarketApi.childrenCategories(categoryId);
+          return response.data.data ?? [];
+        },
+        staleTime: 1000 * 60 * 5,
+      }),
+    [queryClient],
+  );
+};
+
+export const useLoadChildrenCategoriesNoImage = () => {
+  const queryClient = useQueryClient();
+
+  return useCallback(
+    (categoryId: string) =>
+      queryClient.fetchQuery({
+        queryKey: ['market-category-children', categoryId],
+        queryFn: async () => {
+          const response = await MarketApi.childrenCategoriesNoImage(categoryId);
           return response.data.data ?? [];
         },
         staleTime: 1000 * 60 * 5,

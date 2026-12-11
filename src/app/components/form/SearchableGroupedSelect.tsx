@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import AppActivityIndicator from '../ui/AppActivityIndicator';
 
 export interface SelectChild<T = string> {
   label: string;
@@ -45,6 +46,7 @@ interface SearchableGroupedSelectProps<T = string> {
 
   disabled?: boolean;
   loading?: boolean;
+  loadingText?: string;
   clearable?: boolean;
   searchable?: boolean;
 
@@ -73,6 +75,7 @@ export function SearchableGroupedSelect<T = string>({
   error,
   disabled = false,
   loading = false,
+  loadingText = 'Loading...',
   clearable = true,
   searchable = true,
   parentClickable = true,
@@ -410,11 +413,9 @@ export function SearchableGroupedSelect<T = string>({
             disabled={option.disabled}
             onPress={() => handleSelect(option, 'child')}
             style={getIndentation(depth)}
-            className={`min-h-11 flex-1 flex-row items-center justify-between gap-3 rounded-lg py-2.5 pr-3 ${
-              isSelected ? 'bg-red-500' : 'bg-black'
-            } ${
-              option.disabled ? 'opacity-70' : ''
-            }`}
+            className={`min-h-11 flex-1 flex-row items-center justify-between gap-3 rounded-lg py-2.5 pr-3 ${isSelected ? 'bg-red-500' : 'bg-black'
+              } ${option.disabled ? 'opacity-70' : ''
+              }`}
           >
             <View className="min-w-0 flex-1">
               <Text
@@ -446,9 +447,8 @@ export function SearchableGroupedSelect<T = string>({
           {canExpand ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${
-                isExpanded ? 'Collapse' : 'Expand'
-              } ${option.label}`}
+              accessibilityLabel={`${isExpanded ? 'Collapse' : 'Expand'
+                } ${option.label}`}
               accessibilityState={{
                 expanded: isExpanded,
               }}
@@ -492,8 +492,8 @@ export function SearchableGroupedSelect<T = string>({
 
         {isExpanded
           ? children.map(child =>
-              renderChildOption(child, depth + 1),
-            )
+            renderChildOption(child, depth + 1),
+          )
           : null}
       </View>
     );
@@ -517,19 +517,16 @@ export function SearchableGroupedSelect<T = string>({
         }}
         disabled={disabled || loading}
         onPress={openDropdown}
-        className={`min-h-12 flex-row items-center justify-between gap-3 rounded-lg border bg-gray ${
-          error ? 'border-red-500' : 'border-white/70'
-        } ${visible ? 'border-primary' : ''} ${
-          disabled || loading ? 'opacity-60' : ''
-        } ${triggerClassName}`}
+        className={`min-h-12 flex-row items-center justify-between gap-3 rounded-lg border bg-gray ${error ? 'border-red-500' : 'border-white/70'
+          } ${visible ? 'border-primary' : ''} ${disabled || loading ? 'opacity-60' : ''
+          } ${triggerClassName}`}
       >
         <Text
           numberOfLines={1}
-          className={`min-w-0 flex-1 ${
-            selectedOption
+          className={`min-w-0 flex-1 ${selectedOption
               ? 'text-white text-md'
               : 'text-white/70 text-sm'
-          }`}
+            }`}
         >
           {selectedOption?.option.label ?? placeholder}
           {required && !selectedValue ? (
@@ -539,9 +536,9 @@ export function SearchableGroupedSelect<T = string>({
 
         <View className="flex-row items-center gap-2">
           {clearable &&
-          selectedOption &&
-          !disabled &&
-          !loading ? (
+            selectedOption &&
+            !disabled &&
+            !loading ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Clear selection"
@@ -653,20 +650,27 @@ export function SearchableGroupedSelect<T = string>({
             {/* Loading and error states */}
             {loading || loadingChildren ? (
               <View className="items-center px-5 py-8">
-                <Text className="text-sm text-gray-400">
+                <AppActivityIndicator
+                  visible={true}
+                  size="small"
+                  color="#EF233C"
+                  message={loadingText}
+                  fullScreen={false}
+                />
+                {/* <Text className="text-sm text-white">
                   Loading subcategories...
-                </Text>
+                </Text> */}
               </View>
             ) : childrenLoadError ? (
               <View className="items-center px-5 py-8">
                 <Text className="mb-3 text-center text-sm text-red-400">
-                  Could not load subcategories.
+                  Could not load items.
                 </Text>
 
                 <Pressable
                   accessibilityRole="button"
                   onPress={loadMissingChildren}
-                  className="rounded-lg border border-white/30 px-4 py-2"
+                  className="rounded-lg border border-white/50 px-4 py-2"
                 >
                   <Text className="text-sm text-white">
                     Try again
@@ -696,11 +700,10 @@ export function SearchableGroupedSelect<T = string>({
 
                   return (
                     <View
-                      className={`px-2 pt-2 ${
-                        index === filteredGroups.length - 1
+                      className={`px-2 pt-2 ${index === filteredGroups.length - 1
                           ? 'pb-2'
                           : ''
-                      }`}
+                        }`}
                     >
                       {/* Parent group */}
                       <Pressable
@@ -718,15 +721,13 @@ export function SearchableGroupedSelect<T = string>({
                         onPress={() =>
                           handleSelect(group, 'parent')
                         }
-                        className={`min-h-11 flex-row items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${
-                          isSelected
+                        className={`min-h-11 flex-row items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${isSelected
                             ? 'bg-red-500'
                             : 'bg-gray-850'
-                        } ${
-                          group.disabled || !parentClickable
+                          } ${group.disabled || !parentClickable
                             ? 'opacity-70'
                             : ''
-                        }`}
+                          }`}
                       >
                         <View className="min-w-0 flex-1">
                           <Text
@@ -772,9 +773,8 @@ export function SearchableGroupedSelect<T = string>({
       {error || helperText ? (
         <Text
           accessibilityRole={error ? 'alert' : undefined}
-          className={`mt-1.5 text-xs ${
-            error ? 'text-red-500' : 'text-gray-500'
-          }`}
+          className={`mt-1.5 text-xs ${error ? 'text-red-500' : 'text-gray-500'
+            }`}
         >
           {error || helperText}
         </Text>

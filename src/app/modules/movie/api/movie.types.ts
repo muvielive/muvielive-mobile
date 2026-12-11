@@ -69,7 +69,8 @@ export interface Movie {
   title: string;
   slug: string;
   description: string;
-
+  poster: string;
+  rental_price: string;
   price: string;
   currency: string;
 
@@ -78,6 +79,9 @@ export interface Movie {
   extension_hours: number;
 
   status: string;
+
+  poster_url: string;
+  thumbnail_url: string;
 
   details: MovieDetails;
   crews: MovieCrew[];

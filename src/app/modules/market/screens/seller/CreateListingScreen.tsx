@@ -16,7 +16,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import Speaker from '../../../../../../assets/icons/speaker.png';
-import Map from '../../../../../../assets/icons/map-location.png';
+import MapLocation from '../../../../../../assets/icons/map-location.png';
 import DoorOpen from '../../../../../../assets/icons/door-open.png';
 import DoorClosed from '../../../../../../assets/icons/door-closed.png';
 import Avatar from '../../../../../../assets/icons/profile-avatar.jpg';
@@ -28,7 +28,9 @@ import { UserStackParamList } from '../../../../navigation/type';
 import {
     useCreateListing,
     useLoadChildrenCategories,
+    useLoadChildrenCategoriesNoImage,
     useParentCategories,
+    useParentCategoriesNoImage,
     useUploadListingMedias,
 } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,7 +38,7 @@ import { useAuthStore } from '../../../auth/store/auth.store';
 import { useUserImage } from '../../../user/hooks';
 import { capWords, getApiErrorMessage2 } from '../../../../lib/utils';
 import FloatingInput from '../../../../components/form/FloatingInput';
-import SelectDropdown from '../../../../components/form/SelectDropdown';
+import BottomSelectDropdown from '../../../../components/form/BottomSelectDropdown';
 import {
     SearchableGroupedSelect,
     type SelectChild,
@@ -51,7 +53,10 @@ import { useListingMedia } from '../../hooks/useListingMedia';
 import Modal from '../../../../components/ui/Modal';
 import GradientButton from '../../../../components/ui/GradientButton';
 import Alert from '../../../../components/ui/Alert';
-import { conditions, currencies } from '../../../../lib/constants';
+import { currencies } from '../../../../lib/constants';
+import PreviousWorkExperience, {
+    WorkExperience,
+} from '../../components/PreviousWorkExperience';
 
 type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 
@@ -65,6 +70,7 @@ const mapCategoryOption = (category: Category): SelectChild<string> => ({
 });
 
 type Delivery = "meetup" | "pick-up" | "drop-off";
+type CategoryFieldValue = string | string[] | boolean;
 
 export function CreateListingScreen({
     route,
@@ -77,17 +83,21 @@ export function CreateListingScreen({
     const userAvatar = useUserImage('avatar');
     const [title, setTitle] = useState('');
     const [price, setPrice] = useState('');
-    const [qty, setQty] = useState('');
     const [currency, setCurrency] = useState('');
     const [brand, setBrand] = useState('');
+    const [model, setModel] = useState('');
     const [condition, setCondition] = useState('');
     const [availability, setAvailability] = useState('');
     const [catId, setCatId] = useState(categoryId ?? '');
+    const [hasBrand, setHasBrand] = useState(false);
+    const [loadedCategories, setLoadedCategories] = useState<Category[]>([]);
+    const [categoryFieldValues, setCategoryFieldValues] = useState<Record<string, CategoryFieldValue>>({});
     const [description, setDescription] = useState('');
     const [location, setLocation] = useState(user?.office_address ?? '')
     const [adsIsEnabled, setAdIsEnabled] = useState(false);
     const [offerDelivery, setOfferDelivery] = useState(false);
     const [delivery, setDelivery] = useState('');
+    const [experiences, setExperiences] = useState<WorkExperience[]>([]);
     const [visible, setVisible] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [openConfirm, setOpenConfirm] = useState(false);
@@ -101,8 +111,8 @@ export function CreateListingScreen({
         categories,
         isLoading,
         isError,
-    } = useParentCategories();
-    const loadChildrenCategories = useLoadChildrenCategories();
+    } = useParentCategoriesNoImage();
+    const loadChildrenCategories = useLoadChildrenCategoriesNoImage();
 
     const {
         media: selectedMedia,
@@ -120,10 +130,73 @@ export function CreateListingScreen({
             categories.map((category) => ({
                 label: category.name,
                 value: category.id,
+                hasBrand: category.has_brand,
                 options: (category.children ?? []).map(mapCategoryOption),
             })),
         [categories],
     );
+
+    const categoryById = useMemo(() => {
+        const categoryMap = new Map<string, Category>();
+        const addCategory = (category: Category) => {
+            categoryMap.set(category.id, category);
+            category.children?.forEach(addCategory);
+        };
+
+        categories.forEach(addCategory);
+        loadedCategories.forEach(addCategory);
+        return categoryMap;
+    }, [categories, loadedCategories]);
+    const selectedCategory = categoryById.get(catId);
+    const categoryConditions = (selectedCategory?.conditions ?? [])
+        .filter(categoryCondition => categoryCondition.is_active)
+        .map(categoryCondition => ({
+            label: categoryCondition.name,
+            value: categoryCondition.slug,
+        }));
+    const categoryFields = (selectedCategory?.fields ?? [])
+        .filter(categoryField => categoryField.is_active && categoryField.field.is_active);
+
+    const updateCategoryFieldValue = (fieldId: string, value: CategoryFieldValue) => {
+        setCategoryFieldValues(current => ({
+            ...current,
+            [fieldId]: value,
+        }));
+    };
+
+    const toggleCategoryFieldOption = (
+        fieldId: string,
+        optionValue: string,
+        multiple: boolean,
+    ) => {
+        setCategoryFieldValues(current => {
+            const currentValue = current[fieldId];
+            if (!multiple) {
+                return {
+                    ...current,
+                    [fieldId]: currentValue === optionValue ? '' : optionValue,
+                };
+            }
+
+            const selectedValues = Array.isArray(currentValue) ? currentValue : [];
+            return {
+                ...current,
+                [fieldId]: selectedValues.includes(optionValue)
+                    ? selectedValues.filter(value => value !== optionValue)
+                    : [...selectedValues, optionValue],
+            };
+        });
+    };
+
+    const loadCategoryOptions = async (option: SelectChild<string>) => {
+        const children = await loadChildrenCategories(String(option.value));
+        setLoadedCategories(current => {
+            const categoriesById = new Map(current.map(category => [category.id, category]));
+            children.forEach(category => categoriesById.set(category.id, category));
+            return Array.from(categoriesById.values());
+        });
+        return children.map(mapCategoryOption);
+    };
 
     const handleDeliveryOffer = (offer: boolean) => {
         setOfferDelivery(offer);
@@ -134,15 +207,6 @@ export function CreateListingScreen({
     }
 
     const avatarUri = userAvatar.uri;
-    // const conditions = [
-    //     { label: "New", value: "new" },
-    //     { label: "Used", value: "used" },
-    //     { label: "UK-Used", value: "uk-used" },
-    //     { label: "Neatly-Used", value: "neatly-used" },
-    //     { label: "Refurbished", value: "refurbished" },
-    //     { label: "Used-With Defect", value: "used-with-defect" },
-    //     { label: "Scrap & Parts", value: "scrap" },
-    // ];
 
     const availabilities = [
         { label: "List as Described", value: "As Described" },
@@ -156,7 +220,7 @@ export function CreateListingScreen({
             label: "Public Meetup",
             value: "meetup",
             description: "Meet at a public location",
-            image: Map
+            image: MapLocation
         },
         {
             label: "Door Pick-up",
@@ -177,9 +241,24 @@ export function CreateListingScreen({
         title.trim().length > 0 &&
         Number.isFinite(priceValue) &&
         priceValue > 0 &&
-        Number(qty) > 0 &&
         catId.length > 0 &&
-        condition.length > 0 &&
+        (categoryConditions.length === 0 || condition.length > 0) &&
+        categoryFields.every(
+            ({ field, field_id }) => {
+                if (!field.is_required) {
+                    return true;
+                }
+
+                const value = categoryFieldValues[field_id];
+                if (Array.isArray(value)) {
+                    return value.length > 0;
+                }
+                if (typeof value === 'boolean') {
+                    return value;
+                }
+                return !!value?.trim();
+            },
+        ) &&
         description.trim().length > 0 &&
         location.trim().length > 0;
 
@@ -200,12 +279,25 @@ export function CreateListingScreen({
         setSubmittingStatus(listingStatus);
 
         try {
+            const dynamicFieldValues = categoryFields.reduce<Record<string, CategoryFieldValue>>(
+                (values, categoryField) => {
+                    const value = categoryFieldValues[categoryField.field_id];
+                    if (
+                        (typeof value === 'string' && value.trim()) ||
+                        (Array.isArray(value) && value.length > 0) ||
+                        typeof value === 'boolean'
+                    ) {
+                        values[categoryField.field.key] = value;
+                    }
+                    return values;
+                },
+                {},
+            );
             const listing = await createListing.mutateAsync({
                 category_id: catId,
                 name: title.trim(),
                 price_from: priceValue,
                 price_to: priceValue,
-                qty: Number(qty),
                 currency: currency,
                 brand: brand.trim(),
                 location: location.trim(),
@@ -217,6 +309,7 @@ export function CreateListingScreen({
                 run_auto_ads: adsIsEnabled,
                 offer_delivery: offerDelivery,
                 delivery: offerDelivery ? delivery : null,
+                ...dynamicFieldValues,
 
             });
 
@@ -358,115 +451,293 @@ export function CreateListingScreen({
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
                                     inputClassName='px-4 text-base text-white'
                                 />
-                                <FloatingInput
-                                    label="Brand"
-                                    required={false}
-                                    value={brand}
-                                    onChangeText={setBrand}
-                                    containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='px-4 text-base text-white'
-                                />
-                                {/* <View className="flex-row items-center justify-between gap-2 mr-2"> */}
-                                <FloatingInput
-                                    label="Price"
-                                    required={true}
-                                    value={price}
-                                    onChangeText={setPrice}
-                                    containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='px-4 text-base text-white'
-                                />
-                                <SelectDropdown
-                                    placeholder="Currency"
-                                    modalTitle="Select currency"
-                                    options={currencies}
-                                    value={currency}
-                                    onChange={(selectedCurrency) => {
-                                        setCurrency(selectedCurrency);
-                                    }}
-                                    searchable={false}
-                                    containerClass="w-full"
-                                    triggerClass="bg-gray p-3.5"
-                                    showFooter={false}
-                                />
-                                <FloatingInput
-                                    label="Quantity"
-                                    required={true}
-                                    value={String(qty)}
-                                    onChangeText={setQty}
-                                    containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='px-4 text-base text-white'
-                                />
-                                {/* </View> */}
-                               
                                 <SearchableGroupedSelect
                                     groups={categoryOptions}
                                     value={catId}
-                                    onChange={(value) => {
+                                    onChange={value => {
                                         setCatId(value ?? '');
+                                        setHasBrand(value ? categoryById.get(value)?.has_brand ?? false : false);
+                                        setCondition('');
+                                        setCategoryFieldValues({});
                                     }}
                                     placeholder="Category"
                                     searchPlaceholder="Search categories..."
                                     required={true}
                                     triggerClassName="p-3.5"
-                                    loadGroupOptions={async option =>
-                                        (await loadChildrenCategories(
-                                            String(option.value),
-                                        )).map(mapCategoryOption)
-                                    }
+                                    loadGroupOptions={loadCategoryOptions}
                                     parentClickable={false}
+                                    loadingText="Loading categories..."
                                 />
-                                <SelectDropdown
-                                    placeholder="Condition"
-                                    modalTitle="Select condition"
-                                    required={true}
-                                    options={conditions}
-                                    value={condition}
-                                    onChange={(selectedCondition) => {
-                                        setCondition(selectedCondition);
-                                    }}
-                                    searchable={false}
-                                    containerClass="w-full"
-                                    triggerClass="bg-gray p-3.5"
-                                    showFooter={false}
-                                />
+
+                                {hasBrand &&
+                                    <>
+                                        <FloatingInput
+                                            label="Brand"
+                                            required
+                                            value={brand}
+                                            onChangeText={setBrand}
+                                            containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
+                                            inputClassName='px-4 text-base text-white'
+                                        />
+                                        <FloatingInput
+                                            label="Model"
+                                            required
+                                            value={model}
+                                            onChangeText={setModel}
+                                            containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
+                                            inputClassName='px-4 text-base text-white'
+                                        />
+                                    </>
+                                }
+
+                                {categoryFields.map(categoryField => {
+                                    const field = categoryField.field;
+                                    const fieldId = categoryField.field_id;
+                                    const value = categoryFieldValues[fieldId];
+                                    const fieldType = field.type.toLowerCase();
+                                    const options = (field.options ?? [])
+                                        .filter(option => option.is_active)
+                                        .map(option => ({
+                                            label: option.label,
+                                            value: option.value,
+                                        }));
+
+                                    if (
+                                        (fieldType === 'checkbox' && (field.options?.length ?? 0) > 0)
+                                    ) {
+                                        const selectedValues = Array.isArray(value)
+                                            ? value
+                                            : typeof value === 'string' && value
+                                                ? [value]
+                                                : [];
+                                        return (
+                                            <View key={categoryField.id} className="gap-2">
+                                                <Text className="text-sm font-semibold text-white">
+                                                    {field.name}
+                                                    {field.is_required && <Text className="text-red-500"> *</Text>}
+                                                </Text>
+                                                {options.map(option => {
+                                                    const selected = selectedValues.includes(option.value);
+                                                    return (
+                                                        <Pressable
+                                                            key={option.value}
+                                                            accessibilityRole="checkbox"
+                                                            accessibilityLabel={option.label}
+                                                            accessibilityState={{ checked: selected }}
+                                                            onPress={() =>
+                                                                toggleCategoryFieldOption(
+                                                                    fieldId,
+                                                                    option.value,
+                                                                    field.is_multiple,
+                                                                )
+                                                            }
+                                                            className="flex-row items-center gap-3 py-2"
+                                                        >
+                                                            <Ionicons
+                                                                name={selected ? 'checkbox' : 'square-outline'}
+                                                                size={22}
+                                                                color={selected ? '#EF233C' : '#FFFFFF'}
+                                                            />
+                                                            <Text className="text-white">{option.label}</Text>
+                                                        </Pressable>
+                                                    );
+                                                })}
+                                                {options.length === 0 && (
+                                                    <Text className="text-sm text-white/50">
+                                                        No options available
+                                                    </Text>
+                                                )}
+                                            </View>
+                                        );
+                                    }
+
+                                    if (fieldType === 'checkbox') {
+                                        return (
+                                            <Pressable
+                                                key={categoryField.id}
+                                                accessibilityRole="checkbox"
+                                                accessibilityLabel={field.name}
+                                                accessibilityState={{ checked: value === true }}
+                                                onPress={() =>
+                                                    updateCategoryFieldValue(fieldId, value !== true)
+                                                }
+                                                className="flex-row items-center gap-3 rounded-xl bg-gray p-4"
+                                            >
+                                                <Ionicons
+                                                    name={value === true ? 'checkbox' : 'square-outline'}
+                                                    size={22}
+                                                    color={value === true ? '#EF233C' : '#FFFFFF'}
+                                                />
+                                                <Text className="flex-1 text-white">
+                                                    {field.name}
+                                                    {field.is_required && <Text className="text-red-500"> *</Text>}
+                                                </Text>
+                                            </Pressable>
+                                        );
+                                    }
+
+                                    if (fieldType === 'boolean' || fieldType === 'toggle') {
+                                        return (
+                                            <View
+                                                key={categoryField.id}
+                                                className="flex-row items-center justify-between rounded-xl bg-gray p-4"
+                                            >
+                                                <Text className="flex-1 text-white">
+                                                    {field.name}
+                                                    {field.is_required && <Text className="text-red-500"> *</Text>}
+                                                </Text>
+                                                <Toggle
+                                                    value={value === true}
+                                                    onValueChange={checked => updateCategoryFieldValue(fieldId, checked)}
+                                                    size="sm"
+                                                />
+                                            </View>
+                                        );
+                                    }
+
+                                    if (fieldType === 'select') {
+                                        if (field.is_multiple) {
+                                            return (
+                                                <BottomSelectDropdown
+                                                    key={categoryField.id}
+                                                    placeholder={field.name}
+                                                    modalTitle={`Select ${field.name}`}
+                                                    required={field.is_required}
+                                                    disabled={options.length === 0}
+                                                    options={options}
+                                                    value={Array.isArray(value) ? value : []}
+                                                    onChange={selectedValues =>
+                                                        updateCategoryFieldValue(fieldId, selectedValues)
+                                                    }
+                                                    searchable={options.length > 6}
+                                                    emptyMessage="No options available"
+                                                    containerClass="w-full"
+                                                    triggerClass="bg-gray p-3.5"
+                                                    multiple
+                                                />
+                                            );
+                                        }
+
+                                        return (
+                                            <BottomSelectDropdown
+                                                key={categoryField.id}
+                                                placeholder={field.name}
+                                                modalTitle={`Select ${field.name}`}
+                                                required={field.is_required}
+                                                disabled={options.length === 0}
+                                                options={options}
+                                                value={typeof value === 'string' ? value : ''}
+                                                onChange={selectedValue =>
+                                                    updateCategoryFieldValue(fieldId, selectedValue)
+                                                }
+                                                searchable={options.length > 6}
+                                                emptyMessage="No options available"
+                                                containerClass="w-full"
+                                                triggerClass="bg-gray p-3.5"
+                                                showFooter={false}
+                                            />
+                                        );
+                                    }
+
+                                    if (fieldType === 'radio') {
+                                        return (
+                                            <RadioInput
+                                                key={categoryField.id}
+                                                label={field.name}
+                                                required={field.is_required}
+                                                value={typeof value === 'string' ? value : null}
+                                                options={options}
+                                                onChange={selectedValue =>
+                                                    updateCategoryFieldValue(fieldId, selectedValue)
+                                                }
+                                                labelClass="text-base font-semibold text-white"
+                                            />
+                                        );
+                                    }
+
+                                    if (fieldType === 'textarea') {
+                                        return (
+                                            <FloatingTextarea
+                                                key={categoryField.id}
+                                                label={field.name}
+                                                required={field.is_required}
+                                                value={typeof value === 'string' ? value : ''}
+                                                onChangeText={text => updateCategoryFieldValue(fieldId, text)}
+                                                containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
+                                                inputClassName="p-4 text-base text-white"
+                                            />
+                                        );
+                                    }
+
+                                    return (
+                                        <>
+                                            <FloatingInput
+                                                key={categoryField.id}
+                                                label={field.name}
+                                                placeholder={field.placeholder}
+                                                required={field.is_required}
+                                                keyboardType={fieldType === 'number' ? 'decimal-pad' : fieldType === 'numeric' ? 'numeric' : 'default'}
+                                                value={typeof value === 'string' ? value : ''}
+                                                onChangeText={text => updateCategoryFieldValue(fieldId, text)}
+                                                containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
+                                                inputClassName='px-4 text-base text-white'
+                                            />
+                                            {field.is_money && (
+                                                < BottomSelectDropdown
+                                                    placeholder="Currency"
+                                                    modalTitle="Select currency"
+                                                    options={currencies}
+                                                    value={currency}
+                                                    onChange={(selectedCurrency) => {
+                                                        setCurrency(selectedCurrency);
+                                                    }}
+                                                    searchable={false}
+                                                    containerClass="w-full"
+                                                    triggerClass="bg-gray p-3.5"
+                                                    showFooter={false}
+                                                />
+                                            )}
+                                        </>
+                                    );
+                                })}
+                                {catId && categoryConditions.length > 0 &&
+                                    <BottomSelectDropdown
+                                        placeholder="Condition"
+                                        modalTitle="Select condition"
+                                        required={true}
+                                        disabled={!catId || categoryConditions.length === 0}
+                                        options={categoryConditions}
+                                        value={condition}
+                                        onChange={(selectedCondition) => {
+                                            setCondition(selectedCondition);
+                                        }}
+                                        searchable={false}
+                                        containerClass="w-full"
+                                        triggerClass="bg-gray p-3.5"
+                                        showFooter={false}
+                                    />
+                                }
+                                {catId && selectedCategory?.type === 'cv' &&
+                                    <PreviousWorkExperience
+                                        value={experiences}
+                                        onChange={setExperiences}
+                                        maxItems={10}
+                                    />
+                                }
                                 <View className="">
-                                <FloatingTextarea
-                                    label="Description"
-                                    required={true}
-                                    value={description}
-                                    onChangeText={setDescription}
-                                    containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='p-4 text-base text-white'
-                                />
-                                <Text className="text-white text-sm">
-                                    Please provide a detailed description to make your Ads 
-                                    more attractive to buyers
-                                </Text>
+                                    <FloatingTextarea
+                                        label="Description"
+                                        required={true}
+                                        value={description}
+                                        onChangeText={setDescription}
+                                        containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
+                                        inputClassName='p-4 text-base text-white'
+                                    />
+                                    <Text className="text-white text-sm">
+                                        Please provide a detailed description to make your Ads
+                                        more attractive to buyers
+                                    </Text>
                                 </View>
-                                <FloatingInput
-                                    label="Location"
-                                    required={true}
-                                    value={location ?? ''}
-                                    onChangeText={setLocation}
-                                    containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                    inputClassName='px-4 text-base text-white'
-                                />
-
-                                <SelectDropdown
-                                    placeholder="Availability"
-                                    modalTitle="Select availability"
-                                    options={availabilities}
-                                    value={availability}
-                                    onChange={(selectedAvailability) => {
-                                        setAvailability(selectedAvailability);
-                                    }}
-                                    searchable={false}
-                                    containerClass="w-full"
-                                    triggerClass="bg-gray p-3.5"
-                                    showFooter={false}
-                                    modalPosition="auto"
-                                />
-
                                 <View className="bg-gray rounded-xl mt-2 p-4 gap-3">
                                     <View className="flex-row items-center justify-between">
                                         <View className="flex-row items-center justify-start gap-2">
@@ -492,44 +763,46 @@ export function CreateListingScreen({
                                         every buyer quickly is the key to closing sales.
                                     </Text>
                                 </View>
-                                <View className="rounded-xl mt-2 p-4 gap-4">
-                                    <View className="flex-row items-center justify-between">
-                                        <Text className="text-white text-lg font-bold">
-                                            Offer Delivery
-                                        </Text>
+                                {catId && selectedCategory?.type !== 'job' &&
+                                    <View className="rounded-xl mt-2 p-4 gap-4">
+                                        <View className="flex-row items-center justify-between">
+                                            <Text className="text-white text-lg font-bold">
+                                                Offer Delivery
+                                            </Text>
 
-                                        <Toggle
-                                            value={offerDelivery}
-                                            onValueChange={(offer) => {
-                                                handleDeliveryOffer(offer);
-                                            }}
-                                            size="md"
-                                        />
+                                            <Toggle
+                                                value={offerDelivery}
+                                                onValueChange={(offer) => {
+                                                    handleDeliveryOffer(offer);
+                                                }}
+                                                size="md"
+                                            />
 
-                                    </View>
-                                    {offerDelivery &&
-                                        <View className="gap-4">
-                                            <View className="gap-2">
-                                                <Text className="text-white">Meet Preferences</Text>
-                                                <Text className="text-white">
-                                                    Sell faster with Muvie Live marketplace auto free ads, whether you are listing
-                                                    everyday items, trending electronics or exclusive gear, getting your product in front of
-                                                    every buyer quickly is the key to closing sales.
-                                                </Text>
-                                            </View>
-                                            <View className="gap-2">
-                                                <RadioInput
-                                                    value={delivery}
-                                                    options={deliveryOptions}
-                                                    onChange={setDelivery}
-                                                    circlePosition="right"
-                                                    labelClass="text-white text-xl font-bold"
-                                                    descClass="text-white/50"
-                                                />
-                                            </View>
                                         </View>
-                                    }
-                                </View>
+                                        {offerDelivery &&
+                                            <View className="gap-4">
+                                                <View className="gap-2">
+                                                    <Text className="text-white">Meet Preferences</Text>
+                                                    <Text className="text-white">
+                                                        Sell faster with Muvie Live marketplace auto free ads, whether you are listing
+                                                        everyday items, trending electronics or exclusive gear, getting your product in front of
+                                                        every buyer quickly is the key to closing sales.
+                                                    </Text>
+                                                </View>
+                                                <View className="gap-2">
+                                                    <RadioInput
+                                                        value={delivery}
+                                                        options={deliveryOptions}
+                                                        onChange={setDelivery}
+                                                        circlePosition="right"
+                                                        labelClass="text-white text-xl font-bold"
+                                                        descClass="text-white/50"
+                                                    />
+                                                </View>
+                                            </View>
+                                        }
+                                    </View>
+                                }
                                 <View className="gap-2 mt-3">
                                     <Text className="text-white">
                                         <Text className="text-primary">Muvie Live Marketplace</Text> items are public and can be

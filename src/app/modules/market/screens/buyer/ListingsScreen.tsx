@@ -23,6 +23,7 @@ import {
 
 import FavoritePlus from '../../../../../../assets/icons/favorite-plus.png';
 import Box from '../../../../../../assets/icons/box-tag.png';
+import Filter from '../../../../../../assets/icons/filter.png';
 
 import BottomTab from '../../../../components/ui/BottomTab';
 import { ScreenTopCenter } from '../../../../components/ui/ScreenTopCenter';
@@ -35,6 +36,9 @@ import ListingGrid from '../../components/ListingGrid';
 import { useListings, useSimilarListings } from '../../hooks';
 import Pagination from '../../../../components/ui/Pagination';
 import GradientButton from '../../../../components/ui/GradientButton';
+import { GlobalScrollView } from '../../../../components/utils/GlobalScrollView';
+import ListingFilters, { FilterDefinition, FilterValues } from '../../components/ListingFilters';
+import { brands, models } from '../../../../lib/constants';
 
 type HomeNavigationProp =
   NativeStackNavigationProp<UserStackParamList>;
@@ -46,7 +50,7 @@ export function ListingsScreen({
   route,
 }: NativeStackScreenProps<UserStackParamList, 'MarketListings'>) {
 
-  const { categoryId, similarListingId } = route.params;
+  const { categoryId, categoryName, similarListingId } = route.params;
 
   const navigation = useNavigation<HomeNavigationProp>();
 
@@ -59,6 +63,8 @@ export function ListingsScreen({
   const [draftListingType, setDraftListingType] = useState('');
   const [listingId, setListingId] = useState(similarListingId);
   const [page, setPage] = useState(1);
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<FilterValues>({});
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -94,25 +100,65 @@ export function ListingsScreen({
     setDebouncedSearch(search.trim());
   };
 
-
-  const handleOpenFilters = () => {
-    setDraftListingType(listingType);
-    setShowFilters(!showFilters);
-  };
-
-  const handleApplyFilters = () => {
-    setListingType(draftListingType.trim());
-    setPage(1);
-    setShowFilters(false);
-  };
-
-  const handleClearFilters = () => {
-    setDraftListingType('');
-    setListingType('');
-    setPage(1);
-    setShowFilters(false);
-    setListingId('');
-  };
+  const filters: FilterDefinition[] = [
+    {
+      key: 'price',
+      label: 'Price',
+      type: 'price',
+      currency: '₦',
+      suggestions: [
+        10000,
+        25000,
+        50000,
+        100000,
+        150000,
+        200000,
+        300000,
+        500000,
+        1000000,
+        // 3000000,
+      ],
+    },
+    {
+      key: 'brand',
+      label: 'Brand',
+      type: 'options',
+      selectionMode: 'multiple',
+      options: brands,
+    },
+    {
+      key: 'model',
+      label: 'Model',
+      type: 'options',
+      selectionMode: 'multiple',
+      options: models,
+    },
+    {
+      key: 'condition',
+      label: 'Condition',
+      type: 'options',
+      selectionMode: 'single',
+      options: [
+        { label: 'Brand New', value: 'brand_new', count: 354 },
+        { label: 'Used', value: 'used', count: 718 },
+        { label: 'Refurbished', value: 'refurbished', count: 15 },
+      ],
+    },
+    {
+      key: 'location',
+      label: 'Location',
+      type: 'location',
+      options: [
+        { label: 'Lagos', value: 'lagos' },
+        { label: 'Abuja', value: 'abuja' },
+        { label: 'Ibadan', value: 'ibadan' },
+      ],
+      onUseCurrentLocation: async () => {
+        // Connect your location service here.
+        return 'current_location';
+      },
+    },
+  ];
 
   const handleNextPage = () => {
     if (page < pagination.pages && !isFetching) {
@@ -166,156 +212,86 @@ export function ListingsScreen({
         </TouchableOpacity>
 
       </View>
-
-      <ScrollView
+      <GlobalScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={handleRefresh}
-            tintColor="#EF233C"
-            colors={['#EF233C']}
-            progressBackgroundColor="#222"
-          />
-        }
       >
-
         <View className="flex-1 bg-black px-2 mb-32">
 
           {/* Category Title and Filter */}
           <View className="flex-row items-center justify-between mb-4 gap-2">
             <View className="w-1/2 flex self-center items-center justify-center">
-              <GradientButton
-                title={isRefetching ? 'Refreshing...' : 'Trending'}
-                onPress={() => {
-                  setListingId('');
-                  refetch();
-                }}
-                disabled={isFetching}
-                image={Box}
-                iconPosition="right"
-                className="w-full rounded-lg"
-                textClassName="text-xl"
-                size="sm"
-              />
-            </View>
-
-            <TouchableOpacity
-              className={`w-1/2 flex-row items-center justify-center py-2 rounded-lg gap-4 ${showFilters || listingType
-                ? 'bg-red-600'
-                : 'bg-neutral-800'
-                }`}
-              onPress={handleOpenFilters}
-              activeOpacity={0.8}
-            >
-              <Text className="text-white text-xl font-bold">
-                Saved
-              </Text>
-
-              <Image
-                source={FavoritePlus}
-                className="h-6 w-6"
-                resizeMode="contain"
-              />
-
-            </TouchableOpacity>
-
-          </View>
-
-          {/* Filter Panel */}
-          {showFilters && (
-            <View className="bg-neutral-900 rounded-xl p-4 mx-2 mb-5">
-
-              <View className="flex-row items-center justify-between mb-4">
-
-                <Text className="text-white text-lg font-semibold">
-                  Filter Listings
+              {categoryId ?
+                <Text className="text-white text-xl font-bold">
+                  {categoryName}
                 </Text>
-
-                <TouchableOpacity
-                  onPress={() => setShowFilters(false)}
-                >
-                  <Ionicons
-                    name="close"
-                    size={24}
-                    color="#fff"
+                :
+                filterVisible ?
+                  <TouchableOpacity
+                    className="w-full flex-row items-center justify-center py-2 rounded-lg gap-4 bg-neutral-800"
+                    onPress={() => {
+                      setListingId('');
+                      refetch();
+                      setFilterVisible(false)
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <Image
+                      source={Filter}
+                      className="h-6 w-6"
+                      resizeMode="contain"
+                    />
+                    <Text className="text-white text-xl font-bold">
+                      Trending
+                    </Text>
+                  </TouchableOpacity>
+                  :
+                  <GradientButton
+                    title={isRefetching ? 'Refreshing...' : 'Trending'}
+                    onPress={() => {
+                      setListingId('');
+                      refetch();
+                    }}
+                    disabled={isFetching}
+                    image={Box}
+                    iconPosition="left"
+                    className="w-full rounded-lg"
+                    textClassName="text-xl"
+                    size="sm"
                   />
-                </TouchableOpacity>
-
-              </View>
-
-              {/* Listing Type */}
-              <Text className="text-neutral-300 text-sm mb-2">
-                Listing Type
-              </Text>
-
-              <TextInput
-                value={draftListingType}
-                onChangeText={setDraftListingType}
-                placeholder="Enter listing type..."
-                placeholderTextColor="#737373"
-                autoCapitalize="none"
-                className="bg-neutral-800 text-white rounded-lg px-4 py-3 border border-neutral-700"
-              />
-
-              <Text className="text-neutral-500 text-xs mt-2">
-                Enter the listing type supported by your backend.
-              </Text>
-
-              {/* Filter Actions */}
-              <View className="flex-row gap-3 mt-5">
-
-                <TouchableOpacity
-                  onPress={handleClearFilters}
-                  className="flex-1 border border-neutral-600 rounded-lg py-3 items-center"
-                >
-                  <Text className="text-white font-medium">
-                    Clear
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={handleApplyFilters}
-                  className="flex-1 bg-red-600 rounded-lg py-3 items-center"
-                >
-                  <Text className="text-white font-semibold">
-                    Apply Filters
-                  </Text>
-                </TouchableOpacity>
-
-              </View>
-
+              }
             </View>
-          )}
-
-          {/* Active Filter */}
-          {!!listingType && (
-            <View className="flex-row items-center px-4 mb-4">
-
-              <View className="flex-row items-center bg-red-600/20 rounded-full px-3 py-2 gap-2">
-
-                <Text className="text-red-500 text-sm">
-                  {listingType}
-                </Text>
-
-                <TouchableOpacity
+            {filterVisible ?
+              <View className="w-1/2 flex self-center items-center justify-center">
+                <GradientButton
+                  title="Filter"
                   onPress={() => {
-                    setListingType('');
-                    setDraftListingType('');
+                    setFilterVisible(true)
                   }}
-                >
-                  <Ionicons
-                    name="close-circle"
-                    size={17}
-                    color="#EF233C"
-                  />
-                </TouchableOpacity>
-
+                  image={Filter}
+                  iconPosition="left"
+                  className="w-full rounded-lg"
+                  textClassName="text-xl"
+                  size="sm"
+                />
               </View>
-
-            </View>
-          )}
+              :
+              <TouchableOpacity
+                className="w-1/2 flex-row items-center justify-center py-2 rounded-lg gap-4 bg-neutral-800"
+                onPress={() => setFilterVisible(true)}
+                activeOpacity={0.8}
+              >
+                <Image
+                  source={Filter}
+                  className="h-6 w-6"
+                  resizeMode="contain"
+                />
+                <Text className="text-white text-xl font-bold">
+                  Filter
+                </Text>
+              </TouchableOpacity>
+            }
+          </View>
 
           {/* Loading */}
           {isLoading ? (
@@ -385,7 +361,7 @@ export function ListingsScreen({
                 onPress={() => {
                   setSearch('');
                   setDebouncedSearch('');
-                  handleClearFilters();
+                  setFilterVisible(false);
                 }}
                 className={`mt-5 ${isRefetching ? 'opacity-0.5' : ''}`}
                 disabled={isRefetching}
@@ -439,9 +415,22 @@ export function ListingsScreen({
           )}
 
         </View>
+      </GlobalScrollView>
 
-      </ScrollView>
+      <ListingFilters
+        visible={filterVisible}
+        onClose={() => setFilterVisible(false)}
+        filters={filters}
+        value={appliedFilters}
+        onApply={filters => {
+          setAppliedFilters(filters);
 
+          // Refetch listings using React Query.
+        }}
+        onReset={() => {
+          setAppliedFilters({});
+        }}
+      />
       <BottomTab activeTab="market" />
 
     </SafeAreaView>

@@ -48,6 +48,7 @@ export interface User {
   member_id: string;
   phone: string;
   avatar: string;
+  avatar_url: string;
   gender: string;
   dob: string;
   who_can_see_dob: string;
@@ -98,6 +99,7 @@ export interface UserImageResponse {
   data?: {
     id?: string;
     avatar?: string;
+    avatar_url?: string;
     is_active: boolean;
   };
 }

@@ -1,15 +1,22 @@
+
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { QueryProvider } from './QueryProvider';
 
+interface AppProviderProps {
+  children: React.ReactNode;
+  onNavigationReady?: () => void;
+}
+
 export function AppProvider({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+  onNavigationReady,
+}: AppProviderProps) {
   return (
     <QueryProvider>
-      <NavigationContainer>
+      <NavigationContainer
+        onReady={onNavigationReady}
+      >
         {children}
       </NavigationContainer>
     </QueryProvider>

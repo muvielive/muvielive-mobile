@@ -25,12 +25,19 @@ import { EditListingScreen } from '../modules/market/screens/seller/EditListingS
 import { ListingScreen } from '../modules/market/screens/buyer/ListingScreen';
 import { SellerProfileScreen } from '../modules/market/screens/buyer/SellerProfileScreen';
 import { SellerReviewsScreen } from '../modules/market/screens/buyer/SellerReviewsScreen';
+import { LoginScreen } from '../modules/auth/screens/LoginScreen';
+import { JobServiceCategoriesScreen } from '../modules/market/screens/buyer/JobServiceCategoriesScreen';
 
 const Stack = createNativeStackNavigator<UserStackParamList>();
 
-export function MainNavigator() {
+interface Props {
+  initialRouteName?: keyof UserStackParamList;
+}
+
+export function MainNavigator({ initialRouteName = 'Home' }: Props) {
   return (
     <Stack.Navigator
+      initialRouteName={initialRouteName}
       screenOptions={{
         headerStyle: { backgroundColor: '#000' },
         headerTintColor: '#fff',
@@ -46,6 +53,11 @@ export function MainNavigator() {
           options={screen.options}
         />
       ))}
+      <Stack.Screen
+        name="Login"
+        component={LoginScreen}
+        options={{ headerShown: false }}
+      />
 
       <Stack.Screen
         name="Movie"
@@ -83,11 +95,11 @@ export function MainNavigator() {
         options={{ headerShown: false }}
       />
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="Profile"
         component={ProfileScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
 
       <Stack.Screen
         name="ProfilePicture"
@@ -95,15 +107,21 @@ export function MainNavigator() {
         options={{ headerShown: false }}
       />
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="MarketCategories"
         component={CategoriesScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
 
       <Stack.Screen
         name="MarketSubCategories"
         component={SubCategoriesScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketJobServiceCategories"
+        component={JobServiceCategoriesScreen}
         options={{ headerShown: false }}
       />
 
@@ -119,11 +137,11 @@ export function MainNavigator() {
         options={{ headerShown: false }}
       />
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="SellerDashboard"
         component={SellerDashboardScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
 
       <Stack.Screen
         name="CreateMarketListing"

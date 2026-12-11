@@ -20,20 +20,20 @@ export function CategorySkeleton({
 }: CategorySkeletonProps) {
 
     return (
-        <View className={horizontal ? 'gap-4' : 'flex-row flex-wrap gap-3'}>
+        <View className={horizontal ? 'gap-4' : 'flex-row flex-wrap justify-center gap-3'}>
             {Array.from({ length: count }).map((_, index) => (
                 <View
                     key={index}
                     className={
                         horizontal
-                            ? 'w-full flex-row items-center justify-center gap-2'
+                            ? 'w-full flex-row items-center justify-center gap-3'
                             : 'w-[30%] mb-3'
                     }
                 >
                     <View className={horizontal ? 'w-24' : 'w-full'}>
                         <SkeletonImage
                             height={horizontal ? 80 : 120}
-                            radius={12}
+                            radius={18}
                         />
                     </View>
 
@@ -43,17 +43,6 @@ export function CategorySkeleton({
                             height={11}
                             spacing={8}
                         />
-
-                        {/* <Skeleton
-                            width="55%"
-                            height={17}
-                            radius={5}
-                        /> */}
-
-                        {/* <Skeleton
-                            width="35%"
-                            height={11}
-                        /> */}
                     </View>
                 </View>
             ))}

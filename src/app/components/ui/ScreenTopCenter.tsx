@@ -19,6 +19,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import Logo from "../../../../assets/logos/red-white-icon.png";
 import Auction from "../../../../assets/icons/auction.png";
+import Cart from "../../../../assets/icons/cart.png";
+import Plus from "../../../../assets/icons/plus.png";
 import Refresh from "../../../../assets/icons/refresh.png";
 import Favorite from "../../../../assets/icons/favorite2.png";
 import RefreshBadge from "../../../../assets/icons/refresh-badge.png";
@@ -27,6 +29,7 @@ import Report from "../../../../assets/icons/report.png";
 import ReportUser from "../../../../assets/icons/report-user.png";
 import BlockUser from "../../../../assets/icons/block-user.png";
 import Similar from "../../../../assets/icons/similar.png";
+import Dashboard from "../../../../assets/icons/menu.png";
 import { getApiErrorMessage2, getInitials } from '../../lib/utils';
 import { useAuthStore } from '../../modules/auth/store/auth.store';
 import { useUserImage } from '../../modules/user/hooks';
@@ -41,6 +44,8 @@ type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList>;
 
 type TextPosition = "left" | "center" | "right";
 type MenuAction = "Marketplace Profile"
+    | "Marketplace Listings"
+    | "Create Listing"
     | "Live Auctions"
     | "Saved"
     | "Refresh"
@@ -50,7 +55,8 @@ type MenuAction = "Marketplace Profile"
     | "Report Listing"
     | "Similar Listings"
     | "Report User"
-    | "Block User";
+    | "Block User"
+    | "Seller Dashboard"
 
 type Screens =
     | "seller-dashboard"
@@ -66,17 +72,19 @@ type Screens =
 const menuItems: { label: MenuAction; icon?: string | any; image?: any; screens: Screens[] }[] = [
     {
         label: "Marketplace Profile", icon: "person-circle-outline",
-        screens: ["seller-dashboard", "listing-categories", "listing-subcategories"]
+        screens: ["market-listing"]
     },
-    { label: "Live Auctions", image: Auction, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
-    { label: "Saved", image: Favorite, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    { label: "Marketplace Listings", image: Cart, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
+    { label: "Live Auctions", image: Auction, screens: ["seller-dashboard", "listing-categories", "listing-subcategories", "market-listings", "market-listing"] },
+    { label: "Saved", image: Favorite, screens: ["seller-dashboard", "listing-categories", "listing-subcategories", "market-listings", "market-listing"] },
     { label: "Refresh", image: Refresh, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
     { label: "Renew All", image: RefreshBadge, screens: ["owned-listings"] },
     { label: "Report Listing", image: Report, screens: ["market-listing"] },
-    { label: "Similar Listings", image: Similar, screens: ["market-listings", "market-listing"] },
+    { label: "Similar Listings", image: Similar, screens: ["market-listing"] },
     { label: "Report User", image: ReportUser, screens: ["market-listing", "seller-profile"] },
     { label: "Block User", image: BlockUser, screens: ["market-listing", "seller-profile"] },
-    { label: "Overview", image: EyeDoc, screens: ["all"] },
+    { label: "Create Listing", image: Plus, screens: ["all"] },
+    { label: "Overview", image: Dashboard, screens: ["all"] },
     { label: "Muvie Live Home", image: Logo, screens: ["all"] },
 ];
 
@@ -123,6 +131,9 @@ export function ScreenTopCenter({
             case "Marketplace Profile":
                 navigation.navigate("Profile");
                 break;
+            case "Marketplace Listings":
+                navigation.navigate('MarketListings', {});
+                break;
             case "Live Auctions":
                 navigation.navigate("LiveAuctions");
                 break;
@@ -153,6 +164,9 @@ export function ScreenTopCenter({
             case "Block User":
                 setIsBlocking(true)
                 break;
+            case "Create Listing":
+                navigation.navigate("CreateMarketListing", {});
+                break;
             case "Overview":
                 navigation.navigate("SellerDashboard");
                 break;
@@ -174,7 +188,9 @@ export function ScreenTopCenter({
     };
 
     const avatarUri = userAvatar.uri;
-    const home = menuItems.at(-1)
+    const home = menuItems.at(-1);
+    const overview = menuItems.at(-2);
+    const createListing = menuItems.at(-3);
 
     const renewAllListings = async () => {
 
@@ -306,6 +322,36 @@ export function ScreenTopCenter({
                                     <Text style={styles.menuItemText}>{item.label}</Text>
                                 </TouchableOpacity>
                             ))}
+                            <TouchableOpacity
+                                key={createListing?.label}
+                                accessibilityRole="button"
+                                accessibilityLabel={createListing?.label}
+                                activeOpacity={0.7}
+                                onPress={() => handleMenuAction(createListing?.label)}
+                                style={styles.menuItem}
+                            >
+                                {createListing?.icon ?
+                                    <Ionicons name={createListing?.icon} size={22} color="#fff" />
+                                    :
+                                    <Image source={createListing?.image} className="h-6 w-6" resizeMode="contain" />
+                                }
+                                <Text style={styles.menuItemText}>{createListing?.label}</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                key={overview?.label}
+                                accessibilityRole="button"
+                                accessibilityLabel={overview?.label}
+                                activeOpacity={0.7}
+                                onPress={() => handleMenuAction(overview?.label)}
+                                style={styles.menuItem}
+                            >
+                                {overview?.icon ?
+                                    <Ionicons name={overview?.icon} size={22} color="#fff" />
+                                    :
+                                    <Image source={overview?.image} className="h-6 w-6" resizeMode="contain" />
+                                }
+                                <Text style={styles.menuItemText}>{overview?.label}</Text>
+                            </TouchableOpacity>
                             <TouchableOpacity
                                 key={home?.label}
                                 accessibilityRole="button"

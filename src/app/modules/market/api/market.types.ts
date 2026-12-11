@@ -6,11 +6,50 @@ export interface Category {
   name: string;
   type: string;
   description: string;
+  has_brand: boolean;
   image: string;
   image_url?: string;
   listing_count?: 0;
   children?: Category[];
   parent_id?: string;
+  conditions?: CategoryCondition[];
+  fields?: CategoryFieldAssignment[];
+}
+
+export interface CategoryCondition {
+  id: string;
+  name: string;
+  slug: string;
+  color: string;
+  is_active: boolean;
+}
+
+export interface CategoryField {
+  id: string;
+  key: string;
+  name: string;
+  type: string;
+  placeholder: string;
+  options?: CategoryFieldOption[];
+  is_required: boolean;
+  is_multiple: boolean;
+  is_money: boolean;
+  is_active: boolean;
+}
+
+export interface CategoryFieldOption {
+  id: string;
+  label: string;
+  value: string;
+  is_active: boolean;
+}
+
+export interface CategoryFieldAssignment {
+  id: string;
+  category_id: string;
+  field_id: string;
+  is_active: boolean;
+  field: CategoryField;
 }
 
 export interface CategoriesData {
@@ -193,7 +232,6 @@ export interface CreateListingRequest {
   name: string;
   price_from: number;
   price_to: number;
-  qty: number;
   currency: string;
   brand: string;
   type: string;
@@ -205,6 +243,7 @@ export interface CreateListingRequest {
   run_auto_ads: boolean;
   offer_delivery: boolean;
   delivery: string | null;
+  [key: string]: unknown;
 }
 
 export interface EditListingRequest {
@@ -213,7 +252,6 @@ export interface EditListingRequest {
   name: string;
   price_from: number;
   price_to: number;
-  qty: number;
   currency: string;
   brand: string;
   type: string;

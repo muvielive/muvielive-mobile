@@ -1,5 +1,6 @@
 
 import React, { useMemo, useRef, useState } from 'react';
+
 import {
     FlatList,
     Modal,
@@ -9,6 +10,7 @@ import {
     View,
     type HostInstance,
 } from 'react-native';
+
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 export interface SelectOption {
@@ -17,12 +19,10 @@ export interface SelectOption {
     disabled?: boolean;
 }
 
-interface SelectDropdownProps {
+interface BaseSelectDropdownProps {
     label?: string;
     placeholder?: string;
     options: SelectOption[];
-    value: string;
-    onChange: (value: string) => void;
 
     error?: string;
     helperText?: string;
@@ -39,37 +39,88 @@ interface SelectDropdownProps {
     labelClass?: string;
     placeholderClass?: string;
     triggerClass?: string;
+
     modalPosition?: 'center' | 'auto' | 'above' | 'below';
 }
 
-export default function SelectDropdown({
-    label = '',
-    placeholder = 'Select an option',
-    options,
-    value,
-    onChange,
-    error,
-    helperText,
-    disabled = false,
-    searchable = true,
-    searchPlaceholder = 'Search options...',
-    emptyMessage = 'No options found',
-    required = false,
-    getKey,
-    modalTitle,
-    containerClass,
-    labelClass = '',
-    placeholderClass = '',
-    triggerClass='',
-    showFooter = true,
-    modalPosition = 'center'
-}: SelectDropdownProps) {
+// Preserve existing single-select API
+interface SingleSelectProps extends BaseSelectDropdownProps {
+    multiple?: false;
+    value: string;
+    onChange: (value: string) => void;
+}
+
+// Multiple-select API
+interface MultipleSelectProps extends BaseSelectDropdownProps {
+    multiple: true;
+    value: string[];
+    onChange: (value: string[]) => void;
+}
+
+export type SelectDropdownProps =
+    | SingleSelectProps
+    | MultipleSelectProps;
+
+export default function SelectDropdown(props: SelectDropdownProps) {
+    const {
+        label = '',
+        placeholder = 'Select an option',
+        options,
+        error,
+        helperText,
+        disabled = false,
+        searchable = true,
+        searchPlaceholder = 'Search options...',
+        emptyMessage = 'No options found',
+        required = false,
+        getKey,
+        modalTitle,
+        containerClass,
+        labelClass = '',
+        placeholderClass = '',
+        triggerClass = '',
+        showFooter = true,
+        modalPosition = 'center',
+    } = props;
+
+    const multiple = props.multiple === true;
+
     const [visible, setVisible] = useState(false);
     const [search, setSearch] = useState('');
-    const triggerRef = useRef<HostInstance>(null);
-    const [anchorLayout, setAnchorLayout] = useState<{ y: number; height: number } | null>(null);
-    const [modalLayout, setModalLayout] = useState({ height: 0, contentHeight: 0 });
 
+    const triggerRef = useRef<HostInstance>(null);
+
+    const [anchorLayout, setAnchorLayout] = useState<{
+        y: number;
+        height: number;
+    } | null>(null);
+
+    const [modalLayout, setModalLayout] = useState({
+        height: 0,
+        contentHeight: 0,
+    });
+
+    // Normalize selected values for both modes
+    const selectedValues = useMemo(() => {
+        if (props.multiple) {
+            return Array.isArray(props.value) ? props.value : [];
+        }
+
+        return props.value ? [props.value] : [];
+    }, [props.multiple, props.value]);
+
+    const selectedOptions = useMemo(
+        () => options.filter(option =>
+            selectedValues.includes(option.value)
+        ),
+        [options, selectedValues],
+    );
+
+    const selectedLabel = selectedOptions
+        .map(option => option.label)
+        .join(', ');
+
+    // Calculate modal position
     const positionedPopup = useMemo(() => {
         if (
             modalPosition === 'center' ||
@@ -81,41 +132,72 @@ export default function SelectDropdown({
 
         const margin = 32;
         const gap = 8;
-        const availableAbove = Math.max(0, anchorLayout.y - margin - gap);
+
+        const availableAbove = Math.max(
+            0,
+            anchorLayout.y - margin - gap,
+        );
+
         const availableBelow = Math.max(
             0,
-            modalLayout.height - anchorLayout.y - anchorLayout.height - margin - gap,
+            modalLayout.height -
+                anchorLayout.y -
+                anchorLayout.height -
+                margin -
+                gap,
         );
-        const desiredHeight = modalLayout.contentHeight || modalLayout.height * 0.75;
+
+        const desiredHeight =
+            modalLayout.contentHeight ||
+            modalLayout.height * 0.75;
+
         const placement =
             modalPosition === 'auto'
-                ? desiredHeight <= availableBelow || availableBelow >= availableAbove
+                ? desiredHeight <= availableBelow ||
+                  availableBelow >= availableAbove
                     ? 'below'
                     : 'above'
                 : modalPosition;
-        const availableHeight = placement === 'above' ? availableAbove : availableBelow;
-        const maxHeight = Math.max(1, Math.min(modalLayout.height * 0.75, availableHeight));
-        const popupHeight = Math.min(desiredHeight, maxHeight);
+
+        const availableHeight =
+            placement === 'above'
+                ? availableAbove
+                : availableBelow;
+
+        const maxHeight = Math.max(
+            1,
+            Math.min(
+                modalLayout.height * 0.75,
+                availableHeight,
+            ),
+        );
+
+        const popupHeight = Math.min(
+            desiredHeight,
+            maxHeight,
+        );
 
         return {
             top:
                 placement === 'above'
-                    ? Math.max(margin, anchorLayout.y - gap - popupHeight)
-                    : anchorLayout.y + anchorLayout.height + gap,
+                    ? Math.max(
+                          margin,
+                          anchorLayout.y - gap - popupHeight,
+                      )
+                    : anchorLayout.y +
+                      anchorLayout.height +
+                      gap,
             maxHeight,
         };
     }, [anchorLayout, modalLayout, modalPosition]);
 
-    const selectedOption = options.find(
-        (option) => Object.is(option.value, value),
-    );
-
+    // Search filtering
     const filteredOptions = useMemo(() => {
         const query = search.trim().toLowerCase();
 
         if (!query) return options;
 
-        return options.filter((option) =>
+        return options.filter(option =>
             option.label.toLowerCase().includes(query),
         );
     }, [options, search]);
@@ -126,26 +208,66 @@ export default function SelectDropdown({
     };
 
     const openDropdown = () => {
-        triggerRef.current?.measureInWindow((_x, y, _width, height) => {
-            setAnchorLayout({ y, height });
-            setVisible(true);
-        });
+        triggerRef.current?.measureInWindow(
+            (_x, y, _width, height) => {
+                setAnchorLayout({ y, height });
+                setVisible(true);
+            },
+        );
     };
 
+    // Toggle selected option
     const selectOption = (option: SelectOption) => {
         if (option.disabled) return;
 
-        onChange(option.value);
+        if (props.multiple) {
+            const currentValues = Array.isArray(props.value)
+                ? props.value
+                : [];
+
+            const isSelected = currentValues.includes(
+                option.value,
+            );
+
+            const nextValues = isSelected
+                ? currentValues.filter(
+                      item => item !== option.value,
+                  )
+                : [...currentValues, option.value];
+
+            props.onChange(nextValues);
+
+            // Keep modal open for multiple selection
+            return;
+        }
+
+        props.onChange(option.value);
+
         closeDropdown();
     };
 
+    // Clear all selections
+    const clearSelection = () => {
+        if (props.multiple) {
+            props.onChange([]);
+        } else {
+            props.onChange('');
+        }
+    };
+
+    const isRequiredEmpty = selectedValues.length === 0;
+
     return (
         <View className={containerClass}>
+            {/* Label */}
             {label ? (
-                <Text className={`mb-2 text-sm font-semibold text-slate-700 ${labelClass}`}>
+                <Text
+                    className={`mb-2 text-sm font-semibold text-slate-700 ${labelClass}`}
+                >
                     {label}
-                    {required  ? (
-                        <Text className="text-red-500"> * </Text>
+
+                    {required ? (
+                        <Text className="text-red-500"> *</Text>
                     ) : null}
                 </Text>
             ) : null}
@@ -155,33 +277,48 @@ export default function SelectDropdown({
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={label || placeholder}
-                    accessibilityState={{ disabled, expanded: visible }}
+                    accessibilityState={{
+                        disabled,
+                        expanded: visible,
+                    }}
                     disabled={disabled}
                     onPress={openDropdown}
-                    className={`${triggerClass} flex-row items-center justify-between rounded-xl border ${error
-                        ? 'border-red-500 bg-red-50'
-                        : visible
-                            ? 'border-white/50 bg-black'
-                            : 'border-white bg-black'
-                        } `}
+                    className={`${triggerClass} flex-row items-center justify-between rounded-xl border ${
+                        error
+                            ? 'border-red-500 bg-red-50'
+                            : visible
+                              ? 'border-white/50 bg-black'
+                              : 'border-white bg-black'
+                    }`}
                 >
                     <Text
                         numberOfLines={1}
-                        className={`flex-1 pr-3 text-sm ${placeholderClass} ${selectedOption
-                            ? 'font-medium text-white'
-                            : 'text-white'
-                            }`}
+                        className={`flex-1 pr-3 text-sm ${placeholderClass} ${
+                            selectedValues.length > 0
+                                ? 'font-medium text-white'
+                                : 'text-white'
+                        }`}
                     >
-                        {selectedOption?.label ?? placeholder}
-                        {required && value.length === 0 &&
-                            <Text className="text-red-500"> *</Text>
-                        }
+                        {selectedValues.length > 0
+                            ? selectedLabel
+                            : placeholder}
+
+                        {required && isRequiredEmpty ? (
+                            <Text className="text-red-500">
+                                {' '}*
+                            </Text>
+                        ) : null}
                     </Text>
 
-                    <Ionicons name="chevron-down" size={20} color="#fff" />
+                    <Ionicons
+                        name="chevron-down"
+                        size={20}
+                        color="#fff"
+                    />
                 </Pressable>
             </View>
 
+            {/* Error / Helper */}
             {error ? (
                 <Text className="mt-1.5 text-xs text-red-500">
                     {error}
@@ -201,11 +338,19 @@ export default function SelectDropdown({
                 onRequestClose={closeDropdown}
             >
                 <View
-                    className={`flex-1 ${positionedPopup ? '' : 'justify-center px-5 py-8'}`}
+                    className={`flex-1 ${
+                        positionedPopup
+                            ? ''
+                            : 'justify-center px-5 py-8'
+                    }`}
                     onLayout={event => {
-                        const height = event.nativeEvent.layout.height;
+                        const height =
+                            event.nativeEvent.layout.height;
+
                         setModalLayout(current =>
-                            current.height === height ? current : { ...current, height },
+                            current.height === height
+                                ? current
+                                : { ...current, height },
                         );
                     }}
                 >
@@ -219,25 +364,40 @@ export default function SelectDropdown({
                     {/* Modal content */}
                     <View
                         onLayout={event => {
-                            const contentHeight = event.nativeEvent.layout.height;
+                            const contentHeight =
+                                event.nativeEvent.layout.height;
+
                             setModalLayout(current =>
                                 current.contentHeight === contentHeight
                                     ? current
-                                    : { ...current, contentHeight },
+                                    : {
+                                          ...current,
+                                          contentHeight,
+                                      },
                             );
                         }}
-                        style={positionedPopup
-                            ? {
-                                top: positionedPopup.top,
-                                maxHeight: positionedPopup.maxHeight,
-                            }
-                            : undefined}
-                        className={`overflow-hidden rounded-2xl bg-black border border-white/70 shadow-2xl ${positionedPopup ? 'absolute left-5 right-5' : 'max-h-[75%]'}`}
+                        style={
+                            positionedPopup
+                                ? {
+                                      top: positionedPopup.top,
+                                      maxHeight:
+                                          positionedPopup.maxHeight,
+                                  }
+                                : undefined
+                        }
+                        className={`overflow-hidden rounded-2xl border border-white/70 bg-black shadow-2xl ${
+                            positionedPopup
+                                ? 'absolute left-5 right-5'
+                                : 'max-h-[75%]'
+                        }`}
                     >
+                        {/* Header */}
                         <View className="border-b border-white/50 px-5 pt-5">
                             <View className="mb-4 flex-row items-center justify-between">
                                 <Text className="flex-1 text-lg text-white">
-                                    {modalTitle || label || 'Select an option'}
+                                    {modalTitle ||
+                                        label ||
+                                        'Select an option'}
                                 </Text>
 
                                 <Pressable
@@ -247,15 +407,22 @@ export default function SelectDropdown({
                                     hitSlop={10}
                                     className="ml-3 h-9 w-9 items-center justify-center rounded-full bg-black"
                                 >
-                                    <Ionicons name="close" size={20} color="#fff" />
+                                    <Ionicons
+                                        name="close"
+                                        size={20}
+                                        color="#fff"
+                                    />
                                 </Pressable>
                             </View>
 
+                            {/* Search */}
                             {searchable ? (
                                 <View className="flex-row items-center rounded-xl border border-white/50 bg-black px-3 pt-4">
-
-                                    <Ionicons name="search" size={16} color="#fff" />
-
+                                    <Ionicons
+                                        name="search"
+                                        size={16}
+                                        color="#fff"
+                                    />
 
                                     <TextInput
                                         value={search}
@@ -270,22 +437,29 @@ export default function SelectDropdown({
 
                                     {search.length > 0 ? (
                                         <Pressable
-                                            onPress={() => setSearch('')}
+                                            onPress={() =>
+                                                setSearch('')
+                                            }
                                             hitSlop={8}
                                         >
-                                            <Ionicons name="close" size={15} color="#fff" />
+                                            <Ionicons
+                                                name="close"
+                                                size={15}
+                                                color="#fff"
+                                            />
                                         </Pressable>
                                     ) : null}
                                 </View>
                             ) : null}
                         </View>
 
+                        {/* Options */}
                         <FlatList
                             data={filteredOptions}
                             keyExtractor={(item, index) =>
                                 getKey
                                     ? getKey(item)
-                                    : `${String(item.value)}-${index}`
+                                    : `${item.value}-${index}`
                             }
                             keyboardShouldPersistTaps="handled"
                             showsVerticalScrollIndicator={false}
@@ -300,7 +474,10 @@ export default function SelectDropdown({
                                 </View>
                             }
                             renderItem={({ item }) => {
-                                const isSelected = Object.is(item.value, value);
+                                const isSelected =
+                                    selectedValues.includes(
+                                        item.value,
+                                    );
 
                                 return (
                                     <Pressable
@@ -310,15 +487,25 @@ export default function SelectDropdown({
                                             disabled: !!item.disabled,
                                         }}
                                         disabled={item.disabled}
-                                        onPress={() => selectOption(item)}
-                                        className={`mx-3 my-0.5 min-h-8 flex-row items-center justify-between rounded-xl px-3 py-2 ${isSelected ? 'py-3 bg-red-50' : 'bg-black'
-                                            } ${item.disabled ? 'opacity-40' : ''}`}
+                                        onPress={() =>
+                                            selectOption(item)
+                                        }
+                                        className={`mx-3 my-0.5 min-h-8 flex-row items-center justify-between rounded-xl px-3 py-2 ${
+                                            isSelected
+                                                ? 'bg-red-50 py-3'
+                                                : 'bg-black'
+                                        } ${
+                                            item.disabled
+                                                ? 'opacity-40'
+                                                : ''
+                                        }`}
                                     >
                                         <Text
-                                            className={`flex-1 pr-3 text-md ${isSelected
-                                                ? 'font-bold text-red-700'
-                                                : 'text-white'
-                                                }`}
+                                            className={`flex-1 pr-3 text-md ${
+                                                isSelected
+                                                    ? 'font-bold text-red-700'
+                                                    : 'text-white'
+                                            }`}
                                         >
                                             {item.label}
                                         </Text>
@@ -334,14 +521,48 @@ export default function SelectDropdown({
                                 );
                             }}
                         />
-                        {showFooter &&
+
+                        {/* Footer */}
+                        {showFooter ? (
                             <View className="border-t border-white/20 px-5 py-3">
-                                <Text className="text-center text-sm text-slate-100">
-                                    {filteredOptions.length}{' '}
-                                    {filteredOptions.length === 1 ? 'option' : 'options'}
-                                </Text>
+                                {multiple ? (
+                                    <View className="flex-row items-center justify-between">
+                                        <View className="flex-row items-center">
+                                            <Text className="text-sm text-slate-100">
+                                                {selectedValues.length} selected
+                                            </Text>
+
+                                            {selectedValues.length > 0 ? (
+                                                <Pressable
+                                                    onPress={clearSelection}
+                                                    className="ml-3"
+                                                >
+                                                    <Text className="text-sm font-medium text-red-400">
+                                                        Clear
+                                                    </Text>
+                                                </Pressable>
+                                            ) : null}
+                                        </View>
+
+                                        <Pressable
+                                            onPress={closeDropdown}
+                                            className="rounded-lg bg-red-600 px-5 py-2"
+                                        >
+                                            <Text className="text-sm font-semibold text-white">
+                                                Done
+                                            </Text>
+                                        </Pressable>
+                                    </View>
+                                ) : (
+                                    <Text className="text-center text-sm text-slate-100">
+                                        {filteredOptions.length}{' '}
+                                        {filteredOptions.length === 1
+                                            ? 'option'
+                                            : 'options'}
+                                    </Text>
+                                )}
                             </View>
-                        }
+                        ) : null}
                     </View>
                 </View>
             </Modal>

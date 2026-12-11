@@ -3,6 +3,9 @@ import { SearchScreen } from '../modules/home/screens/SearchScreen';
 import { SideSettingScreen } from '../modules/auth/screens/SideSettingScreen';
 import { EntryScreen } from '../modules/market/screens/EntryScreen';
 import { LiveAuctionsScreen } from '../modules/market/screens/LiveAuctionsScreen';
+import { ProfileScreen } from '../modules/user/screens/ProfileScreen';
+import { CategoriesScreen } from '../modules/market/screens/buyer/CategoriesScreen';
+import { SellerDashboardScreen } from '../modules/market/screens/seller/SellerDashboardScreen';
 
 export const SharedScreens = [
   {
@@ -30,4 +33,19 @@ export const SharedScreens = [
     component: LiveAuctionsScreen,
     options: { headerShown: false },
   },
+  {
+    name: "Profile",
+    component: ProfileScreen,
+    options: { headerShown: false }
+  },
+  {
+    name: "MarketCategories",
+    component: CategoriesScreen,
+    options: { headerShown: false }
+  },
+  {
+    name: "SellerDashboard",
+    component: SellerDashboardScreen,
+    options: { headerShown: false }
+  }
 ] as const;

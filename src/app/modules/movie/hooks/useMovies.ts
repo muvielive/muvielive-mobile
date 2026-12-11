@@ -7,16 +7,17 @@ import { useMovieStore } from '../store/movie.store';
 export const useMovies = (
   page = 1,
   size = 20,
+  search?: string | undefined
 ) => {
   const setMovies = useMovieStore(
     (state) => state.setMovies,
   );
 
   const query = useQuery({
-    queryKey: ['movies', page, size],
+    queryKey: ['movies', page, size, search],
 
     queryFn: () =>
-      MovieApi.list(page, size),
+      MovieApi.list(page, size, search),
 
     staleTime: 1000 * 60 * 5,
 

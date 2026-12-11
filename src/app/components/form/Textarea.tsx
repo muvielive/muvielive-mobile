@@ -97,8 +97,8 @@ const Textarea: React.FC<TextareaProps> = ({
                 />
             </View>
 
-            <View className="flex-row justify-between items-start mt-2">
-                <View className="flex-1">
+            <View className="flex-row justify-between items-start mt-2 mx-2">
+                <View className="flex-1 px-2">
                     {error ? (
                         <Text
                             className={`text-xs text-red-500 ${errorClassName}`}

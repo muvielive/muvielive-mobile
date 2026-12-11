@@ -29,7 +29,11 @@ export function Sidebar() {
   const close = useSidebarStore(state => state.close);
   const navigation = useNavigation<HomeNavigationProp>();
   const logout = useLogout();
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+
+
   const handleLogout = () => {
+    setIsLoggingOut(true);
     logout.mutate();
   };
 
@@ -176,10 +180,11 @@ export function Sidebar() {
         <TouchableOpacity
           className="items-center gap-1"
           onPress={handleLogout}
+          disabled={isLoggingOut}
         >
           <Ionicons name="log-out-outline" size={28} color="#dd171e" />
           <Text className="mb-6 text-primary">
-            Sign Out
+            {isLoggingOut ? 'Signing out...' : 'Sign Out'}
           </Text>
         </TouchableOpacity>
       </Animated.View>

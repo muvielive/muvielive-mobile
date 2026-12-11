@@ -109,13 +109,6 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
     const deleteListing = useDeleteListing();
     const updateListingStatus = useUpdateListingStatus();
 
-    // const {
-    //     media,
-    //     isLoading,
-    //     isError,
-    //     error
-    // } = useListMedia(listing.id)
-
     const hours = getHoursSince(String(listing.created_at))
 
     const formatOfferPrice = () => {

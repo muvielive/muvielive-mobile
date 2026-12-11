@@ -16,12 +16,14 @@ interface HorizontalMovieSkeletonProps {
     count?: number;
     posterWidth?: number;
     posterHeight?: number;
+    showTitle?: boolean;
 }
 
 export function HorizontalMovieSkeleton({
     count = 5,
     posterWidth = 135,
     posterHeight = 190,
+    showTitle = true,
 }: HorizontalMovieSkeletonProps) {
 
     return (
@@ -29,7 +31,7 @@ export function HorizontalMovieSkeleton({
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{
-                paddingHorizontal: 16,
+                paddingHorizontal: 10,
                 gap: 12,
             }}
         >
@@ -41,21 +43,23 @@ export function HorizontalMovieSkeleton({
                     {/* Movie Poster */}
                     <SkeletonImage
                         height={posterHeight}
-                        radius={12}
+                        radius={20}
                     />
 
                     {/* Movie Title */}
-                    <View className="mt-3 gap-2">
-                        <Skeleton
-                            width="90%"
-                            height={13}
-                        />
+                    {showTitle && (
+                        <View className="mt-3 gap-2">
+                            <Skeleton
+                                width="90%"
+                                height={13}
+                            />
 
                         <Skeleton
                             width="60%"
                             height={11}
                         />
                     </View>
+                    )}
                 </View>
             ))}
         </ScrollView>
@@ -67,11 +71,13 @@ export function HorizontalMovieSkeleton({
 interface MovieGridSkeletonProps {
     count?: number;
     posterHeight?: number;
+    showTitle?: boolean;
 }
 
 export function MovieGridSkeleton({
     count = 6,
     posterHeight = 210,
+    showTitle = true,
 }: MovieGridSkeletonProps) {
 
     return (
@@ -86,8 +92,7 @@ export function MovieGridSkeleton({
                         height={posterHeight}
                         radius={12}
                     />
-
-                    {/* Movie Information */}
+                    {showTitle && (
                     <View className="mt-3 gap-2">
                         <Skeleton
                             width="95%"
@@ -111,6 +116,7 @@ export function MovieGridSkeleton({
                             />
                         </View>
                     </View>
+                    )}
                 </View>
             ))}
         </View>

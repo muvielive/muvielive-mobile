@@ -480,3 +480,13 @@ export const cleanNumber = (value: string | number): string => {
         .replace(/[^\d.]/g, '')
         .replace(/^(\d*\.\d*)\..*$/, '$1');
 };
+
+export function shortNumber(num: number): string {
+  return new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    compactDisplay: 'short',
+    maximumFractionDigits: 1,
+  })
+    .format(num)
+    .toLowerCase(); // Converts '1K' -> '1k', '1M' -> '1m', '1B' -> '1b'
+}

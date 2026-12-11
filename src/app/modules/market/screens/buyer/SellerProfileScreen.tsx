@@ -37,6 +37,7 @@ import { formatDate, getYearFromDate } from '../../../../lib/utils';
 import SearchInput from '../../../../components/form/SearchInput';
 import ListingGrid from '../../components/ListingGrid';
 import { useSellerReviews } from '../../hooks/useReview';
+import { GlobalScrollView } from '../../../../components/utils/GlobalScrollView';
 
 type HomeNavigationProp =
     NativeStackNavigationProp<UserStackParamList>;
@@ -96,7 +97,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
         isFetching3,
         isError3,
         error3,
-    } = useSellerReviews(sellerId, {page: 1, size: 2});
+    } = useSellerReviews(sellerId, { page: 1, size: 2 });
 
     const filteredListings = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -199,7 +200,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                     </Text>
 
                     <Text className="text-neutral-400 text-xs mt-0.5">
-                        {formatDate(item.created_at, {year: "2-digit", month: "long", day: "numeric" }, false)}
+                        {formatDate(item.created_at, { year: "2-digit", month: "long", day: "numeric" }, false)}
                     </Text>
 
                     <View className="mt-1">
@@ -227,7 +228,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
             }}
         >
             <Image
-                source={{ uri: item.thumbnail_url ?? ''}}
+                source={{ uri: item.thumbnail_url ?? '' }}
                 className="w-full h-[145px] rounded-xl bg-neutral-800"
                 resizeMode="cover"
             />
@@ -256,22 +257,13 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                 textPosition="left"
                 screen="seller-profile"
                 textLeftSpace="left-20"
-                // onRightButtonPress={() => {
-                //     // setOpenBottomModal(true)
-                // }}
+            // onRightButtonPress={() => {
+            //     // setOpenBottomModal(true)
+            // }}
             />
-            <ScrollView
+            <GlobalScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                refreshControl={
-                    <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={handleRefresh}
-                        tintColor="#EF233C"
-                        colors={['#EF233C']}
-                        progressBackgroundColor="#222"
-                    />
-                }
             >
                 {(isFetching || isLoading) ? (
                     <View className="items-center py-4">
@@ -514,7 +506,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
 
                     </View>
                 }
-            </ScrollView>
+            </GlobalScrollView>
 
             <BottomTab activeTab="market" />
 

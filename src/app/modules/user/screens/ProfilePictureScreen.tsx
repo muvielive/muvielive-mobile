@@ -16,21 +16,18 @@ import Share from 'react-native-share';
 import Avatar from '../../../../../assets/icons/profile-avatar.jpg';
 import ShareLink from '../../../../../assets/icons/share-link.png';
 
-import { useRemoveImage, useUploadUserImage, useUserImage } from '../hooks';
+import { useRemoveImage, useUploadUserImage } from '../hooks';
 import { TopScreen } from '../../../components/ui/TopScreen';
 import BottomSheetModal from '../../../components/ui/BottomSheetModal';
 import { useAuthStore } from '../../auth/store/auth.store';
-import { fetchImage, getApiErrorMessage, getApiErrorMessage2 } from '../../../lib/utils';
+import { getApiErrorMessage2 } from '../../../lib/utils';
 import Alert from '../../../components/ui/Alert';
-import { ProfileService } from '../../../../../services/profile.service';
 
 export function ProfilePictureScreen() {
   const user = useAuthStore(state => state.user);
-  const accessToken = useAuthStore(state => state.accessToken);
   const [visible, setVisible] = useState(false);
   const [shareVisible, setShareVisible] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const avatar = useUserImage('avatar');
   const [avatarVersion, setAvatarVersion] = useState(0);
   const [active, setActive] = useState('');
   const [removingImage, setRemovingImage] = useState(false);
@@ -101,7 +98,7 @@ export function ProfilePictureScreen() {
     }
 
     try {
-      const res = await uploadUserImage('avatar', selectedImage);
+      await uploadUserImage('avatar', selectedImage);
 
       setSelectedImage(null);
       setAvatarVersion(version => version + 1);
@@ -163,7 +160,7 @@ export function ProfilePictureScreen() {
     }
   };
 
-  const avatarUri = `${avatar.uri}`;
+  const avatarUri = user?.avatar_url;
 
   return (
     <SafeAreaView className="flex-1 bg-black pt-12">
@@ -180,23 +177,23 @@ export function ProfilePictureScreen() {
           icon2Color={shareVisible ? "#DD171E" : "#fff"}
         />
         <View className="flex-1 justify-center items-center h-[400px] min-w-[200px] gap-2 px-4 mt-24">
-          {(user?.avatar || avatarVersion > 0) && !imageFailed ?
+          {avatarUri && !imageFailed ?
             <Image
               key={avatarVersion}
               source={{
-                ...avatar,
                 uri: avatarUri,
                 cache: 'reload',
-                headers: accessToken
-                  ? { Authorization: `Bearer ${accessToken}` }
-                  : undefined,
               }}
               resizeMode="cover"
               className="h-full w-full justify-center"
               onError={event => {
-                console.error(
-                  'Failed to load profile picture',
+                const statusCode = /\bcode=(\d+)\b/.exec(
                   event.nativeEvent.error,
+                )?.[1];
+                console.error(
+                  statusCode
+                    ? `Failed to load profile picture (HTTP ${statusCode}).`
+                    : 'Failed to load profile picture.',
                 );
                 setImageFailed(true);
               }}
@@ -212,12 +209,15 @@ export function ProfilePictureScreen() {
         <BottomSheetModal
           visible={visible}
           onClose={() => setVisible(false)}
-          height={`${selectedImage?.uri ? "38%" : "20%"}`}
+          height={`${selectedImage?.uri ? "38%" : "25%"}`}
           backgroundColor="#282626"
           showCloseButton={false}
-          spaceDown={60}
+          // spaceDown={60}
+          // headerClass="gap-4"
+          handleClass="bg-white/30 w-12 h-1.5 rounded-full self-center mt-2 mb-4"
+          topRadius={48}
         >
-          <View className="flex-1 gap-6">
+          <View className="flex-1 gap-6 px-6">
             {selectedImage?.uri && (
               <Image
                 source={{ uri: selectedImage.uri }}

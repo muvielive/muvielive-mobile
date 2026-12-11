@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import {
     SafeAreaView,
     ScrollView,
+    FlatList,
     View,
     Text,
     Image,
@@ -31,6 +32,7 @@ import {
     useLoadChildrenCategories,
     useOwnedListing,
     useParentCategories,
+    useListMedia,
     useUploadListingMedias,
 } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -73,25 +75,31 @@ export function EditListingScreen({
 }: NativeStackScreenProps<UserStackParamList, 'EditMarketListing'>) {
     const insets = useSafeAreaInsets();
     const navigation = useNavigation<HomeNavigationProp>();
-        const initialListing = route.params.listing;
-    
-        const queryClient = useQueryClient();
-    
-        const {
-            listing: refreshedListing,
-            refetch: refetchListing,
-            isLoading2: isListingLoading,
-        } = useOwnedListing(initialListing.id);
-    
-        const listing = refreshedListing ?? initialListing;
+    const initialListing = route.params.listing;
+
+    const queryClient = useQueryClient();
+
+    const {
+        listing: refreshedListing,
+        refetch: refetchListing,
+        isLoading2: isListingLoading,
+    } = useOwnedListing(initialListing.id);
+
+    const listing = refreshedListing ?? initialListing;
+    const {
+        media: existingMedia,
+        isLoading: isExistingMediaLoading,
+        isError: isExistingMediaError,
+        error: existingMediaError,
+        refetch: refetchExistingMedia,
+    } = useListMedia(listing.id);
     const user = useAuthStore(state => state.user);
     const userAvatar = useUserImage('avatar');
     const [title, setTitle] = useState(listing.name);
     const [price, setPrice] = useState(listing.price_from);
-    const [qty, setQty] = useState(String(listing.qty));
     const [brand, setBrand] = useState(listing.brand ?? '');
     const [condition, setCondition] = useState(listing.condition);
-    const [availability, setAvailability] = useState(listing.available ?? '');
+    const [availability, setAvailability] = useState(listing.availability ?? '');
     const [catId, setCatId] = useState(listing.category_id);
     const [description, setDescription] = useState(listing.description ?? '');
     const [location, setLocation] = useState(listing?.location)
@@ -186,7 +194,6 @@ export function EditListingScreen({
         title.trim().length > 0 &&
         Number.isFinite(priceValue) &&
         priceValue > 0 &&
-        Number(qty) > 0 &&
         catId.length > 0 &&
         condition.length > 0 &&
         description.trim().length > 0 &&
@@ -214,7 +221,7 @@ export function EditListingScreen({
                 name: title.trim(),
                 price_from: priceValue,
                 price_to: priceValue,
-                qty: Number(qty),
+                currency: 'NGN',
                 brand: brand.trim(),
                 location: location.trim(),
                 description: description.trim(),
@@ -233,6 +240,9 @@ export function EditListingScreen({
                     await uploadListingMedias.mutateAsync({
                         listingId: listing.id,
                         media: selectedMedia,
+                    });
+                    await queryClient.invalidateQueries({
+                        queryKey: ['market-listing-media', listing.id],
                     });
                 } catch (error) {
 
@@ -356,6 +366,76 @@ export function EditListingScreen({
                             </View>
 
                             <View className="flex-1 items-center justify-center gap-2">
+                                <View className="w-full gap-2">
+                                    <Text className="text-white text-base font-semibold">
+                                        Existing photos and videos
+                                    </Text>
+                                    {isExistingMediaLoading ? (
+                                        <Text className="text-white/70">
+                                            Loading existing media...
+                                        </Text>
+                                    ) : isExistingMediaError ? (
+                                        <View className="flex-row items-center gap-2">
+                                            <Text className="flex-1 text-red-400">
+                                                {existingMediaError instanceof Error
+                                                    ? existingMediaError.message
+                                                    : 'Could not load existing media.'}
+                                            </Text>
+                                            <TouchableOpacity
+                                                onPress={() => refetchExistingMedia()}
+                                                accessibilityRole="button"
+                                            >
+                                                <Text className="text-primary">Retry</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    ) : existingMedia.length > 0 ? (
+                                        <FlatList
+                                            horizontal
+                                            data={existingMedia}
+                                            keyExtractor={item => item.media_id}
+                                            showsHorizontalScrollIndicator={false}
+                                            renderItem={({ item }) => {
+                                                const isVideo = item.media_type
+                                                    .toLowerCase()
+                                                    .startsWith('video');
+
+                                                return (
+                                                    <View className="relative mr-3 h-28 w-28">
+                                                        {isVideo ? (
+                                                            <View className="h-full w-full items-center justify-center rounded-xl bg-neutral-800">
+                                                                <Ionicons
+                                                                    name="videocam"
+                                                                    size={36}
+                                                                    color="#fff"
+                                                                />
+                                                                <Text className="mt-2 text-xs font-semibold text-white">
+                                                                    VIDEO
+                                                                </Text>
+                                                            </View>
+                                                        ) : (
+                                                            <Image
+                                                                source={{ uri: item.media_url }}
+                                                                resizeMode="cover"
+                                                                className="h-full w-full rounded-xl bg-neutral-800"
+                                                            />
+                                                        )}
+                                                        {item.is_thumbnail && (
+                                                            <View className="absolute bottom-1 left-1 rounded-md bg-primary px-2 py-1">
+                                                                <Text className="text-[9px] font-bold text-white">
+                                                                    COVER
+                                                                </Text>
+                                                            </View>
+                                                        )}
+                                                    </View>
+                                                );
+                                            }}
+                                        />
+                                    ) : (
+                                        <Text className="text-white/70">
+                                            This listing has no existing media.
+                                        </Text>
+                                    )}
+                                </View>
                                 <ListingMediaPicker
                                     media={selectedMedia}
                                     maxMedia={10}
@@ -373,24 +453,15 @@ export function EditListingScreen({
                                     containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
                                     inputClassName='p-4 text-base text-white'
                                 />
-                                <View className="flex-row items-center justify-between gap-2 mr-2">
-                                    <FloatingInput
-                                        label="Price"
-                                        required={true}
-                                        value={price}
-                                        onChangeText={setPrice}
-                                        containerClassName="w-1/2 bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                        inputClassName='p-4 text-base text-white'
-                                    />
-                                    <FloatingInput
-                                        label="Qty"
-                                        required={true}
-                                        value={String(qty)}
-                                        onChangeText={setQty}
-                                        containerClassName="w-1/2 bg-black border border-white/70 bg-gray rounded-xl py-2"
-                                        inputClassName='p-4 text-base text-white'
-                                    />
-                                </View>
+                                <FloatingInput
+                                    label="Price"
+                                    required={true}
+                                    value={price}
+                                    onChangeText={setPrice}
+                                    containerClassName="w-full bg-black border border-white/70 bg-gray rounded-xl py-2"
+                                    inputClassName='p-4 text-base text-white'
+                                />
+
                                 <FloatingInput
                                     label="Brand"
                                     required={false}

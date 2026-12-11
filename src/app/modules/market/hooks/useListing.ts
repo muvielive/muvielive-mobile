@@ -208,14 +208,18 @@ export const useRenewAllListngs = () => {
 // --------------------------------------------------
 // Hook
 // --------------------------------------------------
-export const useListings = ({
-  page = 1,
-  size = 20,
-  category_id,
-  listing_type,
-  search,
-  listing_id
-}: ListingFilters = {}) => {
+export const useListings = (
+  filters: ListingFilters = {},
+  options: { enabled?: boolean } = {},
+) => {
+  const {
+    page = 1,
+    size = 20,
+    category_id,
+    listing_type,
+    search,
+    listing_id,
+  } = filters;
 
   const query = useQuery({
     queryKey: [
@@ -229,6 +233,8 @@ export const useListings = ({
         listing_id
       },
     ],
+
+    enabled: options.enabled ?? true,
 
     queryFn: async (): Promise<ListingsData> => {
 

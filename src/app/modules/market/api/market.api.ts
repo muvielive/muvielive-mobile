@@ -36,9 +36,22 @@ export const MarketApi = {
   parentCategories: () =>
     apiClient.get<CategoriesResponse>(ENDPOINTS.MARKET.PARENT_CATEGORIES),
 
-  childrenCategories: (categoryId: string) =>
+  parentCategoriesNoImage: () =>
+    apiClient.get<CategoriesResponse>(ENDPOINTS.MARKET.PARENT_CATEGORIES_NOIMAGE),
+
+  childrenCategories: (categoryId: string, type?: string) =>
     apiClient.get<CategoriesResponse>(
-      ENDPOINTS.MARKET.CHILDREN_CATEGORIES(categoryId),
+      ENDPOINTS.MARKET.CHILDREN_CATEGORIES(categoryId, type),
+    ),
+
+  childrenCategoriesNoImage: (categoryId: string, type?: string) =>
+    apiClient.get<CategoriesResponse>(
+      ENDPOINTS.MARKET.CHILDREN_CATEGORIES_NOIMAGE(categoryId, type),
+    ),
+
+  childrenTypeCategories: (type: string) =>
+    apiClient.get<CategoriesResponse>(
+      ENDPOINTS.MARKET.CHILDREN_TYPE_CATEGORIES(type),
     ),
 
   getCategory: (categoryId: string) =>

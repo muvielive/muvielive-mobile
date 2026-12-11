@@ -33,6 +33,7 @@ type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList>;
 export function ProfileScreen() {
   const navigation = useNavigation<HomeNavigationProp>();
   const user = useAuthStore(state => state.user);
+  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
   const [openName, setOpenName] = useState(false);
   const [openGender, setOpenGender] = useState(false);
   const [openEmail, setOpenEmail] = useState(false);
@@ -43,6 +44,13 @@ export function ProfileScreen() {
   const [openOfficeAddress, setOpenOfficeAddress] = useState(false);
   const [openLocation, setOpenLocation] = useState(false);
   const [openLanguage, setOpenLanguage] = useState(false);
+  const logout = useLogout();
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+
+  const handleLogout = () => {
+    setIsLoggingOut(true);
+    logout.mutate();
+  };
 
   useEffect(() => {
     navigation.setOptions({
@@ -60,6 +68,10 @@ export function ProfileScreen() {
       ),
     });
   }, [navigation]);
+
+  useEffect(() => {
+    setAvatarImageFailed(false);
+  }, [user?.avatar_url]);
 
   return (
     <SafeAreaView className="flex-1 bg-black pt-12">
@@ -82,7 +94,14 @@ export function ProfileScreen() {
               className="relative h-14 w-14 mx-5 items-center justify-center rounded-full bg-white"
               onPress={() => navigation.navigate('ProfilePicture')}
             >
-              {user ? (
+              {user?.avatar_url && !avatarImageFailed ? (
+                <Image
+                  source={{ uri: user.avatar_url }}
+                  resizeMode="cover"
+                  className="h-full w-full rounded-full"
+                  onError={() => setAvatarImageFailed(true)}
+                />
+              ) : user ? (
                 <Text className="text-black text-2xl font-bold">
                   {getInitials(user.name)}
                 </Text>
@@ -440,6 +459,23 @@ export function ProfileScreen() {
               visible={openLanguage}
               setVisible={setOpenLanguage}
             />
+          </View>
+
+          <View
+            className="flex-row items-center justify-between bg-gray rounded-xl py-4 shadow-md mx-2 gap-5"
+          >
+            <View className="flex-row items-center gap-4 mx-4">
+              <Ionicons name="log-out-outline" size={28} color="#dd171e" />
+              <TouchableOpacity
+                className="items-center gap-1"
+                onPress={handleLogout}
+                disabled={isLoggingOut}
+              >
+                <Text className="text-primary">
+                  {isLoggingOut ? 'Signing out...' : 'Sign Out'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
           <View className="mb-16 px-8">
             <Text className="text-white/50 text-sm">

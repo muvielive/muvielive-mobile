@@ -1,18 +1,15 @@
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   SafeAreaView,
   ScrollView,
   View,
   Text,
-  Image,
-  TouchableOpacity,
   RefreshControl
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import Chat from '../../../../../../assets/icons/inbox-chat.png';
@@ -25,25 +22,31 @@ import RefreshBox from '../../../../../../assets/icons/box-refresh.png';
 
 import BottomTab from '../../../../components/ui/BottomTab';
 import { ScreenTopCenter } from '../../../../components/ui/ScreenTopCenter';
-import SearchInput from '../../../../components/form/SearchInput';
 import AppActivityIndicator from '../../../../components/ui/AppActivityIndicator';
 
 import { UserStackParamList } from '../../../../navigation/type';
 
-import CategoryGrid from '../../components/CategoryGrid';
 import { useParentCategories, useSellerDashboard } from '../../hooks';
 import GradientButton from '../../../../components/ui/GradientButton';
 import { StatsCard } from '../../components/StatsCard';
 import { GradStatsCard } from '../../components/GradStatsCard';
 import Toggle from '../../../../components/form/Toggle';
 import ChartCard from '../../components/ChartCard';
+import { useAuthStore } from '../../../auth/store/auth.store';
 
 type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 
 export function SellerDashboardScreen() {
+  const isAuthenticated = useAuthStore(state => state.authenticated);
   const navigation = useNavigation<HomeNavigationProp>();
 
   const [adsIsEnabled, setAdIsEnabled] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigation.navigate('Login')
+    }
+  }, [isAuthenticated])
 
   const {
     dashboard,

@@ -8,6 +8,7 @@ import {
   ListRenderItem,
 } from 'react-native';
 import { ImageSkeleton } from '../../../components/ui/loaders';
+import { Category } from '../api/market.types';
 
 export interface CategoryItem {
   id: string;
@@ -16,6 +17,7 @@ export interface CategoryItem {
   image_url?: string | undefined;
   parent_id?: string | undefined;
   listing_count?: number;
+  children?: Category[]
 }
 
 interface CategoryGridProps {

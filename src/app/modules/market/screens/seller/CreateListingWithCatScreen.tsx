@@ -110,7 +110,7 @@ export function CreateListingWithCatScreen({
                             setCatId('')
                         }}
                         image={Plus}
-                        className="w-[250px] rounded-lg"
+                        className="w-full rounded-lg"
                         textClassName="text-xl"
                     />
                 </View>

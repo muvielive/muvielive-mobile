@@ -12,16 +12,20 @@ import {
   Image,
   useWindowDimensions,
   TouchableOpacity,
-  Pressable,
 } from 'react-native';
-import { useNavigation } from "@react-navigation/native";
+import {
+  useNavigation,
+  useRoute,
+  RouteProp,
+} from '@react-navigation/native';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type {
+  AppStackParamList,
   AuthStackParamList,
-  UserStackParamList,
 } from '../../../navigation/type';
+import { useAuthStore } from '../store/auth.store';
 import Logo from "../../../../../assets/logos/red-white-icon.png";
 import Agreement from "../../../../../assets/icons/agreement.png";
 import Google from "../../../../../assets/icons/google.png";
@@ -29,20 +33,21 @@ import Apple from "../../../../../assets/icons/apple.png";
 import { useLogin } from '../hooks';
 
 import FloatingInput from '../../../components/form/FloatingInput';
-import GradButton from '../../../components/utils/GradButton';
 import { useToast } from "../../../components/ui/ToastProvider";
 import { getApiErrorMessage } from "../../../lib/utils";
-import LinearGradient from 'react-native-linear-gradient';
 import AppActivityIndicator from '../../../components/ui/AppActivityIndicator';
 import GradientButton from '../../../components/ui/GradientButton';
 
 type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
 export function LoginScreen() {
-  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<HomeNavigationProp>();
+  type LoginRouteProp =
+    RouteProp<AuthStackParamList, 'Login'>;
+  const route = useRoute<LoginRouteProp>();
 
+  const { marketAction } = route.params ?? {};
   const login = useLogin();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -66,15 +71,12 @@ export function LoginScreen() {
 
       try {
         await login.mutateAsync({
-          username,
-          password,
+          credentials: {
+            username,
+            password,
+          },
         });
-
-        navigation.navigate('Home');
       } catch (error: any) {
-        const message =
-          error?.response?.data?.message ??
-          'Login failed';
 
         toast.error(
           getApiErrorMessage(error, "Login failed")

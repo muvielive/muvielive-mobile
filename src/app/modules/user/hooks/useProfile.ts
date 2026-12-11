@@ -44,6 +44,7 @@ export const useProfile = () => {
           accessToken,
           refreshToken,
           user,
+          data.online_status,
           data.wallet,
         );
         setAuth(accessToken, refreshToken, user, data.online_status, data.wallet);
@@ -53,9 +54,10 @@ export const useProfile = () => {
 };
 
 export const useUserImage = (imageName: string) => {
+  const avatarUrl = useAuthStore(state => state.user?.avatar_url);
 
   return {
-    uri: ProfileApi.getUserImageUrl(imageName)
+    uri: avatarUrl || ProfileApi.getUserImageUrl(imageName)
   };
 };
 
@@ -76,6 +78,19 @@ export const useUploadUserImage = (): UseUploadUserImageReturn => {
 
         if (!response.data.success) {
           throw new Error(response.data.message || 'Image upload failed.');
+        }
+
+        const avatarUrl = response.data.data?.avatar_url?.trim();
+        const { user, updateUser } = useAuthStore.getState();
+
+        if (avatarUrl && user) {
+          const updatedUser = {
+            ...user,
+            avatar_url: avatarUrl,
+          };
+
+          await AuthStorage.persistUser(updatedUser);
+          updateUser(updatedUser);
         }
 
         return response.data;

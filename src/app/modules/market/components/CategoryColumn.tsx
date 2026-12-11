@@ -87,7 +87,7 @@ const CategoryColumnItem: React.FC<CategoryColumnItemProps> = ({
                         {item.name}
                     </Text>
                     <Text className="text-white/50 text-sm font-medium mt-2">
-                        {item.listing_count} items
+                        {item.listing_count} ads
                     </Text>
                 </View>
             </View>

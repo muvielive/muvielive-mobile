@@ -17,11 +17,12 @@ import type {
 } from './movie.types';
 
 export const MovieApi = {
-  list: (page = 1, size = 20) =>
+  list: (page = 1, size = 20, search: string | undefined = '') =>
     apiClient.get<MoviesResponse>(ENDPOINTS.MOVIES.LIST, {
       params: {
         page,
         size,
+        search
       },
     }),
 

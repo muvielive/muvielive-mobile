@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { View, TextInput, Text, Pressable } from 'react-native';
+import { View, TextInput, Text, Pressable, type KeyboardTypeOptions } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 interface FloatingInputProps {
   label: string;
   value: string;
   required?: boolean,
+  placeholder?: string;
+  keyboardType?: KeyboardTypeOptions;
   onChangeText: (text: string) => void;
   secureTextEntry?: boolean;
   showPasswordToggle?: boolean;
@@ -17,6 +19,8 @@ export default function FloatingInput({
   label,
   value,
   required = false,
+  placeholder,
+  keyboardType,
   onChangeText,
   secureTextEntry = false,
   showPasswordToggle = false,
@@ -50,6 +54,9 @@ export default function FloatingInput({
       <View className={` ${canTogglePasswordVisibility ? 'flex-row items-center' : undefined} ${isFloating ? 'mt-2 -mb-3' : ''}`}>
         <TextInput
           value={value}
+          placeholder={placeholder}
+          placeholderTextColor="#9CA3AF"
+          keyboardType={keyboardType}
           onChangeText={onChangeText}
           secureTextEntry={secureTextEntry && !isPasswordVisible}
           onFocus={() => setIsFocused(true)}
