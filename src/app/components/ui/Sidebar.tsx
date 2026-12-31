@@ -9,6 +9,7 @@ import type { AppStackParamList } from '../../navigation/type';
 import Logo from "../../../../assets/logos/red-white.png";
 import Library from "../../../../assets/icons/library.png";
 import Friends from "../../../../assets/icons/friends.png";
+import Auction from "../../../../assets/icons/auction.png";
 import Group from "../../../../assets/icons/group.png";
 import Music from "../../../../assets/icons/music.png";
 import Chart from "../../../../assets/icons/chart.png";
@@ -101,21 +102,6 @@ export function Sidebar() {
             resizeMode="contain"
           />
         </TouchableOpacity>
-        <TouchableOpacity className="items-center gap-1"
-          onPress={() => {
-            close();
-            navigation.navigate('Library');
-          }}
-        >
-          <Image
-            source={Library}
-            className="h-8 w-8"
-            resizeMode="contain"
-          />
-          <Text className="mb-6 text-white">
-            Library
-          </Text>
-        </TouchableOpacity>
 
         <View className="items-center gap-1">
           <Image
@@ -128,7 +114,39 @@ export function Sidebar() {
           </Text>
         </View>
 
-        <View className="items-center gap-1">
+        <TouchableOpacity className="items-center gap-1"
+          onPress={() => {
+            close();
+            navigation.navigate('Library');
+          }}
+        >
+          <Image
+            source={Auction}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Live Auction
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity className="items-center gap-1"
+          onPress={() => {
+            close();
+            navigation.navigate('MarketCategories');
+          }}
+        >
+          <Image
+            source={Market}
+            className="h-8 w-8"
+            resizeMode="contain"
+          />
+          <Text className="mb-6 text-white">
+            Market Place
+          </Text>
+        </TouchableOpacity>
+
+        {/* <View className="items-center gap-1">
           <Image
             source={Group}
             className="h-8 w-8"
@@ -137,7 +155,7 @@ export function Sidebar() {
           <Text className="mb-6 text-white">
             Join Group
           </Text>
-        </View>
+        </View> */}
 
         <View className="items-center gap-1">
           <Image
@@ -160,22 +178,6 @@ export function Sidebar() {
             Chart
           </Text>
         </View>
-
-        <TouchableOpacity className="items-center gap-1"
-          onPress={() => {
-            close();
-            navigation.navigate('MarketCategories');
-          }}
-        >
-          <Image
-            source={Market}
-            className="h-8 w-8"
-            resizeMode="contain"
-          />
-          <Text className="mb-6 text-white">
-            Market Place
-          </Text>
-        </TouchableOpacity>
 
         <TouchableOpacity
           className="items-center gap-1"

@@ -1,6 +1,7 @@
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import GradientButton from './GradientButton';
 
 type typeVariant = "success" | "warning" | "error" | "info";
 
@@ -58,9 +59,16 @@ export default function Alert({ visible, title, message, type, showCancel, showC
                         }
 
                         {showConfirm &&
-                            <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={onConfirm}>
-                                <Text style={styles.confirmText}>{confirmText ? confirmText : 'OK'}</Text>
-                            </TouchableOpacity>
+                        <View className="w-full flex self-center items-center justify-center">
+                            <GradientButton
+                                title={confirmText ? confirmText : 'OK'}
+                                onPress={onConfirm ? onConfirm : () => {}}
+                                iconPosition="right"
+                                className="w-full rounded-lg"
+                                textClassName="text-xl"
+                                size="md"
+                            />
+                        </View>
                         }
                     </View>
                 </View>

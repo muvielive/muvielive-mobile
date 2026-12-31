@@ -13,6 +13,18 @@ type RetryConfig = InternalAxiosRequestConfig & {
 };
 
 let refreshPromise: Promise<string> | null = null;
+let sessionExpiryPromise: Promise<void> | null = null;
+
+const expireSession = () => {
+  if (!sessionExpiryPromise) {
+    useAuthStore.getState().logout({ redirectToLogin: true });
+    sessionExpiryPromise = AuthStorage.clear().finally(() => {
+      sessionExpiryPromise = null;
+    });
+  }
+
+  return sessionExpiryPromise;
+};
 
 apiClient.interceptors.request.use(config => {
   const { accessToken } = useAuthStore.getState();
@@ -52,6 +64,7 @@ apiClient.interceptors.response.use(
     const { refreshToken } = useAuthStore.getState();
 
     if (!refreshToken) {
+      await expireSession();
       return Promise.reject(error);
     }
 
@@ -91,10 +104,9 @@ apiClient.interceptors.response.use(
         `Bearer ${newAccessToken}`,
       );
 
-      return apiClient(originalRequest);
+      return await apiClient(originalRequest);
     } catch (refreshError) {
-      await AuthStorage.clear();
-      useAuthStore.getState().logout();
+      await expireSession();
 
       return Promise.reject(refreshError);
     } finally {

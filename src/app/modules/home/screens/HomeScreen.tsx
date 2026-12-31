@@ -15,6 +15,7 @@ import ScreenTop from '../../../components/ui/ScreenTop';
 import { Hit } from '../components/Hit';
 import { Trending } from '../components/Trending';
 import { Action } from '../components/Action';
+import { GlobalScrollView } from '../../../components/utils/GlobalScrollView';
 
 export function HomeScreen() {
   const [tab, setTab] = useState('home');
@@ -35,7 +36,7 @@ export function HomeScreen() {
       <View className="flex-1 bg-black pb-16">
         <ScreenTop compact={isScrolled} />
 
-        <ScrollView
+        <GlobalScrollView
           showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
@@ -45,8 +46,8 @@ export function HomeScreen() {
           <Hit />
           <Trending />
           <Action />
-    
-        </ScrollView>
+
+        </GlobalScrollView>
       </View>
 
       <BottomTab activeTab="home" />

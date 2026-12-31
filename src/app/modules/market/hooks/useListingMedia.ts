@@ -14,7 +14,7 @@ import { ListingMediaResponse } from '../api/market.types';
 import { MarketApi } from '../api/market.api';
 
 const MAX_MEDIA = 10;
-const MAX_VIDEO_DURATION = 60;
+const MAX_VIDEO_DURATION = 15;
 
 export const useListingMedia = () => {
     const [media, setMedia] = useState<ListingMedia[]>([]);
@@ -66,7 +66,7 @@ export const useListingMedia = () => {
                     if (asset.duration > MAX_VIDEO_DURATION) {
                         Alert.alert(
                             'Video too long',
-                            'Videos must not exceed 60 seconds.',
+                            'Videos must not exceed 15 seconds.',
                         );
                         continue;
                     }

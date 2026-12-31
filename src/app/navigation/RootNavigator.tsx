@@ -8,9 +8,10 @@ import { Sidebar } from '../components/ui/Sidebar';
 
 export function RootNavigator() {
   const authenticated = useAuthStore(state => state.authenticated);
+  const loginRequired = useAuthStore(state => state.loginRequired);
 
   if (!authenticated) {
-    return <AuthNavigator />;
+    return <AuthNavigator initialRouteName={loginRequired ? 'Login' : 'Home'} />;
   }
 
   return (

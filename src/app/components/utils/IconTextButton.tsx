@@ -27,6 +27,8 @@ interface IconTextButtonProps
   iconSize?: number;
   loading?: boolean;
   disabled?: boolean;
+  textClass?: string;
+  containerClass?: string;
 }
 
 const variants: Record<
@@ -107,6 +109,8 @@ export default function IconTextButton({
   iconSize,
   loading = false,
   disabled = false,
+  textClass = '',
+  containerClass = 'rounded-xl',
   ...props
 }: IconTextButtonProps) {
   const currentVariant = variants[variant];
@@ -127,7 +131,7 @@ export default function IconTextButton({
         items-center
         justify-center
         gap-2
-        rounded-xl
+        ${containerClass}
         ${isDisabled ? "opacity-50" : "opacity-100"}
       `}
     >
@@ -148,7 +152,7 @@ export default function IconTextButton({
         className={`
           ${currentSize.text}
           ${currentVariant.text}
-          font-bold
+          ${textClass}
         `}
       >
         {title}

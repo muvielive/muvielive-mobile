@@ -578,7 +578,7 @@ export function SearchableGroupedSelect<T = string>({
         statusBarTranslucent
         onRequestClose={closeDropdown}
       >
-        <View className="flex-1 justify-center px-5 py-8">
+        <View className="flex-1 justify-center px-5 py-8 w-full">
           <Pressable
             accessibilityLabel="Close dropdown"
             onPress={closeDropdown}

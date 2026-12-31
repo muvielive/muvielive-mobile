@@ -24,8 +24,8 @@ const SearchInput: React.FC<SearchInputProps> = ({
   onChangeText,
   onSearch,
   placeholder = 'Search...',
-  containerClassName = '',
-  inputClassName = '',
+  containerClassName = 'h-12',
+  inputClassName = 'p-0',
   iconColor = '#999999',
   placeholderColor = '#888888',
   ...textInputProps
@@ -38,7 +38,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
 
   return (
     <View
-      className={`flex-row items-center rounded-full border px-4 h-12 ${containerClassName}`}
+      className={`flex-row items-center rounded-full border px-4 ${containerClassName}`}
     >
       <TextInput
         value={value}
@@ -47,7 +47,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
         placeholderTextColor={placeholderColor}
         returnKeyType="search"
         onSubmitEditing={() => onSearch?.(value)}
-        className={`flex-1 text-white text-lg p-0 ${inputClassName}`}
+        className={`flex-1 text-white text-lg ${inputClassName}`}
         style={{ includeFontPadding: false }}
         {...textInputProps}
       />

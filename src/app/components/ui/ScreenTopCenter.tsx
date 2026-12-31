@@ -20,6 +20,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Logo from "../../../../assets/logos/red-white-icon.png";
 import Auction from "../../../../assets/icons/auction.png";
 import Cart from "../../../../assets/icons/cart.png";
+import Chat from "../../../../assets/icons/inbox-chat.png";
 import Plus from "../../../../assets/icons/plus.png";
 import Refresh from "../../../../assets/icons/refresh.png";
 import Favorite from "../../../../assets/icons/favorite2.png";
@@ -44,7 +45,7 @@ type HomeNavigationProp = NativeStackNavigationProp<AppStackParamList>;
 
 type TextPosition = "left" | "center" | "right";
 type MenuAction = "Marketplace Profile"
-    | "Marketplace Listings"
+    | "Marketplace"
     | "Create Listing"
     | "Live Auctions"
     | "Saved"
@@ -57,6 +58,7 @@ type MenuAction = "Marketplace Profile"
     | "Report User"
     | "Block User"
     | "Seller Dashboard"
+    | "Marketplace Inbox"
 
 type Screens =
     | "seller-dashboard"
@@ -67,23 +69,26 @@ type Screens =
     | "market-listing"
     | "listing-categories"
     | "listing-subcategories"
+    | "saved-listings"
+    | "chat-inbox"
     | "all";
 
 const menuItems: { label: MenuAction; icon?: string | any; image?: any; screens: Screens[] }[] = [
-    {
-        label: "Marketplace Profile", icon: "person-circle-outline",
-        screens: ["market-listing"]
-    },
-    { label: "Marketplace Listings", image: Cart, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
-    { label: "Live Auctions", image: Auction, screens: ["seller-dashboard", "listing-categories", "listing-subcategories", "market-listings", "market-listing"] },
+    // {
+    //     label: "Marketplace Profile", icon: "person-circle-outline",
+    //     screens: ["market-listing"]
+    // },
+    { label: "Marketplace", image: Cart, screens: ["seller-dashboard", "listing-categories", "listing-subcategories", "owned-listing", "owned-listings", "saved-listings", "chat-inbox"] },
+    { label: "Live Auctions", image: Auction, screens: ["seller-dashboard", "listing-categories", "listing-subcategories", "market-listings", "market-listing", "saved-listings"] },
     { label: "Saved", image: Favorite, screens: ["seller-dashboard", "listing-categories", "listing-subcategories", "market-listings", "market-listing"] },
     { label: "Refresh", image: Refresh, screens: ["seller-dashboard", "listing-categories", "listing-subcategories"] },
     { label: "Renew All", image: RefreshBadge, screens: ["owned-listings"] },
     { label: "Report Listing", image: Report, screens: ["market-listing"] },
     { label: "Similar Listings", image: Similar, screens: ["market-listing"] },
-    { label: "Report User", image: ReportUser, screens: ["market-listing", "seller-profile"] },
-    { label: "Block User", image: BlockUser, screens: ["market-listing", "seller-profile"] },
+    { label: "Report User", image: ReportUser, screens: ["seller-profile"] },
+    { label: "Block User", image: BlockUser, screens: ["seller-profile"] },
     { label: "Create Listing", image: Plus, screens: ["all"] },
+    { label: "Marketplace Inbox", image: Chat, screens: ["all"] },
     { label: "Overview", image: Dashboard, screens: ["all"] },
     { label: "Muvie Live Home", image: Logo, screens: ["all"] },
 ];
@@ -131,14 +136,14 @@ export function ScreenTopCenter({
             case "Marketplace Profile":
                 navigation.navigate("Profile");
                 break;
-            case "Marketplace Listings":
+            case "Marketplace":
                 navigation.navigate('MarketListings', {});
                 break;
             case "Live Auctions":
                 navigation.navigate("LiveAuctions");
                 break;
             case "Saved":
-                navigation.navigate("Library");
+                navigation.navigate("MarketSavedListings");
                 break;
             case "Refresh":
                 if (onRightButtonPress) {
@@ -167,6 +172,9 @@ export function ScreenTopCenter({
             case "Create Listing":
                 navigation.navigate("CreateMarketListing", {});
                 break;
+            case "Marketplace Inbox":
+                navigation.navigate("ChatInbox", {type: "market"});
+                break;
             case "Overview":
                 navigation.navigate("SellerDashboard");
                 break;
@@ -178,19 +186,20 @@ export function ScreenTopCenter({
 
     const handleBackBtnAction = (action: Screens | undefined) => {
 
-        // switch (action) {
-        //     case "owned-listing":
-        //         navigation.navigate("SellerMarketListings");
-        //         break;
-        //     default:
-        navigation.goBack();
-        // }
+        switch (action) {
+            case "owned-listing":
+                navigation.navigate("SellerMarketListings");
+                break;
+            default:
+                navigation.goBack();
+        }
     };
 
     const avatarUri = userAvatar.uri;
     const home = menuItems.at(-1);
     const overview = menuItems.at(-2);
-    const createListing = menuItems.at(-3);
+    const inbox = menuItems.at(-3);
+    const createListing = menuItems.at(-4);
 
     const renewAllListings = async () => {
 
@@ -222,26 +231,27 @@ export function ScreenTopCenter({
     return (
         <>
             <View
-                className="flex-row flex-nowrap items-center justify-between"
+                className="flex-row flex-nowrap items-center justify-between pb-8"
                 style={{
-                    paddingTop: insets.top + 16,
+                    paddingTop: insets.top + 7,
                     position: 'relative',
+                    zIndex: 1000
                 }}
             >
                 <TouchableOpacity
-                    className="absolute left-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900"
+                    className="absolute left-0 h-10 w-10 items-center justify-center rounded-full bg-neutral-900"
                     activeOpacity={0.8}
                     onPress={() => handleBackBtnAction(screen)}
                     style={{
                         position: 'absolute',
-                        left: 0,
+                        left: 3,
                     }}
                 >
-                    <Ionicons name="chevron-back" size={30} color="#fff" />
+                    <Ionicons name="chevron-back" size={28} color="#fff" />
                 </TouchableOpacity>
                 <View className={`absolute ${textPosition === 'left' ? textLeftSpace : 'left-0 right-0 items-center'}`}>
                     <Text
-                        className="text-white text-2xl font-semibold"
+                        className="text-white text-xl"
                     >
                         {title}
                     </Text>
@@ -250,18 +260,18 @@ export function ScreenTopCenter({
 
                 {rightIconName && !hasAvatar ? (
                     <TouchableOpacity
-                        className={`absolute right-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900 ${menuVisible ? 'bg-primary' : ''}`}
+                        className={`absolute right-0 h-10 w-10 items-center justify-center rounded-full bg-neutral-900 ${menuVisible ? 'bg-primary' : ''}`}
                         activeOpacity={0.8}
                         onPress={rightIconName === "ellipsis-horizontal" && !onRightButtonPress
                             ? () => setMenuVisible(true)
                             : onRightButtonPress}
                     >
-                        <Ionicons name={rightIconName} size={30} color="#fff" />
+                        <Ionicons name={rightIconName} size={28} color="#fff" />
                     </TouchableOpacity>
                 ) : ''}
                 {hasAvatar && (
                     <TouchableOpacity
-                        className={`absolute right-0 h-12 w-12 items-center justify-center rounded-full bg-neutral-900 ${menuVisible ? 'bg-primary' : ''}`}
+                        className={`absolute right-0 h-10 w-10 items-center justify-center rounded-full bg-neutral-900 ${menuVisible ? 'bg-primary' : ''}`}
                         activeOpacity={0.8}
                         onPress={rightIconName === "ellipsis-horizontal"
                             ? () => setMenuVisible(true)
@@ -303,7 +313,7 @@ export function ScreenTopCenter({
                             onPress={() => setMenuVisible(false)}
                             style={StyleSheet.absoluteFill}
                         />
-                        <View style={[styles.menu, { top: insets.top + 48 }]}>
+                        <View style={[styles.menu, { top: insets.top + 80 }]}>
                             {menuItems.map(item => (
                                 screen !== undefined && item.screens.includes(screen) &&
                                 <TouchableOpacity
@@ -336,6 +346,21 @@ export function ScreenTopCenter({
                                     <Image source={createListing?.image} className="h-6 w-6" resizeMode="contain" />
                                 }
                                 <Text style={styles.menuItemText}>{createListing?.label}</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                key={inbox?.label}
+                                accessibilityRole="button"
+                                accessibilityLabel={inbox?.label}
+                                activeOpacity={0.7}
+                                onPress={() => handleMenuAction(inbox?.label)}
+                                style={styles.menuItem}
+                            >
+                                {inbox?.icon ?
+                                    <Ionicons name={inbox?.icon} size={22} color="#fff" />
+                                    :
+                                    <Image source={inbox?.image} className="h-6 w-6" resizeMode="contain" />
+                                }
+                                <Text style={styles.menuItemText}>{inbox?.label}</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 key={overview?.label}

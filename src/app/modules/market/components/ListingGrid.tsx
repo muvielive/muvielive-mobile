@@ -37,6 +37,7 @@ interface ListingGridProps {
 interface ListingGridImageProps {
   item: ListingItem;
   imageAspectRatio: number;
+  showCondition?: boolean;
 }
 
 type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
@@ -44,10 +45,14 @@ type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 const ListingGridImage: React.FC<ListingGridImageProps> = ({
   item,
   imageAspectRatio,
+  showCondition
 }) => {
   const [imageLoaded, setImageLoaded] = React.useState(false);
   const [imageHeight, setImageHeight] = React.useState(0);
-  const hours = getHoursSince(String(item.created_at))
+  const hours = getHoursSince(String(item.created_at));
+  const condition = getCondition('value', item.condition);
+  const condition_text = condition ? 'text-' + condition.color + '-700' : 'text-green-700';
+  const condition_bg = condition ? condition.color === 'red' ? "bg-" + condition.color + "-50" : "bg-" + condition.color + "-100" : 'bg-green-100';
   return (
     <View
       className="w-full relative overflow-hidden rounded-xl bg-neutral-800"
@@ -94,6 +99,13 @@ const ListingGridImage: React.FC<ListingGridImageProps> = ({
           </Text>
         </View>
       )}
+      {!item.is_nearby && hours > JUSTLISTED_HOURS && item.condition && showCondition && (
+        <View className="absolute top-3 left-2 bg-white px-2.5 py-1 rounded-lg">
+          <Text className={`${condition_text} text-sm font-medium`}>
+            {subString(slugToTitle(item.condition))}
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -113,9 +125,9 @@ const ListingGrid: React.FC<ListingGridProps> = ({
   const navigation = useNavigation<HomeNavigationProp>();
   const renderItem: ListRenderItem<ListingItem> = ({ item }) => {
     const currency = getCurrency('value', item.currency);
-    const condition = getCondition('value', item.condition);
-    const condition_text = condition ? 'text-' + condition.color + '-700' : 'text-green-700';
-    const condition_bg = condition ? condition.color === 'red' ? "bg-" + condition.color + "-50" : "bg-" + condition.color + "-100" : 'bg-green-100';
+    // const condition = getCondition('value', item.condition);
+    // const condition_text = condition ? 'text-' + condition.color + '-700' : 'text-green-700';
+    // const condition_bg = condition ? condition.color === 'red' ? "bg-" + condition.color + "-50" : "bg-" + condition.color + "-100" : 'bg-green-100';
 
     return (
       <Pressable
@@ -139,15 +151,15 @@ const ListingGrid: React.FC<ListingGridProps> = ({
               className={`${priceClass}`}
               numberOfLines={1}
             >
-              {formatMoney(Number(item.price_from), item.currency, currency?.locale)}
+              {formatMoney(Number(item.price ?? item.price_from), item.currency, currency?.locale)}
             </Text>
-            {showCondition &&
+            {/* {showCondition &&
               <Text
                 className={`flex items-center justify-center ${condition_text} text-md ${condition_bg} rounded-lg px-2.5`}
               >
                 {subString(slugToTitle(item.condition))}
               </Text>
-            }
+            } */}
           </View>
           {showName &&
             <Text

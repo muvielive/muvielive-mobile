@@ -19,11 +19,12 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { ScreenTopCenter } from '../../../../components/ui/ScreenTopCenter';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserStackParamList } from '../../../../navigation/type';
-import { formatMoney, getApiErrorMessage2 } from '../../../../lib/utils';
+import { formatMoney, getApiErrorMessage2, getCurrency } from '../../../../lib/utils';
 import { Listing } from '../../api/market.types';
 import { useDeleteListing, useListMedia, useOwnedListing, useUpdateListingStatus } from '../../hooks';
 import GradientButton from '../../../../components/ui/GradientButton';
 import FavoritePlus from '../../../../../../assets/icons/favorite-plus.png';
+import TagBox from '../../../../../../assets/icons/box-tag.png';
 import { ImageSkeleton } from '../../../../components/ui/loaders/ImageSkeleton';
 import BottomSheetModal from '../../../../components/ui/BottomSheetModal';
 import { useNavigation } from '@react-navigation/native';
@@ -33,6 +34,7 @@ import RefreshBadge from "../../../../../../assets/icons/refresh-badge.png";
 import BoxCancel from "../../../../../../assets/icons/box-cancel.png";
 import Modal from '../../../../components/ui/Modal';
 import BottomTab from '../../../../components/ui/BottomTab';
+import { ListingDetailFields } from '../../components/ListingDetailFields';
 
 type ListingImage = string | { url: string };
 
@@ -216,6 +218,8 @@ export function SellerListingScreen({ route }: ViewListingScreenProps) {
         </TouchableOpacity>
     );
 
+    const currency = getCurrency('value', listing.currency)
+
     return (
         <SafeAreaView className="flex-1 bg-black pt-12">
 
@@ -327,7 +331,7 @@ export function SellerListingScreen({ route }: ViewListingScreenProps) {
                     </Text>
 
                     <Text className="text-[#FF3045] text-[24px] font-bold mt-3">
-                        {formatMoney(Number(listing.price_from), 'NGN', 'en-NG')}
+                        {formatMoney(Number(listing.price ?? listing.price_from), listing.currency, currency?.locale)}
                     </Text>
 
                     <View className="flex-row items-center mt-1">
@@ -470,6 +474,10 @@ export function SellerListingScreen({ route }: ViewListingScreenProps) {
                     </View>
 
                 </View>
+                <ListingDetailFields
+                    listing={listing}
+                    // officeAddress={seller?.office_address}
+                />
                 <BottomSheetModal
                     visible={openBottomModal}
                     onClose={() => {
@@ -478,10 +486,22 @@ export function SellerListingScreen({ route }: ViewListingScreenProps) {
                     }}
                     height="45%"
                     backgroundColor="#282626"
-                // showCloseButton={false}
+                    topRadius={32}
                 >
-                    <View className="flex-1 items-start gap-1 px-4">
-
+                    <View className="flex-1 items-start gap-1 px-4 mt-3">
+                        <TouchableOpacity
+                            className="flex-row items-center gap-2"
+                            onPress={() => navigation.navigate('SellerMarketListings')}
+                        >
+                            <View className="w-14 h-14 items-center justify-center">
+                                <Image
+                                    source={TagBox}
+                                    resizeMode='contain'
+                                    className="w-7 h-7"
+                                />
+                            </View>
+                            <Text className="text-white/80 text-lg font-bold">My Listings</Text>
+                        </TouchableOpacity>
                         <TouchableOpacity
                             className="flex-row items-center gap-2"
                             onPress={() => { setActive('share') }}

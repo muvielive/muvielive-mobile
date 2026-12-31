@@ -30,6 +30,7 @@ import ResponseNotifier, { ResponseType } from "../../../components/ui/ResponseN
 import BottomSheetModal from "../../../components/ui/BottomSheetModal";
 import { useWallet } from "../../user/hooks";
 import AppActivityIndicator from "../../../components/ui/AppActivityIndicator";
+import GradientButton from "../../../components/ui/GradientButton";
 
 type HomeNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -331,7 +332,7 @@ export function HeroBanner() {
                     <Image
                         source={{ uri: posterUri }}
                         resizeMode="cover"
-                        className="absolute inset-0 h-full w-full"
+                        className="absolute inset-0 h-auto w-full"
                     />
                 ) : !posterUri ? (
                     <View className="absolute inset-0 bg-neutral-900" />
@@ -377,7 +378,7 @@ export function HeroBanner() {
                 {/* Movie information */}
                 <View
                     className="flex-1 justify-end px-5"
-                    style={{ paddingBottom: Math.max(insets.bottom, 24) + 18 }}
+                    style={{ paddingBottom: Math.min(insets.bottom, 6) }}
                 >
                     <Text
                         numberOfLines={2}
@@ -424,13 +425,24 @@ export function HeroBanner() {
                     )}
 
                     {/* Actions */}
-                    <View className="mt-6 flex-row justify-center gap-3">
-                        <IconTextButton
+                    <View className="mt-6 px-4 flex-row justify-center gap-3">
+                        {/* <IconTextButton
                             title="Watch Now"
                             icon="play"
                             variant="primary"
                             onPress={() => handleWatch(item.id)}
-                        />
+                        /> */}
+                        <View className="w-1/2 flex self-center items-center justify-center">
+                            <GradientButton
+                                title="Watch Now"
+                                onPress={() => handleWatch(item.id)}
+                                icon={"play"}
+                                iconPosition="left"
+                                className="w-full rounded-lg"
+                                textClassName="text-md"
+                                size="sm"
+                            />
+                        </View>
 
                         <IconTextButton
                             title="Add to Favorite"
@@ -439,6 +451,7 @@ export function HeroBanner() {
                             onPress={() => {
                                 // Connect to your existing favorites action.
                             }}
+                            containerClass="rounded-lg"
                         />
                     </View>
 

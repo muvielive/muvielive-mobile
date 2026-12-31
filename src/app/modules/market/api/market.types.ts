@@ -165,9 +165,11 @@ export interface Listing {
   slug: string;
   price_from: string;
   price_to: string;
+  price: string;
   qty: number;
   currency: string;
   brand: string;
+  model?: string | null;
   type: string;
   status: string;
   condition: string;
@@ -188,6 +190,7 @@ export interface Listing {
   image_url?: string | null;
   seller: SellerFull
   online_status: OnlineStatus | null;
+  [key: string]: unknown;
 }
 
 export interface ListingsData {
@@ -254,6 +257,7 @@ export interface EditListingRequest {
   price_to: number;
   currency: string;
   brand: string;
+  model: string;
   type: string;
   status: string;
   location: string;
@@ -263,6 +267,7 @@ export interface EditListingRequest {
   run_auto_ads: boolean;
   offer_delivery: boolean;
   delivery: string | null;
+  [key: string]: unknown;
 }
 
 export interface ListingMedia {
@@ -473,4 +478,23 @@ export interface CreateReportRequest {
 export interface EditReportRequest {
   reportId: string;
   report: string;
+}
+
+export interface MarketListingSave {
+  id: string;
+  listing_id: string;
+  user_id: string;
+  listing: Listing
+}
+
+export interface MarketListingSaveResponse {
+  success: boolean,
+  message: string,
+  data: MarketListingSave;
+}
+
+export interface MarketListingSavesResponse {
+  success: boolean,
+  message: string,
+  data: MarketListingSave[];
 }

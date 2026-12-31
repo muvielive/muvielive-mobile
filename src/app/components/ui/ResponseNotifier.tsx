@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import GradientButton from './GradientButton';
 
 export type ResponseType = 'success' | 'error' | 'warning' | 'info';
 
@@ -90,21 +91,21 @@ export function ResponseNotifier({
     }
   }, [visible, translateY, opacity]);
 
-      const handleButtonPress = () => {
-        if (onButtonPress) {
-          onButtonPress();
-        } else {
-          onClose();
-        }
-      };
+  const handleButtonPress = () => {
+    if (onButtonPress) {
+      onButtonPress();
+    } else {
+      onClose();
+    }
+  };
 
-      const handleButtonPress2 = () => {
-        if (onNavigate) {
-          onNavigate();
-        } else {
-          onClose();
-        }
-      };
+  const handleButtonPress2 = () => {
+    if (onNavigate) {
+      onNavigate();
+    } else {
+      onClose();
+    }
+  };
 
   return (
     <Modal
@@ -148,27 +149,29 @@ export function ResponseNotifier({
 
           <Text style={styles.message}>{message}</Text>
           <View className="flex-row w-full justify-center gap-2">
-            <Pressable
-              onPress={handleButtonPress}
-              style={[
-                styles.button,
-                { backgroundColor: "#FF323E" },
-              ]}
-              className={`${onNavigate ? 'w-1/2' : 'w-full'}`}
-            >
-              <Text style={styles.buttonText}>{buttonText}</Text>
-            </Pressable>
+            
+              <View className={`${onNavigate ? 'w-1/2' : 'w-full'} flex self-center items-center justify-center`}>
+                <GradientButton
+                  title={buttonText}
+                  onPress={handleButtonPress}
+                  iconPosition="right"
+                  className="w-full rounded-lg"
+                  textClassName="text-xl"
+                  size="md"
+                />
+              </View>
+            
             {onNavigate && (
-            <Pressable
-              onPress={handleButtonPress2}
-              style={[
-                styles.button,
-                { backgroundColor: "#dedada" },
-              ]}
-              className="w-1/2"
-            >
-              <Text style={styles.buttonText2}>{buttonText2}</Text>
-            </Pressable>
+              <Pressable
+                onPress={handleButtonPress2}
+                style={[
+                  styles.button,
+                  { backgroundColor: "#dedada" },
+                ]}
+                className="w-1/2"
+              >
+                <Text style={styles.buttonText2}>{buttonText2}</Text>
+              </Pressable>
             )}
           </View>
         </Animated.View>

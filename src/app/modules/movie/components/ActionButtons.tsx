@@ -22,7 +22,7 @@ export function ActionButtons({ movie }: Props) {
 
   const handleAddToCart = async () => {
     try {
-      await addCart.mutateAsync();
+      await addCart.mutateAsync(); 
       toast.success('Added to cart');
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Could not add to cart'));

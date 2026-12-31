@@ -27,6 +27,8 @@ import type {
   ReportResponse,
   CreateReportRequest,
   EditReportRequest,
+  MarketListingSaveResponse,
+  MarketListingSavesResponse,
 } from './market.types';
 
 export const MarketApi = {
@@ -215,4 +217,23 @@ export const MarketApi = {
 
   deleteReport: (reportId: string) =>
     apiClient.delete(ENDPOINTS.MARKET.DELETE_REPORT(reportId)),
+
+  getSaves: () =>
+    apiClient.get<MarketListingSavesResponse>(ENDPOINTS.MARKET.SAVES),
+
+  getSave: (saveId: string) =>
+    apiClient.get<MarketListingSaveResponse>(
+      ENDPOINTS.MARKET.SAVE(saveId),
+    ),
+
+  addSave: (listingId: string) =>
+    apiClient.post<MarketListingSaveResponse>(
+      ENDPOINTS.MARKET.ADD_SAVE(listingId),
+    ),
+
+  removeSave: (listingId: string) =>
+    apiClient.delete<MarketListingSaveResponse>(
+      ENDPOINTS.MARKET.REMOVE_SAVE(listingId),
+    ),
+
 };

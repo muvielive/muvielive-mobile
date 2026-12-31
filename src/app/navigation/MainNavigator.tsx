@@ -27,6 +27,9 @@ import { SellerProfileScreen } from '../modules/market/screens/buyer/SellerProfi
 import { SellerReviewsScreen } from '../modules/market/screens/buyer/SellerReviewsScreen';
 import { LoginScreen } from '../modules/auth/screens/LoginScreen';
 import { JobServiceCategoriesScreen } from '../modules/market/screens/buyer/JobServiceCategoriesScreen';
+import { SavedListingsScreen } from '../modules/market/screens/buyer/SavedListingsScreen';
+import { MarketInboxScreen } from '../modules/chat/screens/MarketInboxScreen';
+import ChatScreen from '../modules/chat/screens/ChatScreen';
 
 const Stack = createNativeStackNavigator<UserStackParamList>();
 
@@ -137,12 +140,6 @@ export function MainNavigator({ initialRouteName = 'Home' }: Props) {
         options={{ headerShown: false }}
       />
 
-      {/* <Stack.Screen
-        name="SellerDashboard"
-        component={SellerDashboardScreen}
-        options={{ headerShown: false }}
-      /> */}
-
       <Stack.Screen
         name="CreateMarketListing"
         component={CreateListingScreen}
@@ -188,6 +185,24 @@ export function MainNavigator({ initialRouteName = 'Home' }: Props) {
       <Stack.Screen
         name="MarketSellerReviews"
         component={SellerReviewsScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="MarketSavedListings"
+        component={SavedListingsScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="ChatInbox"
+        component={MarketInboxScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="ChatMessage"
+        component={ChatScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

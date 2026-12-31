@@ -11,8 +11,9 @@ import {
   ImageSource,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 type btnPosition = "start" | "center" | "end";
 
 interface GradButtonProps {
@@ -32,7 +33,7 @@ interface GradButtonProps {
   textStyle?: TextStyle;
   loadingText?: string;
   loaderColor?: string;
-  icon?: React.ReactNode;
+  icon?: string;
   image?: ImageSource;
   iconPosition?: 'left' | 'right';
   start?: { x: number; y: number };
@@ -44,6 +45,10 @@ const SIZE_STYLES: Record<
   ButtonSize,
   { height: number; textClass: string }
 > = {
+  xs: {
+    height: 28,
+    textClass: 'text-xs',
+  },
   sm: {
     height: 38,
     textClass: 'text-sm',
@@ -112,6 +117,7 @@ const GradientButton: React.FC<GradButtonProps> = ({
     >
       <LinearGradient
         colors={colors}
+        locations={[0.5, 1]}
         start={start}
         end={end}
         style={{
@@ -140,7 +146,11 @@ const GradientButton: React.FC<GradButtonProps> = ({
           ) : (
             <>
               {icon && iconPosition === 'left' ? (
-                <View className="mr-4">{icon}</View>
+                 <Ionicons
+                          name={icon as any}
+                          size={24}
+                          color={loaderColor}
+                        />
               ) : null}
               {image && iconPosition === 'left' ? (
                 <View className="mr-4">
@@ -153,7 +163,7 @@ const GradientButton: React.FC<GradButtonProps> = ({
               ) : null}
 
               <Text
-                className={`font-semibold ${sizeConfig.textClass} ${textClassName}`}
+                className={`${textClassName ? textClassName : sizeConfig.textClass}`}
                 style={[{ color: textColor }, textStyle]}
                 numberOfLines={1}
               >

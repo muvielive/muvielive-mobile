@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -9,6 +9,7 @@ import {
     Text,
     TouchableOpacity,
     Image,
+    Alert,
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
@@ -104,11 +105,13 @@ export function SubCategoriesScreen({
     }, [subCategories, search]);
 
     const handleNav = (category: CategoryItem) => {
-        if (parentId) {
+        
+        if (category.parent_id) {
             navigation.navigate('MarketSubCategories', {
                 categoryId: category.id,
                 categoryName: category.name,
-                parentId: category.parent_id
+                parentId: category.parent_id, 
+                childCount: category.children?.length
             });
         } else {
             navigation.navigate('MarketListings', {
@@ -132,10 +135,10 @@ export function SubCategoriesScreen({
     const title = subString(categoryName, 30);
 
     return (
-        <SafeAreaView className="flex-1 bg-black pt-12">
+        <SafeAreaView className="flex-1 bg-black pt-6">
 
             <ScreenTopCenter
-                title={title + ' ' + categoryType}
+                title={title}
                 rightIconName="ellipsis-horizontal"
                 textLeftSpace={
                     title.length <= 15
@@ -147,14 +150,14 @@ export function SubCategoriesScreen({
                 screen="listing-subcategories"
             />
 
-            <View className="flex-row items-center justify-between px-4 mb-4 gap-6">
+            <View className="flex-row items-center justify-between px-4 mt-6 mb-4 gap-6">
 
                 <SearchInput
                     value={search}
                     onChangeText={setSearch}
                     onSearch={handleSearch}
                     placeholder="Search items..."
-                    containerClassName="flex-1 mr-2 border border-white/80"
+                    containerClassName="flex-1 mr-2 border border-white/80 h-12"
                 />
 
                 <TouchableOpacity
@@ -178,7 +181,6 @@ export function SubCategoriesScreen({
                 <View className="flex bg-black px-2 mb-32 mt-3">
 
                     {childCount && childCount > 0 && categoryType !== 'cv' ? (
-
                         isLoading2 ? (
                             <SubCategorySkeleton
                                 count={8}
@@ -212,6 +214,8 @@ export function SubCategoriesScreen({
                                 imageHeight={60}
                                 imageWidth={60}
                                 onPress={handleNav}
+                                allowAll={false}
+                                checkChildren={true}
                             />
 
                         )

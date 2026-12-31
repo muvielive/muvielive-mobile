@@ -1,7 +1,9 @@
+
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import React, {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from 'react';
@@ -15,15 +17,15 @@ import {
   StyleSheet,
   Text,
   View,
-  type StyleProp,
-  type ViewStyle,
 } from 'react-native';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
+const MAX_SHEET_HEIGHT = SCREEN_HEIGHT * 0.92;
 
 export interface BottomSheetModalRef {
   open: () => void;
   close: () => void;
+  getCurrentHeight: () => number;
 }
 
 interface BottomSheetModalProps {
@@ -43,9 +45,14 @@ interface BottomSheetModalProps {
   spaceDown?: number;
   headerClass?: string;
   topRadius?: number;
+  bodyClose?: boolean;
+  onHeightChange?: (height: number) => void;
 }
 
-const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalProps>(
+const BottomSheetModal = React.forwardRef<
+  BottomSheetModalRef,
+  BottomSheetModalProps
+>(
   (
     {
       visible,
@@ -58,33 +65,91 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
       backdropOpacity = 0.5,
       showCloseButton = true,
       showHandle = true,
-      handleClass= 'items-center mt-2',
+      handleClass = 'items-center mt-2',
       dismissOnBackdropPress = true,
-      contentClass,
+      contentClass = '',
       spaceDown = 0,
       headerClass = '',
       topRadius = 12,
+      bodyClose = true,
+      onHeightChange
     },
     ref,
   ) => {
     const [mounted, setMounted] = useState(visible);
 
+    // Calculate initial sheet height.
+    const getSheetHeight = useCallback(
+      (value: number | `${number}%`) => {
+        const calculated =
+          typeof value === 'number'
+            ? value
+            : (SCREEN_HEIGHT * parseFloat(value)) / 100;
+
+        return Math.max(
+          1,
+          Math.min(calculated, MAX_SHEET_HEIGHT),
+        );
+      },
+      [],
+    );
+
+    const initialHeight = getSheetHeight(height);
+
+    // Keep height values outside React state for smooth dragging.
+    const initialHeightRef = useRef(initialHeight);
+    const currentHeightRef = useRef(initialHeight);
+    const gestureStartHeightRef = useRef(initialHeight);
+
+    const dragOffsetRef = useRef(0);
+
+    // Animation values are deliberately separated.
+    // translateY uses the native driver.
     const translateY = useRef(
       new Animated.Value(SCREEN_HEIGHT),
     ).current;
 
-    const backdrop = useRef(new Animated.Value(0)).current;
+    // Height uses the JS driver only.
+    const sheetHeight = useRef(
+      new Animated.Value(initialHeight),
+    ).current;
 
-    const sheetHeight =
-      typeof height === 'number'
-        ? Math.min(height, SCREEN_HEIGHT)
-        : (SCREEN_HEIGHT * parseFloat(height)) / 100;
+    // Backdrop uses the native driver.
+    const backdrop = useRef(
+      new Animated.Value(0),
+    ).current;
 
+    // Keep initial height synchronized with the prop.
+    useEffect(() => {
+      initialHeightRef.current = initialHeight;
+
+      if (
+        Math.abs(
+          currentHeightRef.current -
+          gestureStartHeightRef.current,
+        ) < 1
+      ) {
+        currentHeightRef.current = initialHeight;
+        gestureStartHeightRef.current = initialHeight;
+
+        sheetHeight.setValue(initialHeight);
+      }
+    }, [initialHeight, sheetHeight]);
+
+    // Open animation.
     const animateOpen = useCallback(() => {
       setMounted(true);
 
+      const startHeight = initialHeightRef.current;
+
+      currentHeightRef.current = startHeight;
+      gestureStartHeightRef.current = startHeight;
+
+      sheetHeight.setValue(startHeight);
       translateY.setValue(SCREEN_HEIGHT);
       backdrop.setValue(0);
+
+      onHeightChange?.(startHeight);
 
       requestAnimationFrame(() => {
         Animated.parallel([
@@ -95,6 +160,7 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
             stiffness: 240,
             mass: 0.8,
           }),
+
           Animated.timing(backdrop, {
             toValue: backdropOpacity,
             duration: 220,
@@ -102,8 +168,14 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
           }),
         ]).start();
       });
-    }, [backdrop, backdropOpacity, translateY]);
+    }, [
+      sheetHeight,
+      translateY,
+      backdrop,
+      backdropOpacity,
+    ]);
 
+    // Close animation.
     const animateClose = useCallback(
       (notify = true) => {
         Animated.parallel([
@@ -112,67 +184,194 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
             duration: 240,
             useNativeDriver: true,
           }),
+
           Animated.timing(backdrop, {
             toValue: 0,
             duration: 200,
             useNativeDriver: true,
           }),
         ]).start(({ finished }) => {
-          if (finished) {
-            setMounted(false);
+          if (!finished) return;
 
-            if (notify) {
-              onClose?.();
-            }
+          setMounted(false);
+
+          if (notify) {
+            onClose?.();
           }
         });
       },
-      [backdrop, onClose, translateY],
+      [translateY, backdrop, onClose],
     );
 
+    // Refs allow PanResponder to access current callbacks.
+    const closeRef = useRef(animateClose);
+    closeRef.current = animateClose;
+
+    // Synchronize visibility.
     useEffect(() => {
       if (visible) {
         animateOpen();
       } else if (mounted) {
         animateClose(false);
       }
-    }, [visible]); // Visibility controls opening and closing.
+    }, [visible, animateOpen, animateClose]);
 
-    React.useImperativeHandle(ref, () => ({
-      open: animateOpen,
-      close: () => animateClose(true),
-    }), [animateOpen, animateClose]);
+    // Expose imperative methods.
+    useImperativeHandle(
+      ref,
+      () => ({
+        open: animateOpen,
+        close: () => animateClose(true),
+        getCurrentHeight: () => currentHeightRef.current,
+      }),
+      [animateOpen, animateClose],
+    );
 
+    // Animate to a specific height.
+    // const snapToHeight = useCallback(
+    //   (targetHeight: number) => {
+    //     currentHeightRef.current = targetHeight;
+
+    //     Animated.spring(sheetHeight, {
+    //       toValue: targetHeight,
+    //       useNativeDriver: false,
+    //       damping: 25,
+    //       stiffness: 220,
+    //       mass: 0.8,
+    //     }).start();
+    //   },
+    //   [sheetHeight],
+    // );
+
+    const snapToHeight = useCallback(
+      (targetHeight: number) => {
+        currentHeightRef.current = targetHeight;
+        onHeightChange?.(targetHeight);
+
+        Animated.spring(sheetHeight, {
+          toValue: targetHeight,
+          useNativeDriver: false,
+          damping: 25,
+          stiffness: 220,
+          mass: 0.8,
+        }).start();
+      },
+      [sheetHeight, onHeightChange],
+    );
+
+    // Gesture handling is restricted to the handle.
     const panResponder = useRef(
       PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+
         onMoveShouldSetPanResponder: (_, gesture) =>
-          gesture.dy > 8 &&
+          Math.abs(gesture.dy) > 5 &&
           Math.abs(gesture.dy) > Math.abs(gesture.dx),
 
+        onMoveShouldSetPanResponderCapture: (_, gesture) =>
+          Math.abs(gesture.dy) > 5 &&
+          Math.abs(gesture.dy) > Math.abs(gesture.dx),
+
+        onPanResponderTerminationRequest: () => false,
+
+        onPanResponderGrant: () => {
+          gestureStartHeightRef.current =
+            currentHeightRef.current;
+
+          dragOffsetRef.current = 0;
+        },
+
         onPanResponderMove: (_, gesture) => {
+          const startHeight = gestureStartHeightRef.current;
+          const minHeight = initialHeightRef.current;
+
+          const nextHeight = Math.min(
+            MAX_SHEET_HEIGHT,
+            Math.max(minHeight, startHeight - gesture.dy),
+          );
+
+          currentHeightRef.current = nextHeight;
+
+          onHeightChange?.(nextHeight);
+
+          // Update height with JS driver.
+          sheetHeight.setValue(nextHeight);
+
           if (gesture.dy > 0) {
-            translateY.setValue(gesture.dy);
+            const remainingDrag =
+              gesture.dy - (startHeight - minHeight);
+
+            // Only translate the sheet after it reaches
+            // its original height.
+            dragOffsetRef.current = Math.max(
+              0,
+              remainingDrag,
+            );
+
+            translateY.setValue(dragOffsetRef.current);
+          } else {
+            dragOffsetRef.current = 0;
+            translateY.setValue(0);
           }
         },
 
         onPanResponderRelease: (_, gesture) => {
-          if (gesture.dy > 120 || gesture.vy > 1.2) {
-            animateClose(true);
-          } else {
-            Animated.spring(translateY, {
-              toValue: 0,
-              useNativeDriver: true,
-              damping: 25,
-              stiffness: 220,
-            }).start();
-          }
-        },
+          const minHeight = initialHeightRef.current;
+          const maxHeight = MAX_SHEET_HEIGHT;
 
-        onPanResponderTerminate: () => {
+          const remainingDrag = dragOffsetRef.current;
+
+          // Dismiss only after dragging beyond the
+          // original height or swiping down quickly.
+          if (
+            remainingDrag > 120 ||
+            (remainingDrag > 0 && gesture.vy > 1.2) ||
+            (
+              gestureStartHeightRef.current <= minHeight + 5 &&
+              gesture.dy > 120
+            )
+          ) {
+            closeRef.current(true);
+            return;
+          }
+
+          const currentHeight = currentHeightRef.current;
+
+          const midpoint = (minHeight + maxHeight) / 2;
+
+          let targetHeight = minHeight;
+
+          if (
+            gesture.vy < -0.5 ||
+            (
+              gesture.vy >= -0.5 &&
+              currentHeight > midpoint
+            )
+          ) {
+            targetHeight = maxHeight;
+          }
+
+          // A downward drag from expanded state collapses.
+          if (gesture.dy > 0) {
+            targetHeight = minHeight;
+          }
+
+          snapToHeight(targetHeight);
+
           Animated.spring(translateY, {
             toValue: 0,
             useNativeDriver: true,
+            damping: 25,
+            stiffness: 220,
           }).start();
+        },
+
+        onPanResponderTerminate: () => {
+          dragOffsetRef.current = 0;
+
+          translateY.setValue(0);
+
+          snapToHeight(initialHeightRef.current);
         },
       }),
     ).current;
@@ -185,10 +384,14 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
         statusBarTranslucent
         onRequestClose={() => animateClose(true)}
       >
-        <View style={[
-          styles.overlay,
-          { paddingBottom: spaceDown },
-        ]} >
+        <View
+          style={[
+            styles.overlay,
+            { paddingBottom: spaceDown },
+          ]}
+          {...panResponder.panHandlers}
+        >
+          {/* Backdrop */}
           <Animated.View
             pointerEvents="none"
             style={[
@@ -197,68 +400,92 @@ const BottomSheetModal = React.forwardRef<BottomSheetModalRef, BottomSheetModalP
               { opacity: backdrop },
             ]}
           />
+          {bodyClose &&
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => {
+                if (dismissOnBackdropPress) {
+                  animateClose(true);
+                }
+              }}
+            />
+          }
 
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => {
-              if (dismissOnBackdropPress) {
-                animateClose(true);
-              }
-            }}
-          />
-
+          {/* Outer animated container:
+              Native driver ONLY handles translateY. */}
           <Animated.View
             style={[
-              styles.sheet,
+              styles.sheetWrapper,
               {
-                height: sheetHeight,
-                backgroundColor,
                 transform: [{ translateY }],
-                borderBottomLeftRadius: spaceDown !== 0 ? 12 : 0,
-                borderBottomRightRadius: spaceDown !== 0 ? 12 : 0,
-                borderTopLeftRadius: topRadius,
-                borderTopRightRadius: topRadius,
               },
             ]}
           >
-            <View {...panResponder.panHandlers} className={headerClass}>
-              {showHandle && (
-                <View className={handleClass}>
-                  <View style={styles.handle} />
-                </View>
-              )}
+            {/* Inner animated container:
+                JS driver ONLY handles height. */}
+            <Animated.View
+              style={[
+                styles.sheet,
+                {
+                  height: sheetHeight,
+                  backgroundColor,
+                  borderBottomLeftRadius:
+                    spaceDown !== 0 ? 12 : 0,
+                  borderBottomRightRadius:
+                    spaceDown !== 0 ? 12 : 0,
+                  borderTopLeftRadius: topRadius,
+                  borderTopRightRadius: topRadius,
+                },
+              ]}
+            >
+              <View
+                className={`w-full ${headerClass}`}
+              >
 
-              {(title || showCloseButton) && (
-                <View className="flex-row items-center justify-between mt-2">
-                  <View className="">
-                    <Text className="text-xl text-white font-bold">
-                      {title ?? ''}
-                    </Text>
-                    {subtitle &&
-                      <Text className="text-md text-white/50 font-semibold">
-                        {subtitle}
-                      </Text>
-                    }
+                {showHandle && (
+                  <View className={handleClass}>
+                    <View style={styles.handle} />
                   </View>
+                )}
 
-                  {showCloseButton && (
-                    <Pressable
-                      onPress={() => animateClose(true)}
-                      hitSlop={12}
-                      accessibilityRole="button"
-                      accessibilityLabel="Close bottom sheet"
-                      className="items-center justify-center"
-                    >
-                      <Ionicons name="close" size={24} color="#fff" />
-                    </Pressable>
-                  )}
-                </View>
-              )}
-            </View>
+                {(title || showCloseButton) && (
+                  <View className="flex-row items-center justify-between mt-2 ml-4">
+                    <View className="flex-1">
+                      <Text className="text-xl text-white font-bold">
+                        {title ?? ''}
+                      </Text>
 
-            <View className={`flex-1 pb-4 ${contentClass}`}>
-              {children}
-            </View>
+                      {subtitle && (
+                        <Text className="text-md text-white/50 font-semibold">
+                          {subtitle}
+                        </Text>
+                      )}
+                    </View>
+
+                    {showCloseButton && (
+                      <Pressable
+                        onPress={() => animateClose(true)}
+                        hitSlop={12}
+                        accessibilityRole="button"
+                        accessibilityLabel="Close bottom sheet"
+                        className="items-center justify-center mx-4"
+                      >
+                        <Ionicons
+                          name="close"
+                          size={24}
+                          color="#fff"
+                        />
+                      </Pressable>
+                    )}
+                  </View>
+                )}
+              </View>
+
+              {/* Content */}
+              <View className={`flex-1 pb-4 ${contentClass}`}>
+                {children}
+              </View>
+            </Animated.View>
           </Animated.View>
         </View>
       </Modal>
@@ -273,33 +500,25 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+
   backdrop: {
     backgroundColor: '#000000',
   },
+
+  sheetWrapper: {
+    width: '100%',
+  },
+
   sheet: {
     width: '100%',
-    // borderTopLeftRadius: 24,
-    // borderTopRightRadius: 24,
     overflow: 'hidden',
   },
+
   handle: {
     width: 42,
     height: 5,
     borderRadius: 3,
     backgroundColor: '#CBD5E1',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
-  title: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0F172A',
   },
 });
 

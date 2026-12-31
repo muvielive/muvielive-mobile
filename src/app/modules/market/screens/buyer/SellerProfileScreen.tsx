@@ -250,16 +250,13 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
     );
 
     return (
-        <SafeAreaView className="flex-1 bg-black pt-12">
+        <SafeAreaView className="flex-1 bg-black pt-6">
             <ScreenTopCenter
                 title="Marketplace Profile"
                 rightIconName="ellipsis-horizontal"
                 textPosition="left"
                 screen="seller-profile"
                 textLeftSpace="left-20"
-            // onRightButtonPress={() => {
-            //     // setOpenBottomModal(true)
-            // }}
             />
             <GlobalScrollView
                 showsVerticalScrollIndicator={false}
@@ -276,7 +273,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                     </View>
                 )
                     :
-                    <View className="px-4 pb-32">
+                    <View className="px-4 pb-32 mt-6"> 
 
                         {/* Seller Profile */}
                         <View className="flex-row items-center mb-5">
@@ -284,38 +281,38 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                             <View className="items-center">
                                 <Image
                                     source={{ uri: seller?.image_url }}
-                                    className="w-32 h-32 rounded-full bg-neutral-800"
+                                    className="w-28 h-28 rounded-full bg-neutral-800"
                                     resizeMode="cover"
                                 />
 
                                 <View className="flex-row items-center bg-red-800 rounded-full px-4 py-1 mt-2">
                                     <Ionicons
                                         name="star"
-                                        size={24}
+                                        size={22}
                                         color="#FFB800"
                                     />
 
-                                    <Text className="text-white text-2xl font-medium ml-2">
+                                    <Text className="text-white text-xl font-medium ml-2">
                                         {Number(seller?.seller?.rating).toFixed(1)}
                                     </Text>
                                 </View>
                             </View>
 
                             <View className="flex-1 ml-5">
-                                <Text className="text-white text-3xl font-semibold">
+                                <Text className="text-white text-2xl font-semibold">
                                     {seller?.name}
                                 </Text>
 
-                                <Text className="text-white text-xl mt-1">
+                                <Text className="text-white text-lg mt-1">
                                     {APP_NAME} member since {seller && getYearFromDate(seller.created_at)}
                                 </Text>
 
                                 <View className="flex-row items-center justify-center gap-3">
-                                    <Text className="text-white/80 text-lg mt-1">
+                                    <Text className="text-white/80 text-md mt-1">
                                         45 friends
                                     </Text>
                                     <Ionicons name="ellipse" size={5} color="#fff" />
-                                    <Text className="text-white/80 text-lg mt-1">
+                                    <Text className="text-white/80 text-md mt-1">
                                         Active Seller and Buyer
                                     </Text>
                                 </View>
@@ -327,8 +324,8 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                     }}
                                     className="flex-row bg-white/20 rounded-xl py-3 items-center justify-center gap-2 mt-5"
                                 >
-                                    <Text className="text-white text-xl font-medium">Share</Text>
-                                    <Ionicons name="arrow-redo-outline" size={28} color="#fff" />
+                                    <Text className="text-white text-xl">Share</Text>
+                                    <Ionicons name="arrow-redo-outline" size={26} color="#fff" />
                                 </TouchableOpacity>
                             </View>
 
@@ -343,8 +340,8 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                     image={Chat}
                                     iconPosition="left"
                                     className="w-full rounded-lg"
-                                    textClassName="text-xl"
-                                    size="md"
+                                    textClassName="text-lg"
+                                    size="sm"
                                 />
                             </View>
 
@@ -355,8 +352,8 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                     image={Rate}
                                     iconPosition="left"
                                     className="w-full rounded-lg"
-                                    textClassName="text-xl"
-                                    size="md"
+                                    textClassName="text-lg"
+                                    size="sm"
                                 />
                             </View>
 
@@ -365,19 +362,19 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         {/* About Me */}
                         <View className="mb-7">
 
-                            <Text className="text-white text-2xl font-semibold mb-3">
+                            <Text className="text-white text-xl font-semibold mb-3">
                                 About me
                             </Text>
 
                             <View className="flex-row items-center">
                                 <Ionicons
                                     name="home-outline"
-                                    size={32}
+                                    size={26}
                                     color="#fff"
                                 />
 
                                 <Text className="text-white text-lg ml-1">
-                                    Lives in {seller?.office_address}
+                                    Lives at {seller?.office_address}
                                 </Text>
                             </View>
 
@@ -386,7 +383,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         {/* Rating and Strengths */}
                         <View className="mb-8">
 
-                            <Text className="text-white text-2xl font-semibold mb-3">
+                            <Text className="text-white text-xl font-semibold mb-3">
                                 Rating and strengths
                             </Text>
 
@@ -403,7 +400,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         {/* Reviews */}
                         <View className="mb-8">
 
-                            <Text className="text-white text-2xl font-semibold mb-4">
+                            <Text className="text-white text-xl font-semibold mb-4">
                                 Buyers review & comments
                             </Text>
 
@@ -423,7 +420,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                 }}
                                 className="bg-neutral-800 rounded-xl py-4 items-center mt-5"
                             >
-                                <Text className="text-white text-xl font-semibold">
+                                <Text className="text-white text-xl">
                                     See all reviews
                                 </Text>
                             </TouchableOpacity>
@@ -433,7 +430,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                         {/* Seller Listings */}
                         <View>
 
-                            <Text className="text-white text-2xl font-semibold mb-5">
+                            <Text className="text-white text-xl font-semibold mb-5">
                                 {seller?.name}'s listings
                             </Text>
 
@@ -475,7 +472,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                 onChangeText={setSearch}
                                 // onSearch={handleSearch}
                                 placeholder="Search items..."
-                                containerClassName="w-[75%] mr-1 border border-white/80 mb-3"
+                                containerClassName="w-[75%] mr-1 border border-white/80 mb-3 h-12"
                             />
 
                             {/* Listings Horizontal Grid */}
@@ -486,7 +483,7 @@ export function SellerProfileScreen({ route }: ViewSellerScreenProps) {
                                     imageAspectRatio={1}
                                     showCondition={false}
                                     showName={false}
-                                    priceClass="text-white text-lg font-bold"
+                                    priceClass="text-white text-sm"
                                 />
                             ) : (
                                 <View className="items-center py-10">

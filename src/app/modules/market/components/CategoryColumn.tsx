@@ -91,12 +91,13 @@ const CategoryColumnItem: React.FC<CategoryColumnItemProps> = ({
                     </Text>
                 </View>
             </View>
-            {!allowAll && checkChildren && item.children && item.children.length > 0 ?
+            {allowAll ?
                 <Ionicons name="chevron-forward" size={24} color="#fff" />
                 :
-                allowAll ?
+                !allowAll && checkChildren && item.children && item.children.length > 0 ?
                     <Ionicons name="chevron-forward" size={24} color="#fff" />
                     :
+
                     null
             }
         </Pressable>

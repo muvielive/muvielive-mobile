@@ -73,7 +73,7 @@ export const useParentCategories = () => {
       return categories;
     },
 
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 30,
 
     placeholderData: (previousData) => previousData,
   });

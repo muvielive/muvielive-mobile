@@ -9,7 +9,7 @@ import {
     TouchableOpacity,
 } from 'react-native';
 import Share from 'react-native-share';
-import { OwnedListing } from '../api/market.types';
+import { Listing, OwnedListing } from '../api/market.types';
 import GradientButton from '../../../components/ui/GradientButton';
 import { capWords, formatMoney, formatNumber, getApiErrorMessage2, getCurrency } from '../../../lib/utils';
 import BottomSheetModal from '../../../components/ui/BottomSheetModal';
@@ -23,10 +23,12 @@ import { useNavigation } from '@react-navigation/native';
 import { UserStackParamList } from '../../../navigation/type';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
-import { useDeleteListing, useUpdateListingStatus } from '../hooks';
+import { useDeleteListing, useDeleteSave, useUpdateListingStatus } from '../hooks';
 import { MarketApi } from '../api/market.api';
 import Modal from '../../../components/ui/Modal';
 import { ImageSkeleton } from '../../../components/ui/loaders';
+
+type Screens = "seller-listings" | "saved-listings";
 
 interface ListingColumnProps {
     listings: OwnedListing[];
@@ -34,7 +36,7 @@ interface ListingColumnProps {
     imageHeight?: number;
     imageWidth?: number;
     status?: string;
-    statusColor?: string;
+    screen?: Screens;
 }
 
 type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
@@ -84,7 +86,7 @@ const ListingColumn: React.FC<ListingColumnProps> = ({
     imageHeight = 60,
     imageWidth = 60,
     status,
-    statusColor
+    screen = "seller-listings"
 }) => {
     const navigation = useNavigation<HomeNavigationProp>();
     const queryClient = useQueryClient();
@@ -101,6 +103,8 @@ const ListingColumn: React.FC<ListingColumnProps> = ({
     const [alertType, setAlertType] = useState('');
     const deleteListing = useDeleteListing();
     const updateListingStatus = useUpdateListingStatus();
+
+    const removeSaved = useDeleteSave()
 
     const shareMore = async () => {
         const shareOptions = {
@@ -140,6 +144,29 @@ const ListingColumn: React.FC<ListingColumnProps> = ({
         } catch (error: unknown) {
             setAlert({
                 title: 'Listing Deletion Failed',
+                message:
+                    getApiErrorMessage2(error, 'Please try again in a moment.')
+            });
+            setIsDeleting(false);
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    const handleRemoveSaved = async (listingId: string) => {
+        setIsDeleting(true);
+
+        try {
+            await removeSaved.mutateAsync({
+                listingId: listingId
+            });
+            await queryClient.invalidateQueries({
+                queryKey: ['market-listing-saves'],
+            });
+
+        } catch (error: unknown) {
+            setAlert({
+                title: 'Listing Removal Failed',
                 message:
                     getApiErrorMessage2(error, 'Please try again in a moment.')
             });
@@ -224,19 +251,19 @@ const ListingColumn: React.FC<ListingColumnProps> = ({
                                         </Text>
                                         <View className="flex-row items-center justify-start gap-4">
                                             <Text className="text-white/70 text-md font-medium">
-                                                {formatMoney(Number(item.price_from), item.currency, currency?.locale)}
+                                                {formatMoney(Number(item.price ?? item.price_from), item.currency, currency?.locale)}
                                             </Text>
                                             <View className="flex-row items-center gap-2">
-                                                {status === 'published' &&
+                                                {/* {status === 'published' &&
                                                     <>
                                                         <Text className={`text-white/70 text-md font-medium`}>
                                                             {formatNumber(item.qty)} qty
                                                         </Text>
                                                     </>
-                                                }
+                                                } */}
 
                                                 <View className="flex-row">
-                                                    <Text className="text-white/70 font-medium">• </Text>
+                                                    <Text className="text-white/70 font-medium mr-3">• </Text>
                                                     {status === 'published' ?
                                                         <Text className="text-[#198754]">
                                                             Available
@@ -260,51 +287,81 @@ const ListingColumn: React.FC<ListingColumnProps> = ({
                                             </View>
                                         </View>
                                     </TouchableOpacity>
-                                    <TouchableOpacity
-                                        className={`flex items-center justify-center w-12 h-12 rounded-full ${openBottomModal && item.id === currentItemId ? 'bg-primary' : ''}`}
-                                        onPress={() => {
-                                            setOpenBottomModal(true);
-                                            setCurrentItemId(item.id);
-                                        }}
-                                    >
-                                        <Ionicons name="ellipsis-horizontal" size={28} color="#fff" />
-                                    </TouchableOpacity>
+                                    {screen === 'seller-listings' &&
+                                        <TouchableOpacity
+                                            className={`flex items-center justify-center w-12 h-12 rounded-full ${openBottomModal && item.id === currentItemId ? 'bg-primary' : ''}`}
+                                            onPress={() => {
+                                                setOpenBottomModal(true);
+                                                setCurrentItemId(item.id);
+                                            }}
+                                        >
+                                            <Ionicons name="ellipsis-horizontal" size={28} color="#fff" />
+                                        </TouchableOpacity>
+                                    }
                                 </View>
+                                {screen === 'seller-listings' &&
+                                    <View className="flex-row items-center gap-4 mt-1">
+                                        <View className="w-[130px]">
 
-                                <View className="flex-row items-center gap-4 mt-1">
-                                    <View className="w-[130px]">
-                                        {status === 'published' ?
-                                            <GradientButton
-                                                title={isUpdating && (item.id === currentItemId) ? "Marking as sold..." : "Mark as Sold"}
-                                                disabled={isUpdating}
-                                                onPress={() => {
-                                                    setOpenConfirm(true);
-                                                    setCurrentItemId(item.id);
-                                                }}
-                                                className="w-full rounded-lg"
-                                                textClassName="text-md"
-                                                size="sm"
-                                            /> :
-                                            <GradientButton
-                                                title={isUpdating && (item.id === currentItemId) ? "Updating..." : "Renew"}
-                                                disabled={isUpdating}
-                                                onPress={() => {
-                                                    setOpenConfirm(true);
-                                                    setCurrentItemId(item.id);
-                                                }}
-                                                className="w-full rounded-lg"
-                                                textClassName="text-md"
-                                                size="sm"
-                                            />}
+                                            {status === 'published' ?
+                                                <GradientButton
+                                                    title={isUpdating && (item.id === currentItemId) ? "Marking as sold..." : "Mark as Sold"}
+                                                    disabled={isUpdating}
+                                                    onPress={() => {
+                                                        setOpenConfirm(true);
+                                                        setCurrentItemId(item.id);
+                                                    }}
+                                                    className="w-full rounded-lg"
+                                                    textClassName="text-md"
+                                                    size="sm"
+                                                /> :
+                                                <GradientButton
+                                                    title={isUpdating && (item.id === currentItemId) ? "Updating..." : "Renew"}
+                                                    disabled={isUpdating}
+                                                    onPress={() => {
+                                                        setOpenConfirm(true);
+                                                        setCurrentItemId(item.id);
+                                                    }}
+                                                    className="w-full rounded-lg"
+                                                    textClassName="text-md"
+                                                    size="sm"
+                                                />}
+                                        </View>
+                                        <Pressable
+                                            accessibilityRole="button"
+                                            className="w-[130px] h-11 items-center justify-center rounded-lg bg-gray"
+                                            onPress={() => { }}
+                                        >
+                                            <Text className="font-semibold text-md text-white">Share</Text>
+                                        </Pressable>
                                     </View>
-                                    <Pressable
-                                        accessibilityRole="button"
-                                        className="w-[130px] h-11 items-center justify-center rounded-lg bg-gray"
-                                        onPress={() => { }}
-                                    >
-                                        <Text className="font-semibold text-md text-white">Share</Text>
-                                    </Pressable>
-                                </View>
+                                }
+
+                                {screen === 'saved-listings' &&
+                                    <View className="flex-row items-center gap-4 mt-1">
+                                        <View className="w-[130px]">
+
+                                            <GradientButton
+                                                title={isDeleting && (item.id === currentItemId) ? "Removing..." : "Remove"}
+                                                disabled={isDeleting}
+                                                onPress={() => {
+                                                    setCurrentItemId(item.id);
+                                                    handleRemoveSaved(item.id);
+                                                }}
+                                                className="w-full rounded-lg"
+                                                textClassName="text-md"
+                                                size="sm"
+                                            />
+                                        </View>
+                                        <Pressable
+                                            accessibilityRole="button"
+                                            className="w-[130px] h-11 items-center justify-center rounded-lg bg-gray"
+                                            onPress={() => { }}
+                                        >
+                                            <Text className="font-semibold text-md text-white">Send Offer</Text>
+                                        </Pressable>
+                                    </View>
+                                }
                             </View>
                         </View>
                         <BottomSheetModal
@@ -316,7 +373,7 @@ const ListingColumn: React.FC<ListingColumnProps> = ({
                             }}
                             height="50%"
                             backgroundColor="#282626"
-                        // showCloseButton={false}
+                            topRadius={36}
                         >
                             <View className="flex-1 items-start gap-1 px-4">
 

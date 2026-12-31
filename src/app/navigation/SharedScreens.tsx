@@ -1,5 +1,5 @@
 import { HomeScreen } from '../modules/home/screens/HomeScreen';
-import { SearchScreen } from '../modules/home/screens/SearchScreen';
+import { SearchScreen } from '../modules/movie/screens/SearchScreen';
 import { SideSettingScreen } from '../modules/auth/screens/SideSettingScreen';
 import { EntryScreen } from '../modules/market/screens/EntryScreen';
 import { LiveAuctionsScreen } from '../modules/market/screens/LiveAuctionsScreen';

@@ -177,7 +177,7 @@ export function ListingsScreen({
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-black pt-12">
+    <SafeAreaView className="flex-1 bg-black pt-6">
 
       <ScreenTopCenter
         title="Muvie Live Marketplace"
@@ -186,14 +186,14 @@ export function ListingsScreen({
       />
 
       {/* Search and Location */}
-      <View className="flex-row items-center justify-between px-4 mb-4 gap-4">
+      <View className="flex-row items-center justify-between px-4 mt-6 mb-4 gap-4">
 
         <SearchInput
           value={search}
           onChangeText={setSearch}
           onSearch={handleSearch}
           placeholder="Search items..."
-          containerClassName="flex-1 mr-1 border border-white/80"
+          containerClassName="flex-1 mr-1 border border-white/80 h-12"
         />
 
         <TouchableOpacity
@@ -212,73 +212,22 @@ export function ListingsScreen({
         </TouchableOpacity>
 
       </View>
-      <GlobalScrollView
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="flex-1 bg-black px-2 mb-32">
-
-          {/* Category Title and Filter */}
-          <View className="flex-row items-center justify-between mb-4 gap-2">
-            <View className="w-1/2 flex self-center items-center justify-center">
-              {categoryId ?
-                <Text className="text-white text-xl font-bold">
-                  {categoryName}
-                </Text>
-                :
-                filterVisible ?
-                  <TouchableOpacity
-                    className="w-full flex-row items-center justify-center py-2 rounded-lg gap-4 bg-neutral-800"
-                    onPress={() => {
-                      setListingId('');
-                      refetch();
-                      setFilterVisible(false)
-                    }}
-                    activeOpacity={0.8}
-                  >
-                    <Image
-                      source={Filter}
-                      className="h-6 w-6"
-                      resizeMode="contain"
-                    />
-                    <Text className="text-white text-xl font-bold">
-                      Trending
-                    </Text>
-                  </TouchableOpacity>
-                  :
-                  <GradientButton
-                    title={isRefetching ? 'Refreshing...' : 'Trending'}
-                    onPress={() => {
-                      setListingId('');
-                      refetch();
-                    }}
-                    disabled={isFetching}
-                    image={Box}
-                    iconPosition="left"
-                    className="w-full rounded-lg"
-                    textClassName="text-xl"
-                    size="sm"
-                  />
-              }
-            </View>
-            {filterVisible ?
-              <View className="w-1/2 flex self-center items-center justify-center">
-                <GradientButton
-                  title="Filter"
-                  onPress={() => {
-                    setFilterVisible(true)
-                  }}
-                  image={Filter}
-                  iconPosition="left"
-                  className="w-full rounded-lg"
-                  textClassName="text-xl"
-                  size="sm"
-                />
-              </View>
-              :
+      {/* Category Title and Filter */}
+      <View className="flex-row items-center justify-between mx-3 mb-4 gap-2">
+        <View className="w-1/2 flex self-center items-center justify-center">
+          {categoryId ?
+            <Text className="text-white text-xl font-bold">
+              {categoryName}
+            </Text>
+            :
+            filterVisible ?
               <TouchableOpacity
-                className="w-1/2 flex-row items-center justify-center py-2 rounded-lg gap-4 bg-neutral-800"
-                onPress={() => setFilterVisible(true)}
+                className="w-full flex-row items-center justify-center py-2 rounded-lg gap-4 bg-neutral-800"
+                onPress={() => {
+                  setListingId('');
+                  refetch();
+                  setFilterVisible(false)
+                }}
                 activeOpacity={0.8}
               >
                 <Image
@@ -287,11 +236,61 @@ export function ListingsScreen({
                   resizeMode="contain"
                 />
                 <Text className="text-white text-xl font-bold">
-                  Filter
+                  Trending
                 </Text>
               </TouchableOpacity>
-            }
+              :
+              <GradientButton
+                title={isRefetching ? 'Refreshing...' : 'Trending'}
+                onPress={() => {
+                  setListingId('');
+                  refetch();
+                }}
+                disabled={isFetching}
+                image={Box}
+                iconPosition="left"
+                className="w-full rounded-lg"
+                textClassName="text-xl font-bold"
+                size="sm"
+              />
+          }
+        </View>
+        {filterVisible ?
+          <View className="w-1/2 flex self-center items-center justify-center">
+            <GradientButton
+              title="Filter"
+              onPress={() => {
+                setFilterVisible(true)
+              }}
+              image={Filter}
+              iconPosition="left"
+              className="w-full rounded-lg"
+              textClassName="text-xl font-bold"
+              size="sm"
+            />
           </View>
+          :
+          <TouchableOpacity
+            className="w-1/2 flex-row items-center justify-center py-2 rounded-lg gap-4 bg-neutral-800"
+            onPress={() => setFilterVisible(true)}
+            activeOpacity={0.8}
+          >
+            <Image
+              source={Filter}
+              className="h-6 w-6"
+              resizeMode="contain"
+            />
+            <Text className="text-white text-xl font-bold">
+              Filter
+            </Text>
+          </TouchableOpacity>
+        }
+      </View>
+      <GlobalScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View className="flex-1 bg-black px-2 mb-32">
 
           {/* Loading */}
           {isLoading ? (

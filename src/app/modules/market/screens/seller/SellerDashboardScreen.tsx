@@ -6,7 +6,9 @@ import {
   ScrollView,
   View,
   Text,
-  RefreshControl
+  RefreshControl,
+  TouchableOpacity,
+  Image
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
@@ -65,7 +67,7 @@ export function SellerDashboardScreen() {
   }, [refetch]);
 
   return (
-    <SafeAreaView className="flex-1 bg-black pt-12">
+    <SafeAreaView className="flex-1 bg-black pt-6">
       <ScreenTopCenter
         title="Seller Dashboard"
         rightIconName="ellipsis-horizontal"
@@ -73,20 +75,38 @@ export function SellerDashboardScreen() {
         screen="seller-dashboard"
       />
 
-      <View className="w-[75%] flex self-center items-center justify-center px-4 mb-6">
-        <GradientButton
-          title="Create Listing"
-          onPress={() => {
-            navigation.navigate('CreateMarketListingWithCat', {
-              categoryId: '',
-              categoryName: '',
-              parentId: ''
-            })
-          }}
-          image={Plus}
-          className="w-full rounded-lg"
-          textClassName="text-xl"
-        />
+      <View className="flex-row items-center justify-between gap-2 mx-4 mt-6 mb-4">
+        <TouchableOpacity
+          className="w-1/2 flex-row items-center justify-center py-3.5 rounded-lg gap-4 bg-neutral-800"
+          onPress={() => navigation.navigate('SellerMarketListings')}
+          activeOpacity={0.8}
+        >
+          <Image
+            source={TagBox}
+            className="h-6 w-6"
+            resizeMode="contain"
+          />
+          <Text className="text-white text-lg">
+            My Listings
+          </Text>
+        </TouchableOpacity>
+        <View className="w-1/2 flex self-center items-center justify-center">
+          <GradientButton
+            title="Create Listing"
+            onPress={() => {
+              navigation.navigate('CreateMarketListingWithCat', {
+                categoryId: '',
+                categoryName: '',
+                parentId: ''
+              })
+            }}
+            image={Plus}
+            className="w-1/2 rounded-lg"
+            textClassName="text-lg"
+          // size="sm"
+          />
+        </View>
+
       </View>
       <Text className="text-2xl text-white font-bold mt-1 mx-3" >Overview</Text>
 
@@ -114,7 +134,12 @@ export function SellerDashboardScreen() {
           ) :
             <View className="mt-2 gap-4">
               <View className="mr-2 flex-row flex-nowrap items-center justify-between gap-2">
-                <GradStatsCard title="Inbox" subtitle="Messages to answer" image={Chat} className="w-1/2" size="md" value={dashboard?.inbox_messages} />
+                <GradStatsCard
+                  title="Inbox" subtitle="Messages to answer"
+                  image={Chat} className="w-1/2" size="md"
+                  value={dashboard?.inbox_messages}
+                  onPress={() => navigation.navigate('ChatInbox', {type: "market"})}
+                />
                 <StatsCard title="Active Listings" subtitle="Your visible listings" image={OpenBox} className="w-1/2" size="md" value={dashboard?.active_listings} />
               </View>
 
@@ -128,7 +153,7 @@ export function SellerDashboardScreen() {
                   value={dashboard?.listings}
                   onPress={() => navigation.navigate('SellerMarketListings')}
                 />
-                <StatsCard title="Renew Listings" image={RefreshBox} className="w-1/2" size="md" value={6} />
+                <StatsCard title="Renew Listings" image={RefreshBox} className="w-1/2" size="md" value={dashboard?.inactive_listings} />
               </View>
 
               <View className="pr-2 flex-row flex-nowrap items-center justify-between gap-2">
@@ -136,7 +161,7 @@ export function SellerDashboardScreen() {
                 <GradStatsCard title="Seller Rating" image={CircleBox} className="w-1/2" size="md" value={dashboard?.inbox_messages} />
               </View>
               <View className="flex items-center justify-center">
-                <ChartCard title="Seller Statistics" subtitle="Your total revenue increased by 12% this month" />
+                <ChartCard title="Sales Statistics" subtitle="Your total revenue increased by 12% this month" />
               </View>
               <View className="mt-6">
                 <View className="flex-row items-center justify-between mb-4">

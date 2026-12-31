@@ -31,7 +31,7 @@ export function MovieRow({ movies = [], title='', isLoading=true }: Props) {
       >
         <Text
           className="
-            text-3xl
+            text-2xl
             font-sf-pro
             text-white
           "

@@ -112,7 +112,7 @@ const ListingMediaModal: React.FC<ListingMediaModalProps> = ({
                             </Text>
 
                             <Text className="text-white/50 text-sm">
-                                Record a video up to 60 seconds
+                                Record a video up to 15 seconds
                             </Text>
                         </View>
                     </TouchableOpacity>

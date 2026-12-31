@@ -32,9 +32,11 @@ import type { MovieRental } from '../api/movie.types';
 import type { UserStackParamList } from '../../../navigation/type';
 import { ScreenTopCenter } from '../../../components/ui/ScreenTopCenter';
 import { useToast } from '../../../components/ui/ToastProvider';
-import { getApiErrorMessage, getMediaUrl } from '../../../lib/utils';
+import { getApiErrorMessage, getMediaUrl, getRandom } from '../../../lib/utils';
 import AppActivityIndicator from '../../../components/ui/AppActivityIndicator';
 import BottomTab from '../../../components/ui/BottomTab';
+import GradientButton from '../../../components/ui/GradientButton';
+import { GlobalScrollView } from '../../../components/utils/GlobalScrollView';
 
 function toLibraryMovie(movie: Movie): LibraryMovie {
     return {
@@ -159,16 +161,15 @@ export function MovieLibraryScreen() {
 
     return (
         <SafeAreaView
-            className="flex-1 bg-black pt-10"
+            className="flex-1 bg-black pt-12 px-2"
         >
+            <ScreenTopCenter title="Library" />
             <ScrollView className="px-4 pt-4"
                 contentContainerStyle={{
-                    paddingBottom: insets.bottom + 16,
+                    paddingBottom: insets.bottom,
                 }}
                 showsVerticalScrollIndicator={false}
             >
-                <ScreenTopCenter title="Library" />
-
                 {/* Tabs */}
                 <View className="flex-row gap-3">
                     {(['Rented', 'Cart', 'Favorite'] as LibraryTab[]).map(
@@ -176,39 +177,43 @@ export function MovieLibraryScreen() {
                             const selected = activeTab === tab;
 
                             return (
-                                <TouchableOpacity
-                                    key={tab}
-                                    onPress={() => setActiveTab(tab)}
-                                    activeOpacity={0.8}
-                                    className={`flex-1 items-center justify-center rounded-xl py-4 ${selected
-                                        ? 'bg-primary'
-                                        : 'bg-neutral-900'
-                                        }`}
-                                >
-                                    <Text className="text-lg font-bold text-white">
-                                        {tab}
-                                    </Text>
-                                </TouchableOpacity>
+                                selected ?
+                                    <View
+                                        key={tab + getRandom("string")}
+                                        className="w-1/3 flex-1 self-center items-center justify-center">
+                                        <GradientButton
+                                            key={tab + getRandom("string")}
+                                            title={tab}
+                                            onPress={() => setActiveTab(tab)}
+                                            className="w-full rounded-lg"
+                                            textClassName="text-lg font-bold"
+                                            size="sm"
+                                        />
+                                    </View>
+                                    :
+                                    <TouchableOpacity
+                                        key={tab}
+                                        onPress={() => setActiveTab(tab)}
+                                        activeOpacity={0.8}
+                                        className="flex-1 items-center justify-center rounded-lg py-2 bg-neutral-900"
+                                    >
+                                        <Text className="text-lg font-bold text-white">
+                                            {tab}
+                                        </Text>
+                                    </TouchableOpacity>
                             );
                         },
                     )}
                 </View>
             </ScrollView>
 
-            <ScrollView
+            <GlobalScrollView
                 className="mt-6 pb-20"
                 contentContainerStyle={{
                     paddingBottom: insets.bottom + 24,
                 }}
                 showsVerticalScrollIndicator={false}
             >
-                <Text className="mb-5 px-5 text-xl font-semibold text-white">
-                    {activeTab === 'Rented'
-                        ? 'Your rented movies'
-                        : activeTab === 'Cart'
-                            ? 'Your cart'
-                            : 'Your favorite movies'}
-                </Text>
 
                 {loading ? (
                     <AppActivityIndicator
@@ -237,7 +242,8 @@ export function MovieLibraryScreen() {
                             color="#737373"
                         />
 
-                        <Text className="mt-4 text-center text-lg text-neutral-400">
+                        <Text
+                            className="mt-4 text-center text-lg text-neutral-400">
                             {activeTab === 'Rented'
                                 ? 'You have no rented movies yet.'
                                 : activeTab === 'Cart'
@@ -246,25 +252,34 @@ export function MovieLibraryScreen() {
                         </Text>
                     </View>
                 ) : (
-                    <View className="flex-row flex-wrap py-16">
-                        {movies.map((movie) => (
-                            <MovieLibraryCard
-                                key={movie.id}
-                                movie={movie}
-                                tab={activeTab}
-                                onExtend={handleExtend}
-                                onRent={handleRent}
-                                onRemove={
-                                    activeTab === 'Cart' || activeTab === 'Favorite'
-                                        ? handleRemove
-                                        : undefined
-                                }
-                                onMoviePress={handleMoviePress}
-                            />
-                        ))}
-                    </View>
+                    <>
+                        <Text className="mb-5 px-5 text-xl font-semibold text-white">
+                            {activeTab === 'Rented'
+                                ? 'Your rented movies'
+                                : activeTab === 'Cart'
+                                    ? 'Your cart'
+                                    : 'Your favorite movies'}
+                        </Text>
+                        <View className={`flex-wrap ${movies.length > 1 ? 'flex-row' : 'flex-start' }`}>
+                            {movies.map((movie) => (
+                                <MovieLibraryCard
+                                    key={movie.id + getRandom("string")}
+                                    movie={movie}
+                                    tab={activeTab}
+                                    onExtend={handleExtend}
+                                    onRent={handleRent}
+                                    onRemove={
+                                        activeTab === 'Cart' || activeTab === 'Favorite'
+                                            ? handleRemove
+                                            : undefined
+                                    }
+                                    onMoviePress={handleMoviePress}
+                                />
+                            ))}
+                        </View>
+                    </>
                 )}
-            </ScrollView>
+            </GlobalScrollView>
             <BottomTab activeTab='library' />
         </SafeAreaView>
     );

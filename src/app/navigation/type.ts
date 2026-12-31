@@ -2,6 +2,7 @@ import { Listing } from "../modules/market/api/market.types";
 import { MovieCast } from "../modules/movie/api/movie.types";
 
 export type MarketAction = 'Home' | 'MarketCategories' | 'SellerDashboard';
+export type ChatType = 'direct' | 'group' | 'market';
 
 export type AuthStackParamList = {
   Home: undefined;
@@ -105,6 +106,16 @@ export type UserStackParamList = {
   MarketSellerReviews: {
     sellerId: string;
     sellerName: string;
+  };
+  MarketSavedListings: undefined;
+  ChatInbox: {
+    type: ChatType | undefined
+  };
+  ChatMessage: {
+    chatId: string;
+    userName?: string;
+    type: ChatType | undefined;
+    listingId?: string;
   };
 };
 

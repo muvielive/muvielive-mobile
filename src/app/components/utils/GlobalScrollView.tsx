@@ -1,9 +1,9 @@
-
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, forwardRef } from 'react';
 
 import {
   ScrollView,
   ScrollViewProps,
+  ScrollViewInstance,
   RefreshControl,
 } from 'react-native';
 
@@ -14,12 +14,15 @@ interface GlobalScrollViewProps extends ScrollViewProps {
   onRefresh?: () => Promise<void> | void;
 }
 
-export function GlobalScrollView({
+export const GlobalScrollView = forwardRef<
+  ScrollViewInstance,
+  GlobalScrollViewProps
+>(({
   refreshEnabled = true,
   onRefresh,
   children,
   ...props
-}: GlobalScrollViewProps) {
+}, ref) => {
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -43,6 +46,7 @@ export function GlobalScrollView({
 
   return (
     <ScrollView
+      ref={ref}
       {...props}
       refreshControl={
         refreshEnabled ? (
@@ -59,4 +63,6 @@ export function GlobalScrollView({
       {children}
     </ScrollView>
   );
-}
+});
+
+GlobalScrollView.displayName = 'GlobalScrollView';

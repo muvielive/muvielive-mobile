@@ -11,6 +11,7 @@ import { MarketAction } from '../../../navigation/type';
 
 interface AuthState {
     authenticated: boolean;
+    loginRequired: boolean;
 
     accessToken: string | null;
     refreshToken: string | null;
@@ -29,7 +30,7 @@ interface AuthState {
         wallet?: Wallet,
     ) => void;
 
-    logout: () => void;
+    logout: (options?: { redirectToLogin?: boolean }) => void;
 }
 
 interface RedirectState {
@@ -40,6 +41,7 @@ interface RedirectState {
 
 export const useAuthStore = create<AuthState>((set) => ({
     authenticated: false,
+    loginRequired: false,
 
     accessToken: null,
     refreshToken: null,
@@ -60,6 +62,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     ) =>
         set((state) => ({
             authenticated: true,
+            loginRequired: false,
 
             accessToken,
             refreshToken,
@@ -72,9 +75,10 @@ export const useAuthStore = create<AuthState>((set) => ({
         })),
 
     // Logout user
-    logout: () =>
+    logout: (options) =>
         set({
             authenticated: false,
+            loginRequired: options?.redirectToLogin ?? false,
 
             accessToken: null,
             refreshToken: null,

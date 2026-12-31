@@ -18,7 +18,7 @@ export function Hit() {
             <>
                 <View className="mb-4 flex-row items-center px-4"
                 >
-                    <Text className="text-3xl font-sf-pro text-white"
+                    <Text className="text-2xl font-sf-pro text-white"
                     >
                         Must-See Hits
                     </Text>
@@ -35,7 +35,7 @@ export function Hit() {
                     showTitle={false}
                 />
             </>
-            :
+            : 
             <MovieRow
                 title="Must-See Hits"
                 movies={movies}

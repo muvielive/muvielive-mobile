@@ -41,6 +41,7 @@ export const useMovies = (
 
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isRefetching: query.isRefetching,
     isError: query.isError,
     error: query.error,
 

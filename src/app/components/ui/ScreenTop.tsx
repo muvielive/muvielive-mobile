@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   initials: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '500',
   },
 });

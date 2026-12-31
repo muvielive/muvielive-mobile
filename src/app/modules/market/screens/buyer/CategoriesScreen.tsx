@@ -28,6 +28,7 @@ import CategoryGrid, { CategoryItem } from '../../components/CategoryGrid';
 import { useParentCategories } from '../../hooks';
 import { CategorySkeleton } from '../../../../components/ui/loaders';
 import { Category } from '../../api/market.types';
+import { GlobalScrollView } from '../../../../components/utils/GlobalScrollView';
 
 type HomeNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 
@@ -66,11 +67,13 @@ export function CategoriesScreen() {
         categoryId: category.id,
         categoryName: category.name,
         categoryType: category.type,
+        parentId: category.parent_id,
       });
     } else {
       navigation.navigate('MarketSubCategories', {
         categoryId: category.id,
         categoryName: category.name,
+        parentId: category.parent_id,
         categoryType: category.type,
         childCount: category.children?.length
       });
@@ -78,20 +81,20 @@ export function CategoriesScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-black pt-12">
+    <SafeAreaView className="flex-1 bg-black pt-6">
       <ScreenTopCenter
         title="Muvie Live Marketplace"
         rightIconName="ellipsis-horizontal"
         screen="listing-categories"
       />
 
-      <View className="flex-row items-center justify-between px-4 mb-4 gap-6">
+      <View className="flex-row items-center justify-between px-4 mt-6 mb-4 gap-6">
         <SearchInput
           value={search}
           onChangeText={setSearch}
           onSearch={handleSearch}
           placeholder="Search items..."
-          containerClassName="flex-1 mr-2 border border-white/80"
+          containerClassName="flex-1 mr-2 border border-white/80 h-12"
         />
 
         <TouchableOpacity
@@ -142,7 +145,10 @@ export function CategoriesScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <GlobalScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View className="flex-1 bg-black px-2 mb-32">
 
           <Text className="text-white text-xl font-semibold px-4 mb-2">
@@ -186,7 +192,7 @@ export function CategoriesScreen() {
             />
           )}
         </View>
-      </ScrollView>
+      </GlobalScrollView>
 
       <BottomTab activeTab="market" />
     </SafeAreaView>

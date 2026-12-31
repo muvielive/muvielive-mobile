@@ -22,6 +22,7 @@ interface Props {
     subtitle?: string;
     colors?: string[];
     size?: CardSize;
+    onPress?: () => void;
     icon?: string;
     image?: ImageSource;
     value?: number;
@@ -61,6 +62,7 @@ export function GradStatsCard({
     subtitle,
     colors = DEFAULT_COLORS,
     size = 'sm',
+    onPress,
     textClassName = '',
     height,
     style,
@@ -83,6 +85,7 @@ export function GradStatsCard({
                 style,
             ]}
             className={`rounded-2xl mx-0.5 ${className}`}
+            onPress={onPress}
         >
             <LinearGradient
                 colors={colors}

@@ -25,6 +25,7 @@ import { ScreenTopCenter } from '../../../components/ui/ScreenTopCenter';
 import { useWalletStore } from '../store/wallet.store';
 import TokenIcon from '../../../../../assets/icons/token.png';
 import { useAuthStore } from '../../auth/store/auth.store';
+import GradientButton from '../../../components/ui/GradientButton';
 
 type WalletNavigationProp = NativeStackNavigationProp<
     UserStackParamList,
@@ -92,11 +93,13 @@ export function TopupScreen() {
                 visible={visible}
                 onClose={() => setVisible(false)}
                 title="Top Up Wallet"
-                height="40%"
-                backgroundColor="#111827"
+                height="32%"
+                backgroundColor="#282626"
+                topRadius={38}
+                headerClass="px-2"
             >
                 {selectedCredit && (
-                    <View className="flex-1">
+                    <View className="flex-1 px-4 mt-8">
                         <TokenCard token={selectedCredit} />
                         <View className="flex-row items-center justify-between my-3">
                             <Text className="text-white/50">Current Balance: </Text>
@@ -107,15 +110,15 @@ export function TopupScreen() {
                                 </Text>
                             </View>
                         </View>
-                        <TouchableOpacity
-                            className="mt-6 rounded-xl bg-white p-4"
-                            onPress={handleVerify}
-                            disabled={verifyToken.isPending}
-                        >
-                            <Text className="text-center text-xl font-bold text-primary">
-                                {verifyToken.isPending ? 'Verifying...' : 'Top Up'}
-                            </Text>
-                        </TouchableOpacity>
+                        <View className="w-full flex self-center items-center justify-center mt-6">
+                            <GradientButton
+                                title={verifyToken.isPending ? 'Verifying...' : 'Top Up'}
+                                onPress={handleVerify}
+                                className="w-full rounded-xl"
+                                textClassName="text-xl"
+                                size="md"
+                            />
+                        </View>
                     </View>
                 )}
             </BottomSheetModal>

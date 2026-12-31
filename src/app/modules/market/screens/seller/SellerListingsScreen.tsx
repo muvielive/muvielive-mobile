@@ -23,6 +23,7 @@ import { useOwnedListings, useUpdateListingStatus } from '../../hooks';
 import GradientButton from '../../../../components/ui/GradientButton';
 import ListingColumn from '../../components/ListingColumn';
 import { SellerListingSkeleton } from '../../../../components/ui/loaders/SellerListingSkeleton';
+import { GlobalScrollView } from '../../../../components/utils/GlobalScrollView';
 
 type ListingStatus = 'published' | 'draft' | 'out-of-stock' | 'sold';
 
@@ -128,7 +129,7 @@ export function SellerListingsScreen() {
                 />
             </View>
 
-            <ScrollView
+            {/* <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
                     paddingBottom: 120,
@@ -143,6 +144,14 @@ export function SellerListingsScreen() {
                         progressBackgroundColor="#222222"
                     />
                 }
+            > */}
+            <GlobalScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{
+                    paddingBottom: 120,
+                    flexGrow: 1,
+                }}
             >
                 <View className="flex-1 bg-black px-2">
 
@@ -199,7 +208,7 @@ export function SellerListingsScreen() {
                     )}
 
                 </View>
-            </ScrollView>
+            </GlobalScrollView>
             <BottomTab activeTab="market" />
 
         </SafeAreaView>

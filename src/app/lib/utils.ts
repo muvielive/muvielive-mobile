@@ -6,6 +6,23 @@ import { API_URL, conditions, currencies } from "./constants";
 
 const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
+export type Unit = "byte" | "kilobyte" | "megabyte" | "gigabyte" | "terabyte" | "petabyte";
+
+const UNIT_TO_BYTES: Record<string, number> = {
+  byte: 1,
+  b: 1,
+  kilobyte: 1024,
+  kb: 1024,
+  megabyte: 1024 ** 2,
+  mb: 1024 ** 2,
+  gigabyte: 1024 ** 3,
+  gb: 1024 ** 3,
+  terabyte: 1024 ** 4,
+  tb: 1024 ** 4,
+  petabyte: 1024 ** 5,
+  pb: 1024 ** 5,
+};
+
 export function getApiErrorMessage(
   error: unknown,
   fallback = DEFAULT_ERROR_MESSAGE,
@@ -83,6 +100,15 @@ export function getInitials(text: string): string {
   return (
     parts[0][0] + parts[parts.length - 1][0]
   ).toUpperCase();
+}
+
+export function getFirstName(fullName?: string | null | undefined): string {
+  if (!fullName) return '';
+
+  const trimmed = fullName.trim();
+  if (!trimmed) return '';
+
+  return trimmed.split(/\s+/)[0];
 }
 
 export function getMediaUrl(movieId: string | undefined, imageName: string): string | null {
@@ -390,6 +416,45 @@ export function getYearFromDate(input: Date | string | number): number {
   return date.getFullYear();
 }
 
+type DateLength = "long" | "short" | "2-digit" | "numeric" | "narrow" | undefined
+
+export function formatDynamicDate(createdAt: string | number | Date, length: DateLength = "short"): string {
+  const date = new Date(createdAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const now = new Date();
+  const diffInMs = now.getTime() - date.getTime();
+  const twentyFourHoursInMs = 24 * 60 * 60 * 1000;
+
+  // 1. If not the current year -> "26/12/25" (DD/MM/YY)
+  if (date.getFullYear() !== now.getFullYear()) {
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+    }).format(date);
+  }
+
+  // 2. If within the last 24 hours -> "11:35 AM"
+  if (diffInMs >= 0 && diffInMs < twentyFourHoursInMs) {
+    return new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(date);
+  }
+
+  // 3. If more than 24 hours ago (and in the current year) -> "30 Sep"
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: length,
+  }).format(date);
+}
+
+
 
 export function subString(text: string | undefined, length: number = 10) {
 
@@ -406,7 +471,7 @@ export function subString(text: string | undefined, length: number = 10) {
 
 export const getCurrency = (
   field: keyof typeof currencies[number],
-  value: string,
+  value: string | undefined,
 ) => {
   return currencies.find(
     currency => currency[field] === value
@@ -476,9 +541,9 @@ export const getHoursSince = (date: string | Date): number => {
 };
 
 export const cleanNumber = (value: string | number): string => {
-    return String(value)
-        .replace(/[^\d.]/g, '')
-        .replace(/^(\d*\.\d*)\..*$/, '$1');
+  return String(value)
+    .replace(/[^\d.]/g, '')
+    .replace(/^(\d*\.\d*)\..*$/, '$1');
 };
 
 export function shortNumber(num: number): string {
@@ -489,4 +554,153 @@ export function shortNumber(num: number): string {
   })
     .format(num)
     .toLowerCase(); // Converts '1K' -> '1k', '1M' -> '1m', '1B' -> '1b'
+}
+
+/**
+ * Generates a random integer between min and max (inclusive).
+ */
+export function getRandom(type: 'number', min?: number, max?: number): number;
+
+/**
+ * Generates a random alphanumeric string of the specified length.
+ */
+export function getRandom(type: 'string', length?: number): string;
+
+// Implementation
+export function getRandom(
+  type: 'number' | 'string',
+  arg1 = 5,
+  arg2 = 20
+): number | string {
+  if (type === 'number') {
+    const min = Math.ceil(arg1);
+    const max = Math.floor(arg2);
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < arg1; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+export function checkIfExist<T, K extends keyof T>(
+  items: T[],
+  key: K,
+  value: T[K]
+): boolean {
+  return items.some((item) => item[key] === value);
+}
+
+export const extractChildren = <T extends Record<K, unknown>, K extends keyof T>(
+  savedItems: T[],
+  key: K,
+): NonNullable<T[K]>[] => {
+  return savedItems
+    .map(item => item[key])
+    .filter((item): item is NonNullable<T[K]> => item != null);
+};
+
+type DateTimeType = 'date' | 'time' | 'datetime' | 'invalid';
+
+export function checkDateTime(input: string): DateTimeType {
+  const trimmed = input.trim();
+
+  // Matches time-only formats (e.g., "14:30", "02:30 PM", "14:30:00.000Z")
+  const timeRegex = /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(\s?[AP]M|Z|[+-]\d{2}:?\d{2})?$/i;
+
+  // Matches date-only formats (e.g., "2026-12-28", "12/28/2026", "2026/12/28")
+  const dateRegex = /^(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})$/;
+
+  if (timeRegex.test(trimmed)) {
+    return 'time';
+  }
+
+  if (dateRegex.test(trimmed)) {
+    return isNaN(Date.parse(trimmed)) ? 'invalid' : 'date';
+  }
+
+  // If it's a valid date and contains a time separator (space or 'T') + colons
+  if (!isNaN(Date.parse(trimmed)) && trimmed.includes(':')) {
+    return 'datetime';
+  }
+
+  return 'invalid';
+}
+
+export function isToday(d: Date | string): boolean {
+  const today = new Date();
+  const date = new Date(d);
+  return (
+    date.getDate() === today.getDate() &&
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear()
+  );
+}
+
+/**
+ * Converts a file size from one unit to another using binary (1024) multiples.
+ */
+export function convertFileSize(
+  value: number,
+  fromUnit: Unit | (string & {}) = "byte",
+  toUnit: Unit | (string & {}) = "megabyte",
+  precision?: number | null,
+  round: boolean = true
+): number {
+  if (value < 0) {
+    throw new Error("File size cannot be negative.");
+  }
+
+  const src = fromUnit.trim().toLowerCase();
+  const dst = toUnit.trim().toLowerCase();
+
+  if (!(src in UNIT_TO_BYTES)) {
+    throw new Error(`Unsupported source unit: ${fromUnit}`);
+  }
+
+  if (!(dst in UNIT_TO_BYTES)) {
+    throw new Error(`Unsupported target unit: ${toUnit}`);
+  }
+
+  // Convert to base unit (bytes), then to target unit
+  const bytesVal = value * UNIT_TO_BYTES[src];
+  const result = bytesVal / UNIT_TO_BYTES[dst];
+
+  if (precision !== undefined && precision !== null) {
+    const factor = 10 ** precision;
+    return Math.round(result * factor) / factor;
+  }
+
+  return round ? Math.round(result) : result;
+}
+
+export function formatMediaSize(value: number): string {
+  const byteLimit = value <= 999; // Up to 999 B
+  const kilobyteLimit = value > 999 && value <= 999_999; // 1 KB to 999.99 KB
+  const megabyteLimit = value > 999_999 && value <= 999_999_999; // 1 MB to 999.99 MB
+  const gigabyteLimit = value > 999_999_999 && value <= 999_999_999_999; // 1 GB to 999.99 GB
+
+  let output = ''
+
+  if (byteLimit) {
+    output = byteLimit + ' B';
+  }
+
+  if (kilobyteLimit) {
+    output = convertFileSize(value, 'byte', 'kilobyte') + ' kB';
+  }
+
+  if (megabyteLimit) {
+    output = convertFileSize(value, 'byte', 'megabyte') + ' MB';
+  }
+
+  if (gigabyteLimit) {
+    output = convertFileSize(value, 'byte', 'gigabyte') + ' GB';
+  }
+
+  return output
+
 }

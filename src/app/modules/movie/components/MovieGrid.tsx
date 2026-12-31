@@ -1,58 +1,82 @@
-import React, { useEffect, useState } from 'react';
+
+import React, { memo, useCallback, useState } from 'react';
 
 import {
+    FlatList,
     View,
     Text,
     TouchableOpacity,
     Image,
+    type ListRenderItem,
+    type StyleProp,
+    type ViewStyle,
 } from 'react-native';
 
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
 import TokenIcon from '../../../../../assets/icons/token.png';
+
 import { formatNumber, getApiErrorMessage } from '../../../lib/utils';
 import BottomSheetModal from '../../../components/ui/BottomSheetModal';
+import GradientButton from '../../../components/ui/GradientButton';
+import { ResponseNotifier } from '../../../components/ui/ResponseNotifier';
+
 import { useRentMovie } from '../hooks';
 import { useWallet } from '../../user/hooks';
 import { useAuthStore } from '../../auth/store/auth.store';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { UserStackParamList } from '../../../navigation/type';
-import { ResponseNotifier } from '../../../components/ui/ResponseNotifier';
+
 import type { ResponseType } from '../../../components/ui/ResponseNotifier';
-import { Movie } from '../api/movie.types';
+import type { UserStackParamList } from '../../../navigation/type';
+import type { Movie } from '../api/movie.types';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-// export interface Movie {
-//     id: string;
-//     title: string;
-//     poster: string;
-//     expiresAt?: string | null;
-//     rentalStatus?: string;
-//     isRented?: boolean;
-//     rentalId?: string;
-//     rental_hours: number;
-//     rental_price: string;
-// }
+type WalletNavigationProp = NativeStackNavigationProp<UserStackParamList>;
 
-type WalletNavigationProp = NativeStackNavigationProp<
-    UserStackParamList
->;
-
-
-export function MovieGrid({
-    movie,
-    onMoviePress,
-}: {
+interface MovieGridProps {
     movie: Movie;
     onMoviePress?: (movie: Movie) => void;
-}) {
+}
+
+interface MovieGridListProps {
+    movies: Movie[];
+    columns?: number;
+    onMoviePress?: (movie: Movie) => void;
+    refreshing?: boolean;
+    onRefresh?: () => void;
+    ListEmptyComponent?: React.ReactElement | null;
+    contentContainerStyle?: StyleProp<ViewStyle>;
+}
+
+// Individual movie card
+const MovieGridItem = memo(function MovieGridItem({
+    movie,
+    onMoviePress,
+}: MovieGridProps) {
 
     const rentMovie = useRentMovie(movie.id);
+
     const [visible, setVisible] = useState(false);
-    const [title, setTitle] = useState('');
-    const [subtitle, setSubtitle] = useState('');
+
     const authWallet = useAuthStore(state => state.wallet);
     const { data: wallet } = useWallet();
+
     const navigation = useNavigation<WalletNavigationProp>();
-    const wallet_balance = wallet?.balance ?? authWallet?.balance ?? 0;
+    const authenticated = useAuthStore(state => state.authenticated);
+    const walletBalance = wallet?.balance ?? authWallet?.balance ?? 0;
+    const rentalPrice = Number(movie.rental_price ?? movie.price ?? 0);
+    const insufficientBalance = Number(walletBalance) < Number(rentalPrice);
+    const [isFavorite, setIsFavorite] = useState(false);
+    
+    const handleFavorite = useCallback(() => {
+        if (!authenticated) {
+            navigation.navigate('Login');
+            return;
+        }
+
+        setIsFavorite(previous => !previous);
+    }, [authenticated, navigation]);
+
     const [notifier, setNotifier] = useState<{
         visible: boolean;
         type: ResponseType;
@@ -65,27 +89,30 @@ export function MovieGrid({
         message: '',
     });
 
-    const showNotifier = (
+    const showNotifier = useCallback((
         type: ResponseType,
         title: string,
         message: string,
     ) => {
-        setNotifier({ visible: true, type, title, message });
-    };
+        setNotifier({
+            visible: true,
+            type,
+            title,
+            message,
+        });
+    }, []);
 
-    const handleRent = async () => {
-        if (!movie) {
-            return;
-        }
-
+    const handleRent = useCallback(async () => {
         try {
             await rentMovie.mutateAsync(movie.id);
+
+            setVisible(false);
+
             showNotifier(
                 'success',
                 'Rental successful',
                 'Your movie is ready to watch.',
             );
-            setVisible(false);
         } catch (error: unknown) {
             showNotifier(
                 'error',
@@ -93,24 +120,22 @@ export function MovieGrid({
                 getApiErrorMessage(error, 'Movie rental failed'),
             );
         }
-    }
+    }, [movie.id, rentMovie, showNotifier]);
 
-    const handleModal = async (title: string, subtitle: string) => {
-
-        setTitle(title)
-        setSubtitle(subtitle)
-
-        setVisible(true)
-    }
+    const poster = movie.poster_url
+        ?? movie.thumbnail_url
+        ?? 'https://picsum.photos/300/450';
 
     return (
         <View className="flex-1 px-1.5 mb-6">
+
+            {/* Movie poster and title */}
             <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={() => onMoviePress?.(movie)}
             >
                 <Image
-                    source={{ uri: movie.poster_url ?? movie.thumbnail_url }}
+                    source={{ uri: poster }}
                     className="w-full rounded-xl bg-neutral-900"
                     style={{ aspectRatio: 0.68 }}
                     resizeMode="cover"
@@ -122,127 +147,214 @@ export function MovieGrid({
                 >
                     {movie.title}
                 </Text>
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={handleFavorite}
+                    className="absolute bottom-3 right-3 h-9 w-9 items-center justify-center rounded-full bg-black/60"
+                    hitSlop={8}
+                >
+                    <Ionicons
+                        name={isFavorite ? 'heart' : 'heart-outline'}
+                        size={21}
+                        color={isFavorite ? '#EF233C' : '#FFFFFF'}
+                    />
+                </TouchableOpacity>
             </TouchableOpacity>
 
+            {/* Movie rental price */}
             <View className="flex-row items-center mt-1">
-                <Text className="text-xs text-primary mr-1">Rent:</Text>
-                <Image source={TokenIcon} className="h-3 w-3" />
+                <Text className="text-xs text-primary mr-1">
+                    Rent:
+                </Text>
+
+                <Image
+                    source={TokenIcon}
+                    className="h-3 w-3"
+                />
+
                 <Text className="text-xs text-white ml-1">
-                    {formatNumber(parseInt(movie.rental_price, 10))}
+                    {formatNumber(parseInt(movie.price, 10))}
                 </Text>
             </View>
 
-            <TouchableOpacity
-                className="mt-2 w-full items-center justify-center rounded-full bg-red-600 py-2"
-                onPress={() =>
-                    handleModal(
-                        'Rent Movie',
-                        `Rent movie for ${movie.rental_hours} hours`,
-                    )
-                }
-                activeOpacity={0.8}
-            >
-                <Text className="text-xs font-semibold text-white">
-                    Rent
-                </Text>
-            </TouchableOpacity>
+            {/* Rent button */}
+            <View className="w-full items-center justify-center mt-2">
+                <GradientButton
+                    title="Rent Movie"
+                    onPress={() => setVisible(true)}
+                    className="w-full items-center justify-center rounded-full bg-red-600"
+                    textClassName="text-sm"
+                    size="xs"
+                />
+            </View>
 
-            {/* Keep your existing BottomSheetModal and ResponseNotifier here */}
+            {/* Rental confirmation */}
             <BottomSheetModal
                 visible={visible}
-                onClose={() => {
-                    setVisible(false);
-                    setTitle('');
-                }}
-                title={title}
-                subtitle={subtitle}
-                height="48%"
-                backgroundColor="#111827"
+                onClose={() => setVisible(false)}
+                title="Rent Movie"
+                subtitle={`Rent movie for ${movie.rental_hours} hours`}
+                height="30%"
+                backgroundColor="#282626"
+                topRadius={38}
+            // headerClass="px-4"
             >
-                <View className="flex-1">
+                <View className="flex-1 px-4 mt-4">
+
                     <View className="flex-col">
-                        <View className="flex-row items-center justify-center gap-2 mb-4">
+
+                        <View className="flex-row items-center justify-center mb-4">
                             <Image
-                                source={{ uri: movie.poster }}
+                                source={{ uri: poster }}
                                 className="rounded-3xl bg-neutral-900 w-36 h-38"
                                 resizeMode="cover"
                             />
                         </View>
+
                         <View className="flex-row items-center justify-between gap-2">
-                            <Text className="text-white/50">Movie Title: </Text>
-                            <Text className="text-white text-2xl font-bold">{movie.title}</Text>
+                            <Text className="text-white/70">
+                                Movie Title:
+                            </Text>
+
+                            <Text className="text-white text-xl font-bold">
+                                {movie.title}
+                            </Text>
                         </View>
+
                         <View className="flex-row items-center justify-between gap-1 mt-1">
-                            <Text className="text-white/50">Rent for: </Text>
+                            <Text className="text-white/70">
+                                Rent for:
+                            </Text>
+
                             <View className="flex-row items-center gap-1">
-                                <Image source={TokenIcon} className="h-4 w-4" />
-                                <Text className="text-white text-2xl font-bold">{formatNumber(movie.rental_price)}</Text>
+                                <Image
+                                    source={TokenIcon}
+                                    className="h-4 w-4"
+                                />
+
+                                <Text className="text-white text-xl font-bold">
+                                    {formatNumber(rentalPrice)}
+                                </Text>
                             </View>
                         </View>
+
                         <View className="flex-row items-center justify-between gap-1">
-                            <Text className="text-white/40">Wallet Balance: </Text>
-                            <View className="flex-row items-center justify-between gap-1 mt-1">
-                                {(parseFloat(movie.rental_price) > Number(wallet_balance)) &&
-                                    <TouchableOpacity onPress={() => navigation.navigate("Topup")}
+                            <Text className="text-white/60">
+                                Wallet Balance:
+                            </Text>
+
+                            <View className="flex-row items-center gap-1 mt-1">
+
+                                {insufficientBalance && (
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            setVisible(false);
+                                            navigation.navigate('Topup');
+                                        }}
                                         className="mr-4"
                                     >
-                                        <Text className="text-primary">Top Up</Text>
+                                        <Text className="text-primary">
+                                            Top Up
+                                        </Text>
                                     </TouchableOpacity>
-                                }
-                                <Image source={TokenIcon} className="h-3 w-3" />
-                                <Text className="text-white/80 text-xl font-bold">{formatNumber(wallet_balance)}</Text>
+                                )}
+
+                                <Image
+                                    source={TokenIcon}
+                                    className="h-3 w-3"
+                                />
+
+                                <Text className="text-white/80 text-xl font-bold">
+                                    {formatNumber(walletBalance)}
+                                </Text>
                             </View>
                         </View>
+
                     </View>
-                    <TouchableOpacity
-                        className="mt-6 rounded-xl bg-white p-4"
-                        onPress={handleRent}
-                        disabled={rentMovie.isPending}
-                    >
-                        <Text className="text-center text-xl font-bold text-primary">
-                            {rentMovie.isPending ? 'Renting...' : 'Continue'}
-                        </Text>
-                    </TouchableOpacity>
+
+                    <View className="w-full flex self-center items-center justify-center mt-8">
+                        <GradientButton
+                            title={rentMovie.isPending
+                                ? 'Renting...'
+                                : insufficientBalance
+                                    ? 'Insufficient Balance'
+                                    : 'Continue'}
+                            onPress={handleRent}
+                            className="w-full rounded-xl"
+                            textClassName="text-xl"
+                            size="md"
+                        />
+                    </View>
+
                 </View>
             </BottomSheetModal>
-            {Number(wallet_balance) < Number(movie.rental_price) ? (
-                <ResponseNotifier
-                    visible={notifier.visible}
-                    type={notifier.type}
-                    title={notifier.title}
-                    message={notifier.message}
-                    onClose={() =>
-                        setNotifier(previous => ({
-                            ...previous,
-                            visible: false,
-                        }))
-                    }
-                    onNavigate={() => {
-                        navigation.navigate('Topup')
-                    }}
-                    buttonText="Close"
-                    buttonText2="Top Up"
-                />
-            ) : (
-                <ResponseNotifier
-                    visible={notifier.visible}
-                    type={notifier.type}
-                    title={notifier.title}
-                    message={notifier.message}
-                    onClose={() =>
-                        setNotifier(previous => ({
-                            ...previous,
-                            visible: false,
-                        }))
-                    }
-                    onNavigate={() => {
-                        navigation.navigate('Topup')
-                    }}
-                    buttonText="Close"
-                    buttonText2="Top Up"
-                />
-            )}
-        </View>
 
+            {/* Response notifier */}
+            <ResponseNotifier
+                visible={notifier.visible}
+                type={notifier.type}
+                title={notifier.title}
+                message={notifier.message}
+                onClose={() => setNotifier(previous => ({
+                    ...previous,
+                    visible: false,
+                }))}
+                onNavigate={() => navigation.navigate('Topup')}
+                buttonText="Close"
+                buttonText2="Top Up"
+            />
+
+        </View>
     );
-}
+});
+
+// Movie grid list
+export const MovieGrid = memo(function MovieGrid({
+    movies,
+    columns = 3,
+    onMoviePress,
+    refreshing = false,
+    onRefresh,
+    ListEmptyComponent,
+    contentContainerStyle,
+}: MovieGridListProps) {
+
+    const renderItem = useCallback<ListRenderItem<Movie>>(
+        ({ item }) => (
+            <MovieGridItem
+                movie={item}
+                onMoviePress={onMoviePress}
+            />
+        ),
+        [onMoviePress],
+    );
+
+    const keyExtractor = useCallback(
+        (item: Movie) => item.id,
+        [],
+    );
+
+    return (
+        <FlatList
+            data={movies}
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            numColumns={columns}
+            scrollEnabled={false}
+            showsVerticalScrollIndicator={false}
+            columnWrapperStyle={
+                columns > 1
+                    ? {
+                        justifyContent: 'space-between',
+                        gap: 6,
+                    }
+                    : undefined
+            }
+            contentContainerStyle={{
+                paddingTop: 8,
+                paddingBottom: 8,
+            }}
+            ListEmptyComponent={ListEmptyComponent ?? undefined}
+        />
+    );
+});

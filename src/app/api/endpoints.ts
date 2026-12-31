@@ -80,8 +80,8 @@ export const ENDPOINTS = {
     CATEGORIES: '/market/categories',
     PARENT_CATEGORIES: '/market/categories/parents',
     PARENT_CATEGORIES_NOIMAGE: '/market/categories/parents/noimage',
-    CHILDREN_CATEGORIES: (categoryId: string, type?: string | null) => `/market/categories/${categoryId}/children${type ? '?type='+type : ''}`,
-    CHILDREN_CATEGORIES_NOIMAGE: (categoryId: string, type?: string | null) => `/market/categories/${categoryId}/children/noimage${type ? '?type='+type : ''}`,
+    CHILDREN_CATEGORIES: (categoryId: string, type?: string | null) => `/market/categories/${categoryId}/children${type ? '?type=' + type : ''}`,
+    CHILDREN_CATEGORIES_NOIMAGE: (categoryId: string, type?: string | null) => `/market/categories/${categoryId}/children/noimage${type ? '?type=' + type : ''}`,
     CHILDREN_TYPE_CATEGORIES: (type: string) => `/market/categories/${type}/children/type`,
     CATEGORY: (categoryId: string) => `/market/categories/${categoryId}`,
     CATEGORY_IMAGE: (categoryId: string) => `/market/categories/${categoryId}/image`,
@@ -123,5 +123,29 @@ export const ENDPOINTS = {
     OWNED_REPORT: (reportId: string) => `/market/reports/${reportId}/owned`,
     UPDATE_REPORT: (reportId: string) => `/market/reports/${reportId}/update`,
     DELETE_REPORT: (reportId: string) => `/market/reports/${reportId}/delete`,
+
+    SAVES: '/market/saves',
+    SAVE: (id: string) => `/market/saves/${id}`,
+    ADD_SAVE: (id: string) => `/market/saves/${id}/add`,
+    REMOVE_SAVE: (id: string) => `/market/saves/${id}/remove`,
+  },
+
+  CHAT: {
+    CHATS: '/chats',
+    CHAT: (chatId: string) => `/chats/${chatId}`,
+    INITIATE_CHAT: '/chats/create',
+    UPDATE_CHAT: (chatId: string) => `/chats/${chatId}/update`,
+    DELETE_CHAT: (chatId: string) => `/chats/${chatId}/delete`,
+    MESSAGES: (chatId: string) => `/chats/messages/${chatId}`,
+    SEND_MESSAGE: (chatId: string) => `/chats/messages/${chatId}/send`,
+    UPDATE_MESSAGE: (chatId: string, messageId: string) => `/chats/messages/${chatId}/update/${messageId}`,
+    UPLOAD_MESSAGE_MEDIA: (chatId: string) => `/chats/messages/${chatId}/upload`,
+    DELETE_MESSAGE: (chatId: string, messageId: string) => `/chats/messages/${chatId}/delete/${messageId}`,
+
+    WEBSOCKET_TICKET: '/chats/websocket/ticket'
+  },
+
+  SUPPORT: {
+    SUBMIT: '/chats/create',
   }
 };

@@ -92,11 +92,11 @@ export function ReportUserModal({ visible, setVisible, userId }: Props) {
             <Modal
                 visible={visible}
                 onClose={() => setVisible(false)}
-                position="top"
-                height="60%"
-                backgroundColor="#00000000"
+                position="center"
+                height="65%"
+                backgroundColor="#1C1C1E"
                 showCloseButton={false}
-                spaceUp={100}
+                // spaceUp={50}
                 backdropOpacity={0.8}
             >
                 <View className="flex-1 mt-8">
@@ -147,7 +147,7 @@ export function ReportUserModal({ visible, setVisible, userId }: Props) {
                         </View>
                     </View>
 
-                    <View className="mt-auto flex-row gap-3 pt-4">
+                    <View className="mt-auto flex-row gap-3 mb-10 mx-4">
 
                         <View className="w-1/2 flex self-center items-center justify-center">
                             <GradientButton
@@ -184,7 +184,7 @@ export function ReportUserModal({ visible, setVisible, userId }: Props) {
             <ResponseNotifier
                 visible={successVisible}
                 type="success"
-                title="Profile updated"
+                title="Submitted Successfully"
                 message={successMessage}
                 onClose={() => setSuccessVisible(false)}
             />

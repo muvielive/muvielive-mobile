@@ -20,7 +20,7 @@ export function TokenCard({ token }: Props) {
   const usd = "USD";
 
   return (
-    <View className="gap-1 border border-slate-600 px-5 py-4 rounded-2xl mx-0.5">
+    <View className="gap-1 border border-white/50 px-5 py-4 rounded-2xl mx-0.5">
       <View className="flex-row items-center gap-2">
         <Image source={TokenIcon} className="h-8 w-8" />
         <Text className="text-2xl font-bold text-white">

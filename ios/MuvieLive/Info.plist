@@ -36,7 +36,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Select a photo to use as your profile picture.</string>
+	<string>We need access to your photos to share images in chats.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo to use as your profile picture.</string>
 	<key>UILaunchStoryboardName</key>

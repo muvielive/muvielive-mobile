@@ -13,7 +13,6 @@ import {
     StatusBar,
     Pressable,
     ImageSource,
-    Alert,
 } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import Share from 'react-native-share';
@@ -21,9 +20,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { ScreenTopCenter } from '../../../../components/ui/ScreenTopCenter';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserStackParamList } from '../../../../navigation/type';
-import { capWords, cleanNumber, formatMoney, getApiErrorMessage2, getCurrency, getHoursSince, slugToTitle, subString } from '../../../../lib/utils';
+import { capWords, checkIfExist, cleanNumber, formatMoney, getApiErrorMessage, getApiErrorMessage2, getCurrency, getHoursSince, slugToTitle, subString } from '../../../../lib/utils';
 import { Listing } from '../../api/market.types';
-import { useDeleteListing, useListing, useListMedia, useOwnedListing, useUpdateListingStatus } from '../../hooks';
+import { useAddSave, useDeleteListing, useListing, useListMedia, useOwnedListing, useSaves, useUpdateListingStatus } from '../../hooks';
 import GradientButton from '../../../../components/ui/GradientButton';
 import FavoritePlus from '../../../../../../assets/icons/favorite-plus.png';
 import ShareLink from '../../../../../../assets/icons/share-link.png';
@@ -43,6 +42,11 @@ import { JUSTLISTED_HOURS } from '../../../../lib/constants';
 import Badge from '../../../../components/ui/Badge';
 import Input from '../../../../components/form/Input';
 import FloatingInput from '../../../../components/form/FloatingInput';
+import { ListingDetailFields } from '../../components/ListingDetailFields';
+import { useToast } from '../../../../components/ui/ToastProvider';
+import { GlobalScrollView } from '../../../../components/utils/GlobalScrollView';
+import { useIntiateChat, useSendMessage } from '../../../chat/hooks';
+import Alert from '../../../../components/ui/Alert';
 
 type ListingImage = string | { url: string };
 
@@ -97,6 +101,7 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
     const [openConfirm, setOpenConfirm] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isUpdating, setIsUpdating] = useState(false);
+    const [isSending, setIsSending] = useState(false);
     const [alert, setAlert] = useState<{ title: string; message: string } | null>(
         null,
     );
@@ -106,10 +111,19 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
     const [offer, setOffer] = useState('');
     const [alertType, setAlertType] = useState('');
     const [message, setMessage] = useState("Hi, is this available?")
+    const [expanded, setExpanded] = useState(false);
     const deleteListing = useDeleteListing();
     const updateListingStatus = useUpdateListingStatus();
-
+    const [isSaving, SetIsSaving] = useState(false);
+    const saveListing = useAddSave(listing.id);
+    const toast = useToast();
+    const {
+        saves,
+        isLoading2,
+    } = useSaves();
+    const isSaved = checkIfExist(saves, 'listing_id', listing.id);
     const hours = getHoursSince(String(listing.created_at))
+    const initiateChat = useIntiateChat()
 
     const formatOfferPrice = () => {
         const offerPrice = formatMoney(Number(listing.price_from), listing.currency, currency?.locale)
@@ -213,8 +227,50 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
         }
     };
 
+    const sendMessage = async () => {
+        setIsSending(true);
+        try {
+            const chat = await initiateChat.mutateAsync({
+                message: message,
+                message_type: "text",
+                type: 'market',
+                listing_id: listing.id,
+                receiver_id: seller?.id
+            });
+
+            if (chat.id) {
+                navigation.navigate("ChatMessage", { chatId: chat.id, type: "market" })
+            } else {
+                setAlert({
+                    title: 'Chat Inaccessible',
+                    message: `Unable to access the initiated chat. ${getApiErrorMessage2(error, 'Please try again later.')}`,
+                });
+                setAlertType("warning");
+            }
+            setIsSending(false);
+        } catch (error) {
+            setAlert({
+                title: 'Chat initiation failed',
+                message: getApiErrorMessage2(error, 'Please try again in a moment.'),
+            });
+            setAlertType("error");
+            setIsSending(false)
+        }
+    }
+
+    const handleSaveListing = async () => {
+        try {
+            await saveListing.mutateAsync();
+            toast.success('Item saved successfully');
+            SetIsSaving(false);
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Could not save this listing item'));
+            SetIsSaving(false);
+        }
+    };
+
     return (
-        <SafeAreaView className="flex-1 bg-black pt-12">
+        <SafeAreaView className="flex-1 bg-black pt-6">
 
             <ScreenTopCenter
                 title="Listing Details"
@@ -223,12 +279,12 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                 listingId={listing.id}
             />
 
-            <ScrollView
+            <GlobalScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 40 }}
             >
 
-                <View className="mt-2 mx-2">
+                <View className="mt-6 mx-2">
 
                     {media.length > 0 ? (
 
@@ -319,8 +375,8 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                         {listing.name} {listing.brand && `(${listing.brand})`}
                     </Text>
 
-                    <Text className="text-primary text-[22px] font-bold mt-2">
-                        {formatMoney(Number(listing.price_from), listing.currency, currency?.locale)}
+                    <Text className="text-primary text-[22px] font-medium mt-2">
+                        {formatMoney(Number(listing.price ?? listing.price_from), listing.currency, currency?.locale)}
                     </Text>
 
                     {!listing.is_nearby && hours <= JUSTLISTED_HOURS && (
@@ -351,15 +407,15 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                                 inputClassName="bg-[#3a3a3a] rounded-full border border-[#3a3a3a] px-4"
                             />
                         </View>
-                        <View className="w-[23%]">
+                        <View className={`${isSending ? 'w-[25%]' : 'w-[23%]'}`}>
                             <GradientButton
-                                title={isUpdating ? 'sending...' : 'Send'}
-                                disabled={isUpdating}
-                                onPress={() => updateListingStatuses(listing.id, status)}
-                                className={`w-full flex-1 overflow-hidden rounded-2xl ${isUpdating ? 'opacity-50' : ''
+                                title={isSending ? 'sending...' : 'Send'}
+                                disabled={isSending}
+                                onPress={sendMessage}
+                                className={`w-full flex-1 overflow-hidden rounded-2xl ${isSending ? 'opacity-50' : ''
                                     }`}
                                 size="sm"
-                                textClassName="text-xl font-medium"
+                                textClassName={`${isSending ? 'text-lg' : 'text-xl'}`}
                             />
                         </View>
                     </View>
@@ -433,9 +489,12 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
 
                     <TouchableOpacity
                         activeOpacity={0.7}
-                        onPress={() => { }}
-                        disabled={isUpdating}
-                        className={`flex-1 items-center ${isUpdating ? 'opacity-0.5' : ''}`}
+                        onPress={() => {
+                            handleSaveListing();
+                            SetIsSaving(true);
+                        }}
+                        disabled={isSaving || isSaved}
+                        className={`flex-1 items-center ${isSaving || isSaved ? 'opacity-0.2' : ''}`}
                     >
                         <View className="w-[58px] h-[58px] rounded-full bg-gray items-center justify-center">
 
@@ -446,8 +505,8 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                             />
                         </View>
 
-                        <Text className="text-white text-sm mt-3 text-center">
-                            Save
+                        <Text className={`text-sm mt-3 text-center ${isSaving || isSaved ? 'text-white/50' : 'text-white'}`}>
+                            {isSaved ? 'Saved' : 'Save'}
                         </Text>
                     </TouchableOpacity>
 
@@ -459,8 +518,8 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                             sellerId: listing.user_id,
                         })}
                     >
-                        <Text className="text-white text-2xl font-bold">Seller</Text>
-                        <Ionicons name="chevron-forward" size={24} color="#fff" />
+                        <Text className="text-white text-xl font-bold">Seller</Text>
+                        <Ionicons name="chevron-forward" size={20} color="#fff" />
                     </TouchableOpacity>
                     <TouchableOpacity
                         onPress={() => navigation.navigate('MarketSeller', {
@@ -480,11 +539,11 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                             <Image
                                 source={Avatar}
                                 resizeMode="contain"
-                                className="h-16 w-16 justify-center"
+                                className="h-16 w-16 justify-center rounded-full"
                             />}
 
                         <View className="flex">
-                            <Text className="text-white text-xl font-bold">{capWords(seller?.name)}</Text>
+                            <Text className="text-white text-xl font-medium">{capWords(seller?.name)}</Text>
 
                             {onlineStatus && onlineStatus.is_online &&
                                 <Text className="text-green-500">
@@ -505,81 +564,11 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                         </View>
                     </TouchableOpacity>
                 </View>
-                <View className="px-2 mt-8">
-                    <Text className="text-white text-xl font-bold">
-                        Description
-                    </Text>
-                    <View className="flex-row items-center mt-1">
+                <ListingDetailFields
+                    listing={listing}
+                    officeAddress={seller?.office_address}
+                />
 
-                        <Text className="text-white/80 text-xl">
-                            {listing.description || 'N/A'}
-                        </Text>
-
-                    </View>
-                </View>
-                <View className="px-2 mt-6">
-                    <Text className="text-white text-xl font-bold">
-                        Condition
-                    </Text>
-                    <View className="flex-row items-center mt-1">
-
-                        <Text className="text-white/80 text-xl">
-                            {listing.condition ? slugToTitle(listing?.condition) : 'N/A'}
-                        </Text>
-
-                    </View>
-                </View>
-                <View className="px-2 mt-6">
-                    <Text className="text-white text-xl font-bold">
-                        Availability
-                    </Text>
-                    <View className="flex-row items-center mt-1">
-
-                        <Text className="text-white/80 text-xl">
-                            {listing.availability ? slugToTitle(listing?.availability) : 'N/A'}
-                        </Text>
-
-                    </View>
-                </View>
-                <View className="px-2 mt-6">
-                    <Text className="text-white text-xl font-bold">
-                        Delivery Method
-                    </Text>
-                    <View className="flex-row items-center mt-1">
-
-                        <Text className="text-white/80 text-xl">
-                            {listing.delivery_method ? slugToTitle(listing?.delivery_method) : 'N/A'}
-                        </Text>
-
-                    </View>
-                </View>
-                <View className="px-2 mt-6">
-                    <Text className="text-white text-xl font-bold">
-                        Office & Address
-                    </Text>
-                    <View className="flex-row items-center mt-1">
-
-                        <Text className="text-white/80 text-xl">
-                            {seller?.office_address || 'N/A'}
-                        </Text>
-
-                    </View>
-
-                </View>
-
-                <View className="px-2 mt-6 mb-16 pb-16">
-                    <Text className="text-white text-xl font-bold">
-                        Location
-                    </Text>
-                    <View className="flex-row items-center mt-1">
-
-                        <Text className="text-white/80 text-xl">
-                            {listing?.location || 'N/A'}
-                        </Text>
-
-                    </View>
-
-                </View>
                 <BottomSheetModal
                     visible={openBottomModal}
                     onClose={() => {
@@ -674,7 +663,7 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                     </View>
                 </BottomSheetModal>
 
-            </ScrollView>
+            </GlobalScrollView>
             <BottomSheetModal
                 visible={active === 'share'}
                 onClose={() => {
@@ -794,6 +783,15 @@ export function ListingScreen({ route }: ViewListingScreenProps) {
                 </View>
             </BottomSheetModal>
             <BottomTab activeTab="market" />
+            <Alert
+                visible={alert !== null}
+                title={alert?.title}
+                message={alert?.message}
+                type={alertType}
+                showConfirm
+                onClose={() => setAlert(null)}
+                onConfirm={() => setAlert(null)}
+            />
         </SafeAreaView>
     );
 }

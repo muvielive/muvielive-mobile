@@ -124,7 +124,7 @@ export function LoginScreen() {
             value={username}
             onChangeText={setUsername}
             containerClassName="w-full bg-black border border-white rounded-xl py-2 mb-1"
-            inputClassName='px-4 py-3.5 text-base text-white/80'
+            inputClassName='px-4 py-3 text-base text-white/80'
           />
           <FloatingInput
             label="Password"
@@ -133,7 +133,7 @@ export function LoginScreen() {
             value={password}
             onChangeText={setPassword}
             containerClassName="w-full bg-black border border-white rounded-xl py-2"
-            inputClassName='px-4 py-3.5 text-base text-white/80'
+            inputClassName='px-4 py-3 text-base text-white/80'
           />
 
           {login.isPending ? (

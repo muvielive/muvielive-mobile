@@ -16,6 +16,7 @@ import Market from "../../../../assets/icons/cart.png";
 import TransIconTextBtn from "../utils/TransIconTextBtn";
 import { useAuthStore } from '../../modules/auth/store/auth.store';
 import { useSidebarStore } from '../../stores/sidebar.store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 interface Props {
@@ -32,6 +33,8 @@ export default function BottomTabBar({
   const navigation = useNavigation<HomeNavigationProp>();
   const toggle = useSidebarStore(state => state.toggle);
 
+  const insets = useSafeAreaInsets();
+
 
   return (
     <View
@@ -42,6 +45,10 @@ export default function BottomTabBar({
         bg-black py-3
         border-t border-gray-500
       "
+      style={{
+        paddingBottom: Math.max(insets.bottom, 10),
+        height: 60 + Math.max(insets.bottom, 10),
+      }}
     >
       <TouchableOpacity
         className="items-center"
@@ -50,10 +57,10 @@ export default function BottomTabBar({
         <View className={`px-4 py-2 ${activeTab === 'home' && 'bg-primary p-2 rounded-2xl'}`}>
           <Image
             source={Logo}
-            className="h-8 w-8"
+            className="h-5 w-5"
           />
         </View>
-        <Text className="mt-1 text-white font-semibold">
+        <Text className="mt-1 text-white text-xs">
           Muvie Live
         </Text>
       </TouchableOpacity>
@@ -66,10 +73,10 @@ export default function BottomTabBar({
           <View className={`px-4 py-2 ${activeTab === 'menu' && 'bg-primary rounded-2xl'}`}>
             <Image
               source={Menu}
-              className="h-8 w-8"
+              className="h-5 w-5"
             />
           </View>
-          <Text className="mt-1 text-white">
+          <Text className="mt-1 text-white text-xs">
             Menu
           </Text>
         </TouchableOpacity>
@@ -81,10 +88,10 @@ export default function BottomTabBar({
           <View className={`px-4 py-2 ${activeTab === 'market' && 'bg-primary rounded-2xl'}`}>
             <Image
               source={Market}
-              className="h-8 w-8"
+              className="h-5 w-5"
             />
           </View>
-          <Text className="mt-1 text-white">
+          <Text className="mt-1 text-white text-xs">
             Market Place
           </Text>
         </TouchableOpacity>
@@ -100,11 +107,11 @@ export default function BottomTabBar({
                 ? 'search'
                 : 'search-outline'
             }
-            size={28}
+            size={18}
             color="white"
           />
         </View>
-        <Text className="mt-1 text-white">
+        <Text className="mt-1 text-white text-xs">
           Search
         </Text>
       </TouchableOpacity>
@@ -116,10 +123,10 @@ export default function BottomTabBar({
           <View className={`px-4 py-2 ${activeTab === 'library' && 'bg-primary rounded-2xl'}`}>
             <Image
               source={Library}
-              className="h-8 w-8"
+              className="h-5 w-5"
             />
           </View>
-          <Text className="mt-1 text-white">
+          <Text className="mt-1 text-white text-xs">
             Library
           </Text>
         </TouchableOpacity>

@@ -208,13 +208,6 @@ export function CreateListingScreen({
 
     const avatarUri = userAvatar.uri;
 
-    const availabilities = [
-        { label: "List as Described", value: "As Described" },
-        { label: "List as Single Item", value: "Single Item" },
-        { label: "List as Dozen Price", value: "Dozen price" },
-        { label: "List as Bulk Price", value: "Bulk price" },
-    ];
-
     const deliveryOptions: RadioOption<Delivery>[] = [
         {
             label: "Public Meetup",
@@ -239,10 +232,8 @@ export function CreateListingScreen({
     const priceValue = Number(price);
     const canSubmit =
         title.trim().length > 0 &&
-        Number.isFinite(priceValue) &&
-        priceValue > 0 &&
         catId.length > 0 &&
-        (categoryConditions.length === 0 || condition.length > 0) &&
+        // (categoryConditions.length === 0 || condition.length > 0) &&
         categoryFields.every(
             ({ field, field_id }) => {
                 if (!field.is_required) {
@@ -259,8 +250,7 @@ export function CreateListingScreen({
                 return !!value?.trim();
             },
         ) &&
-        description.trim().length > 0 &&
-        location.trim().length > 0;
+        description.trim().length > 0;
 
     const handlePublish = async () => {
         if (!canSubmit || isSubmitting) {
@@ -340,7 +330,7 @@ export function CreateListingScreen({
                 setAlertType('success')
             }
 
-            navigation.navigate('SellerMarketListings')
+            navigation.navigate('SellerMarketListing', {listing: listing})
         } catch (error) {
             setAlert({
                 title: 'Listing creation failed',
@@ -670,11 +660,10 @@ export function CreateListingScreen({
                                     }
 
                                     return (
-                                        <>
+                                        <React.Fragment key={categoryField.id}>
                                             <FloatingInput
-                                                key={categoryField.id}
                                                 label={field.name}
-                                                placeholder={field.placeholder}
+                                                // placeholder={field.placeholder}
                                                 required={field.is_required}
                                                 keyboardType={fieldType === 'number' ? 'decimal-pad' : fieldType === 'numeric' ? 'numeric' : 'default'}
                                                 value={typeof value === 'string' ? value : ''}
@@ -697,7 +686,7 @@ export function CreateListingScreen({
                                                     showFooter={false}
                                                 />
                                             )}
-                                        </>
+                                        </React.Fragment>
                                     );
                                 })}
                                 {catId && categoryConditions.length > 0 &&

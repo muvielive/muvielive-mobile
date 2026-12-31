@@ -6,3 +6,4 @@ export * from './SubCategorySkeleton';
 export * from './SellerListingSkeleton';
 export * from './MovieSkeleton';
 export * from './ImageSkeleton';
+export * from './ChatSkeleton';

@@ -15,9 +15,16 @@ import { SellerDashboardScreen } from '../modules/market/screens/seller/SellerDa
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
-export function AuthNavigator() {
+interface AuthNavigatorProps {
+  initialRouteName?: keyof AuthStackParamList;
+}
+
+export function AuthNavigator({
+  initialRouteName = 'Home',
+}: AuthNavigatorProps) {
   return (
     <Stack.Navigator
+      initialRouteName={initialRouteName}
       screenOptions={{
         headerStyle: { backgroundColor: '#000' },
         headerTintColor: '#fff',
